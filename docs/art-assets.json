@@ -1,0 +1,4367 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "id": "tanghulu",
+    "title": "夜市糖葫芦",
+    "root": "d:/MyGame/MYIAAgame/MyTanghulu",
+    "designDoc": "d:/MyGame/MYIAAgame/docs/design/01-tanghulu.md",
+    "numericalContract": "d:/MyGame/MYIAAgame/docs/numerical-contract.md",
+    "themeSource": "d:/MyGame/MYIAAgame/_shared/themes/tanghulu.js",
+    "projectThemeSnapshot": "vendor/sort-core/theme.js"
+  },
+  "snapshotDate": "2026-12-16",
+  "description": "整套原创素材规划与缺失清单。所有条目当前均无已交付图片/音频；本文件不是资源加载器，也不代表玩法代码已经支持这些素材。",
+  "priorityVocabulary": {
+    "P0": "首版必需：正式美术替换、基础听感与发布准备的最小完整集合；若只做灰盒玩法验证，P0 也不是启动前置条件。",
+    "P1": "首版可选增强：预算允许时加入，不阻塞核心流程；通关前后对比分享卡也在此档。",
+    "P2": "后续版本：氛围、设置或全景展示扩展，不进入首版验收。"
+  },
+  "statusVocabulary": {
+    "missing": "未发现对应文件，尚未交付；currentImplementation 只说明当前灰盒替代方式。",
+    "not-implemented": "该条是运行时生成/合成输出，目前没有对应逻辑，也不存在成品文件。"
+  },
+  "visualDirection": {
+    "keywords": [
+      "明亮",
+      "圆润",
+      "亲切",
+      "轮廓清晰",
+      "色彩区分强",
+      "柔和投影",
+      "夜市暖意",
+      "原创"
+    ],
+    "composition": "水果和订单优先于场景装饰；中央果堆与底部托盘保持高明度底板，背景降低对比和细节。",
+    "originality": "只参考头部堆叠休闲游戏的可读性、层级和完成反馈原则；不得复制或描摹具体角色、图标、UI、商标、竞品素材。",
+    "textPolicy": "面板和按钮底图不烘焙玩法说明、百分比、公式、概率、收益或现实品牌信息；名称、次数和时间继续由运行时文字绘制。"
+  },
+  "technicalBaseline": {
+    "renderer": "Canvas 2D，所有现有视觉均为几何图形、纯色块和系统文字。",
+    "logicalWidthRange": [
+      320,
+      430
+    ],
+    "logicalHeightRange": [
+      568,
+      932
+    ],
+    "testedSizes": [
+      "320x568",
+      "375x667",
+      "393x852",
+      "430x932"
+    ],
+    "dprCap": 2,
+    "sourceSizeNote": "recommendedSize 是建议源文件尺寸，不是强制运行时尺寸；导出时可等比缩放，nineSlice 边距也要按相同比例缩放。",
+    "minPrimaryHitHeight": 40,
+    "boardCardReference": "challenge 基准牌面约为牌板宽 19%、高 11.5%，并有约 0.32 的尺寸变化；实际水果图标可能只有约 20–40 逻辑像素。",
+    "nineSliceNote": "当前渲染器没有九宫格图片实现，九宫格是后续接入要求，不代表现在已经支持。",
+    "audioNote": "当前没有音频管理器；MP3 是建议交付格式，接入时需遵守抖音小游戏音频自动播放与生命周期限制。"
+  },
+  "namingAndPaths": {
+    "assetIdPattern": "<category>.<object>[.<variant>]，全部使用小写 camel/dot 命名，发布后保持稳定。",
+    "fileNamePattern": "小写 snake_case；{state} 或 {variant} 与 variants 数组一一对应。",
+    "runtimeRoot": "assets/",
+    "plannedDirectories": [
+      "assets/fruits",
+      "assets/skewers",
+      "assets/orders",
+      "assets/tray",
+      "assets/table",
+      "assets/backgrounds",
+      "assets/stall",
+      "assets/ui",
+      "assets/tools",
+      "assets/feedback",
+      "assets/result",
+      "assets/brand",
+      "assets/audio/bgm",
+      "assets/audio/sfx"
+    ],
+    "directoryStatus": "以上均为规划路径，本次没有创建 assets 目录，也没有生成任何图片或音频。",
+    "runtimeOutputDir": "runtime/result 仅表示运行时导出位置，不应把对比图当作随包资源。"
+  },
+  "sourceAudit": {
+    "projectExists": true,
+    "checkedRenderFiles": [
+      "src/render.js",
+      "src/controller.js",
+      "src/config.js",
+      "game.js"
+    ],
+    "artOrAudioFilesFound": 0,
+    "foundExtensions": [],
+    "existingArtDirectory": false,
+    "observed": [
+      "8 种水果由 drawFruit 用 Canvas 路径绘制，名称用系统文字显示。",
+      "订单、果牌、暗牌、托盘、工具和弹窗均由 roundRect/fillRound/strokeRound 绘制。",
+      "drawTanghulu 只绘制通用山楂色成品，首页和通关弹窗复用。",
+      "提示有黄色描边和“点这”，成串有 1 秒 celebration 状态和“成串啦 +1”标签；没有序列帧、纸屑或糖浆动画。",
+      "没有图片加载、九宫格、音频播放、开局截图或通关前后对比合成逻辑。",
+      "2026-12-16：水果资产规范改为单个可穿签果实；整根糖葫芦改为竹签+单果运行时合成，穿串动画状态机已接入。"
+    ],
+    "verification": "node test/test-layout.js 与 node test/test-boot.js 通过；4 种屏幕、28 次绘制检查、16 次坐标/去重点击。未进行抖音模拟器或真机截图验收。"
+  },
+  "fontPolicy": {
+    "current": "Canvas 使用 sans-serif 系统字体，工程内没有打包字体文件。",
+    "requirement": "若后续使用自定义圆润标题或 UI 字体，必须确认商业发布与小游戏分包分发授权，并另增字体资源条目；不能把系统字体视为可随包分发的字体文件。"
+  },
+  "colorTokens": {
+    "currentUi": {
+      "night": "#2B2030",
+      "cream": "#FFF7E8",
+      "paper": "#FFFDF6",
+      "board": "#E7C38C",
+      "boardDeep": "#D5A96F",
+      "wood": "#75452F",
+      "woodDark": "#553023",
+      "ink": "#4B2B21",
+      "muted": "#8B624D",
+      "red": "#B7463C",
+      "redDark": "#8E302C",
+      "gold": "#F3C45B",
+      "green": "#5C875F"
+    },
+    "itemTypes": {
+      "hawthorn": "#C94F4F",
+      "strawberry": "#E46C83",
+      "grape": "#79AE43",
+      "orange": "#E59A45",
+      "apple": "#D65E45",
+      "kiwi": "#829B52",
+      "banana": "#D8B84E",
+      "blueberry": "#536FA6",
+      "pineapple": "#E5B93F"
+    },
+    "note": "颜色来自现有 render.js 与主题包，用于保持灰盒到正式素材的连续性；正式美术可在明度和材质上微调，但八种水果必须同时靠轮廓区分。"
+  },
+  "uiNodeCatalog": {
+    "home.background": {
+      "screen": "home",
+      "current": "drawBackground/drawHome 程序夜色"
+    },
+    "home.lights": {
+      "screen": "home",
+      "current": "drawLights 程序灯串"
+    },
+    "home.title": {
+      "screen": "home",
+      "current": "系统文字"
+    },
+    "home.title.logo": {
+      "screen": "home",
+      "current": "规划中的标题图片节点；当前使用系统文字，未接入图片"
+    },
+    "home.title.plate": {
+      "screen": "home",
+      "current": "未单独绘制"
+    },
+    "home.startPractice": {
+      "screen": "home",
+      "current": "练习模式卡片底部的开始按钮，action=startMode/practice"
+    },
+    "home.startChallenge": {
+      "screen": "home",
+      "current": "挑战模式卡片底部按钮；未解锁时点击只显示提示"
+    },
+    "home.modeCard.background": {
+      "screen": "home",
+      "current": "fillRound 纯色卡片"
+    },
+    "home.modeCard.lock": {
+      "screen": "home",
+      "current": "程序挂锁"
+    },
+    "home.modeCard.unlock": {
+      "screen": "home",
+      "current": "无解锁演出"
+    },
+    "home.howto.panel": {
+      "screen": "home",
+      "current": "半透明圆角底板"
+    },
+    "home.prop.bamboo_tube": {
+      "screen": "home",
+      "current": "无独立摆件"
+    },
+    "home.prop.paper_bag": {
+      "screen": "home",
+      "current": "无独立摆件"
+    },
+    "home.awning": {
+      "screen": "home",
+      "current": "无独立遮阳篷"
+    },
+    "home.lantern": {
+      "screen": "home",
+      "current": "无独立灯笼"
+    },
+    "home.background.skyline": {
+      "screen": "home",
+      "current": "无远景贴图"
+    },
+    "home.guide.hand": {
+      "screen": "home",
+      "current": "无引导手势"
+    },
+    "board.guide.hand": {
+      "screen": "game",
+      "current": "规划中的首次点击引导；当前只有提示按钮和提示描边，没有手势"
+    },
+    "home.settings.sound": {
+      "screen": "home",
+      "current": "无设置入口；后续可选节点"
+    },
+    "home.settings.music": {
+      "screen": "home",
+      "current": "无设置入口；后续可选节点"
+    },
+    "game.background": {
+      "screen": "game",
+      "current": "drawBackground 暖色纯色与纹理"
+    },
+    "hud.home": {
+      "screen": "game",
+      "current": "文字按钮，热区 58×40"
+    },
+    "hud.home.icon": {
+      "screen": "game",
+      "current": "无独立图标"
+    },
+    "hud.progress.track": {
+      "screen": "game",
+      "current": "程序圆角条"
+    },
+    "hud.progress.fill": {
+      "screen": "game",
+      "current": "程序绿色进度"
+    },
+    "order.panel": {
+      "screen": "game",
+      "current": "drawOrderPanel 纸色圆角面板"
+    },
+    "order.current.card": {
+      "screen": "game",
+      "current": "两个当前订单，水果类型色底"
+    },
+    "order.current.icon": {
+      "screen": "game",
+      "current": "当前只显示水果名称，未显示水果图标"
+    },
+    "order.current.stick": {
+      "screen": "game",
+      "current": "进度区有程序线条，不是独立竹签图"
+    },
+    "order.pending.card": {
+      "screen": "game",
+      "current": "两个后续窄卡"
+    },
+    "order.pending.icon": {
+      "screen": "game",
+      "current": "后续订单只有色点和名称"
+    },
+    "order.progress.dot": {
+      "screen": "game",
+      "current": "三个圆形进度点"
+    },
+    "order.progress.stick": {
+      "screen": "game",
+      "current": "程序线条"
+    },
+    "order.complete.icon": {
+      "screen": "game",
+      "current": "仅 celebration 状态与文字，无成品签动画"
+    },
+    "order.complete.badge": {
+      "screen": "game",
+      "current": "金色“成串啦 +1”标签"
+    },
+    "order.complete.burst": {
+      "screen": "game",
+      "current": "无粒子/序列帧"
+    },
+    "board.frame": {
+      "screen": "game",
+      "current": "木色圆角外框"
+    },
+    "board.surface": {
+      "screen": "game",
+      "current": "浅木色圆角台面"
+    },
+    "board.surface.texture": {
+      "screen": "game",
+      "current": "程序浅色横线"
+    },
+    "board.reserve": {
+      "screen": "game",
+      "current": "左右备用物品无单独衬垫"
+    },
+    "board.item.face.background": {
+      "screen": "game",
+      "current": "米白卡底加类型色条"
+    },
+    "board.item.face.icon": {
+      "screen": "game",
+      "current": "drawFruit 几何水果"
+    },
+    "board.item.back": {
+      "screen": "game",
+      "current": "棕色圆角牌加“?”"
+    },
+    "board.item.back.motif": {
+      "screen": "game",
+      "current": "无竹签筒/纸袋纹样"
+    },
+    "board.item.shadow": {
+      "screen": "game",
+      "current": "Canvas shadowBlur/shadowOffsetY"
+    },
+    "board.item.hint.ring": {
+      "screen": "game",
+      "current": "黄色描边和“点这”标签"
+    },
+    "board.item.hint.badge": {
+      "screen": "game",
+      "current": "金色“点这”标签"
+    },
+    "board.item.tap": {
+      "screen": "game",
+      "current": "无扩散动画"
+    },
+    "tray.panel": {
+      "screen": "game",
+      "current": "drawSlots 纸色面板"
+    },
+    "tray.slot.background": {
+      "screen": "game",
+      "current": "七个程序圆角格；满格为水果色底"
+    },
+    "tray.slot.icon": {
+      "screen": "game",
+      "current": "当前只显示水果名称，无水果图标"
+    },
+    "tray.item.shadow": {
+      "screen": "game",
+      "current": "无独立投影"
+    },
+    "tray.item.tap": {
+      "screen": "game",
+      "current": "无扩散动画"
+    },
+    "tools.background": {
+      "screen": "game",
+      "current": "四个纸色工具按钮"
+    },
+    "tools.hint.icon": {
+      "screen": "game",
+      "current": "drawToolIcon 灯泡线稿"
+    },
+    "tools.undo.icon": {
+      "screen": "game",
+      "current": "drawToolIcon 撤销线稿"
+    },
+    "tools.shake.icon": {
+      "screen": "game",
+      "current": "drawToolIcon 锅具线稿；仅 challenge 出现"
+    },
+    "tools.restart.icon": {
+      "screen": "game",
+      "current": "drawToolIcon 重开线稿"
+    },
+    "tools.adIcon": {
+      "screen": "game",
+      "current": "只有“看广告”文字"
+    },
+    "toast": {
+      "screen": "game/home",
+      "current": "深色圆角程序底板"
+    },
+    "modal.lost.panel": {
+      "screen": "lost",
+      "current": "drawLostModal 奶油色面板"
+    },
+    "modal.lost.revive": {
+      "screen": "lost",
+      "current": "绿色文字按钮"
+    },
+    "modal.lost.revive.adIcon": {
+      "screen": "lost",
+      "current": "无广告图标"
+    },
+    "modal.lost.restart": {
+      "screen": "lost",
+      "current": "次级文字按钮"
+    },
+    "modal.lost.home": {
+      "screen": "lost",
+      "current": "次级文字按钮"
+    },
+    "modal.win.panel": {
+      "screen": "won",
+      "current": "drawWinModal 奶油色面板"
+    },
+    "modal.win.primary": {
+      "screen": "won",
+      "current": "练习为进入挑战，挑战为再玩一次"
+    },
+    "modal.win.restart": {
+      "screen": "won",
+      "current": "再玩一次"
+    },
+    "modal.win.home": {
+      "screen": "won",
+      "current": "返回首页"
+    },
+    "modal.win.confetti": {
+      "screen": "won",
+      "current": "无纸屑粒子"
+    },
+    "modal.win.seal": {
+      "screen": "won",
+      "current": "规划中的完成印章；当前没有印章图片"
+    },
+    "modal.ad.panel": {
+      "screen": "adPlaying",
+      "current": "drawAdOverlay 共用奶油面板"
+    },
+    "modal.ad.progress.track": {
+      "screen": "adPlaying",
+      "current": "程序进度槽"
+    },
+    "modal.ad.progress.fill": {
+      "screen": "adPlaying",
+      "current": "程序绿色进度"
+    },
+    "result.stage.background": {
+      "screen": "won",
+      "current": "结算上方暖色展示区"
+    },
+    "result.stage.skewer": {
+      "screen": "won",
+      "current": "drawTanghulu 始终绘制山楂色通用成品"
+    },
+    "result.stage.awning": {
+      "screen": "won",
+      "current": "无遮阳篷"
+    },
+    "result.paperTray": {
+      "screen": "won",
+      "current": "程序木色横条代替托盘"
+    },
+    "result.syrup.pot": {
+      "screen": "won",
+      "current": "无糖锅道具"
+    },
+    "result.syrup.sweep": {
+      "screen": "won",
+      "current": "无糖浆扫光"
+    },
+    "result.background.lantern": {
+      "screen": "won",
+      "current": "无灯笼"
+    },
+    "result.compare.frame": {
+      "screen": "result-card",
+      "current": "未实现对比卡"
+    },
+    "result.compare.before": {
+      "screen": "result-card",
+      "current": "未保存通关前画面"
+    },
+    "result.compare.after": {
+      "screen": "result-card",
+      "current": "未合成通关后成果图"
+    },
+    "result.compare.seal": {
+      "screen": "result-card",
+      "current": "无印章"
+    },
+    "result.confetti": {
+      "screen": "result-card",
+      "current": "无粒子"
+    },
+    "result.after.skewer": {
+      "screen": "result-card",
+      "current": "无按实际类型生成的成果图"
+    },
+    "result.skewerStand": {
+      "screen": "result-card",
+      "current": "无多签展示架"
+    },
+    "platform.appIcon": {
+      "screen": "platform",
+      "current": "工程未提供 icon.png"
+    }
+  },
+  "summary": {
+    "totalEntries": 92,
+    "imageEntries": 77,
+    "audioEntries": 15,
+    "bundledEntries": 82,
+    "runtimeGeneratedEntries": 10,
+    "plannedBundledFiles": 109,
+    "byPriority": {
+      "P0": 66,
+      "P1": 21,
+      "P2": 5
+    },
+    "byScope": {
+      "v1-required": 66,
+      "v1-optional": 21,
+      "post-v1": 5
+    },
+    "byCategory": {
+      "fruit": 8,
+      "skewer": 9,
+      "order": 4,
+      "tray": 2,
+      "table": 7,
+      "background": 2,
+      "stall": 8,
+      "ui": 18,
+      "tool": 4,
+      "feedback": 6,
+      "result": 7,
+      "brand": 2,
+      "audio": 15
+    },
+    "required": {
+      "P0": {
+        "entries": 66,
+        "plannedBundledFiles": 82
+      },
+      "P1": {
+        "entries": 21,
+        "plannedBundledFiles": 19
+      },
+      "P2": {
+        "entries": 5,
+        "plannedBundledFiles": 8
+      }
+    }
+  },
+  "assets": [
+    {
+      "assetId": "fruit.hawthorn",
+      "fileName": "fruit_hawthorn.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "单颗去柄山楂，可直接穿到竹签上；覆盖锅内、飞行、托盘和竹签果位",
+      "itemType": "hawthorn",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只画一颗完整山楂，不画三颗果簇、不开切面；去果梗和花萼，保留鲜红果皮、浅色果点与近圆球轮廓，顶部只留一个很小的穿签凹点。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fruit.strawberry",
+      "fileName": "fruit_strawberry.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "单颗去萼草莓，可直接穿到竹签上；覆盖锅内、飞行、托盘和竹签果位",
+      "itemType": "strawberry",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只画一颗草莓，去掉绿色萼片和长梗，保留上宽下尖的心形轮廓、红色果肉和少量大粒浅黄籽点；不画切开的半颗或多颗草莓。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fruit.grape",
+      "fileName": "fruit_grape.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "单颗绿葡萄，可直接穿到竹签上；覆盖锅内、飞行、托盘和竹签果位",
+      "itemType": "grape",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "temporary-placeholder",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "temporary-bundled-pending-jimeng-replacement",
+      "plannedFileCount": 1,
+      "notes": "只画一颗完整绿葡萄，鲜亮青绿色椭球果皮和水润光泽；不画整串、果梗、叶子或其他果粒，不要红色/紫色/深蓝色。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fruit.orange",
+      "fileName": "fruit_orange.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "单瓣去衣橘子果肉，可直接穿到竹签上；覆盖锅内、飞行、托盘和竹签果位",
+      "itemType": "orange",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只画一瓣剥去外皮和白色橘络的橘子果肉，呈饱满月牙形，可见简洁分瓣纹理；不画完整橘子、绿叶、果皮或第二瓣。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fruit.apple",
+      "fileName": "fruit_apple.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "一整只红苹果，锅中体积大于普通水果；订单按1件、签上占2个普通果位",
+      "itemType": "apple",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "temporary-placeholder",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "temporary-bundled-pending-jimeng-replacement",
+      "plannedFileCount": 1,
+      "notes": "必须是完整红苹果，带短棕果梗和一片小绿叶；不是苹果瓣、切块或半颗，没有剖面、果核和籽。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fruit.kiwi",
+      "fileName": "fruit_kiwi.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "单块去皮猕猴桃厚块，可直接穿到竹签上；覆盖锅内、飞行、托盘和竹签果位",
+      "itemType": "kiwi",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只画一块去皮的猕猴桃厚块或厚圆片，不出现棕色外皮；绿色果肉、浅白果心和少量环形黑籽可作为识别，不画完整带皮猕猴桃或多块堆叠。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fruit.banana",
+      "fileName": "fruit_banana.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "单段去皮香蕉果肉，可直接穿到竹签上；覆盖锅内、飞行、托盘和竹签果位",
+      "itemType": "banana",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只画一段剥去果皮的香蕉果肉，短粗圆柱状、两端略圆，奶黄色，可带很轻的棱面；不画香蕉皮、整根带皮香蕉或两根香蕉。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fruit.blueberry",
+      "fileName": "fruit_blueberry.png",
+      "outputDir": "assets/fruits",
+      "media": "image",
+      "category": "fruit",
+      "purpose": "单颗去蒂蓝莓，可直接穿到竹签上；覆盖锅内、飞行、托盘和竹签果位",
+      "itemType": "blueberry",
+      "uiNodes": [
+        "board.item.face.icon",
+        "order.current.icon",
+        "order.pending.icon",
+        "tray.slot.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单枚水果图标；主体占画布约 82%，预留旋转和投影空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只画一颗蓝莓，去掉顶部星形花萼残留和果梗，保留深蓝圆形果皮、柔和果粉与顶部小穿签凹点；不画蓝莓簇、叶子或切开的果实。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "skewer.stick",
+      "fileName": "skewer_stick.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "一根独立空竹签，作为订单签、穿串动画和最终成品的唯一竹签层；不附带任何水果",
+      "itemType": null,
+      "uiNodes": [
+        "order.current.stick",
+        "order.progress.stick",
+        "order.complete.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 128,
+        "height": 512,
+        "unit": "px",
+        "note": "竖向空竹签；上端签尖、下端手持段和少量竹节清楚，水果穿过的区域保持完整可见"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只画一根细长竹签，不画水果、糖壳、盘子、手或背景；暖竹色、圆润签尖，不要做成金属签或烧烤铁签。订单中可由程序缩放/旋转，水果层按真实 filled 数量逐颗叠加。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "skewer.complete.hawthorn",
+      "fileName": "skewer_complete_hawthorn.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "hawthorn口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "hawthorn",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "skewer.complete.strawberry",
+      "fileName": "skewer_complete_strawberry.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "strawberry口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "strawberry",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "skewer.complete.grape",
+      "fileName": "skewer_complete_grape.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "grape口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "grape",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "skewer.complete.orange",
+      "fileName": "skewer_complete_orange.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "orange口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "orange",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "skewer.complete.apple",
+      "fileName": "skewer_complete_apple.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "apple口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "apple",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "skewer.complete.kiwi",
+      "fileName": "skewer_complete_kiwi.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "kiwi口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "kiwi",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "skewer.complete.banana",
+      "fileName": "skewer_complete_banana.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "banana口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "banana",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "skewer.complete.blueberry",
+      "fileName": "skewer_complete_blueberry.png",
+      "outputDir": "assets/skewers",
+      "media": "image",
+      "category": "skewer",
+      "purpose": "blueberry口味糖葫芦的运行时合成展示：空竹签 + 三颗对应单果 + 可选糖光，不生成固定整根成品图",
+      "itemType": "blueberry",
+      "uiNodes": [
+        "order.complete.icon",
+        "result.stage.skewer",
+        "result.after.skewer"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 384,
+        "height": 640,
+        "unit": "px",
+        "note": "整根成品；三颗水果、糖壳高光和竹签均完整入画"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas-assembly",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是静态AI图片。订单、穿串动画、首页和结算均由 skewer.stick 与对应 fruit.<type> 分层合成；水果数量跟随真实 filled/完成状态。"
+    },
+    {
+      "assetId": "order.panel",
+      "fileName": "order_panel.png",
+      "outputDir": "assets/orders",
+      "media": "image",
+      "category": "order",
+      "purpose": "当前竹签与后续竹签区域的纸质底板",
+      "itemType": null,
+      "uiNodes": [
+        "order.panel"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 900,
+        "height": 280,
+        "unit": "px",
+        "note": "对应实际订单栏约 343×82–94 逻辑像素，可横向拉伸"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 48,
+        "right": 48,
+        "top": 40,
+        "bottom": 40,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "暖色牛皮纸/米白纸面，边缘有柔和阴影；中间预留两个当前订单和两个后续订单位置。"
+    },
+    {
+      "assetId": "order.card.current",
+      "fileName": "order_card_current_{state}.png",
+      "outputDir": "assets/orders",
+      "media": "image",
+      "category": "order",
+      "purpose": "当前两根竹签的订单卡底",
+      "itemType": null,
+      "uiNodes": [
+        "order.current.card"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 360,
+        "height": 240,
+        "unit": "px",
+        "note": "单张当前订单卡；窄屏会缩到约 100×55 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 32,
+        "right": 32,
+        "top": 32,
+        "bottom": 32,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "normal",
+        "empty"
+      ],
+      "format": "PNG",
+      "status": "partially-delivered",
+      "filePresent": true,
+      "currentImplementation": "png-inventory-not-yet-wired",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "建议用中性纸底，由水果图标和类型色条区分订单，避免为八种水果各做一版背景；empty 用于“待补充”。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": false
+    },
+    {
+      "assetId": "order.card.pending",
+      "fileName": "order_card_pending.png",
+      "outputDir": "assets/orders",
+      "media": "image",
+      "category": "order",
+      "purpose": "后续两根竹签的窄小排队卡底",
+      "itemType": null,
+      "uiNodes": [
+        "order.pending.card"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 180,
+        "height": 240,
+        "unit": "px",
+        "note": "后续订单卡；实际宽约 34–44 逻辑像素，文字和图标必须少而大"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 24,
+        "right": 24,
+        "top": 24,
+        "bottom": 24,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只放水果图标/名称和排队标记，不增加复杂纹理；空队列可由程序绘制“空”。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "order.progress_dot",
+      "fileName": "order_dot_{state}.png",
+      "outputDir": "assets/orders",
+      "media": "image",
+      "category": "order",
+      "purpose": "每根竹签 3 个收集进度点的空/满状态",
+      "itemType": null,
+      "uiNodes": [
+        "order.progress.dot"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 64,
+        "height": 64,
+        "unit": "px",
+        "note": "单个圆点；实际半径约 4–6 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "empty",
+        "filled"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "filled 建议用近白mask并允许程序按水果类型着色；空态保留足够对比，不能与背景糊在一起。"
+    },
+    {
+      "assetId": "tray.panel",
+      "fileName": "tray_panel.png",
+      "outputDir": "assets/tray",
+      "media": "image",
+      "category": "tray",
+      "purpose": "底部七格托盘的整体底板",
+      "itemType": null,
+      "uiNodes": [
+        "tray.panel"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 1000,
+        "height": 220,
+        "unit": "px",
+        "note": "对应托盘区域约 343×60–64 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 40,
+        "right": 40,
+        "top": 36,
+        "bottom": 36,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "可解释为牛皮纸托盘或木托盘；保持七个格位的视觉节奏，标题区不压格位。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "tray.slot",
+      "fileName": "tray_slot_{state}.png",
+      "outputDir": "assets/tray",
+      "media": "image",
+      "category": "tray",
+      "purpose": "托盘单个槽位的空格、占用和将满警示状态",
+      "itemType": null,
+      "uiNodes": [
+        "tray.slot.background"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 144,
+        "height": 144,
+        "unit": "px",
+        "note": "单格最大约 44×44 逻辑像素；窄屏按宽度缩小"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 20,
+        "right": 20,
+        "top": 20,
+        "bottom": 20,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "empty",
+        "filled",
+        "danger"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "png-inventory-not-yet-wired",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "danger 只做温和红橙描边，不使用闪烁高频警示；占用状态以水果图标为主，槽底不应抢视觉。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": false
+    },
+    {
+      "assetId": "board.frame",
+      "fileName": "board_frame.png",
+      "outputDir": "assets/table",
+      "media": "image",
+      "category": "table",
+      "purpose": "中央果堆的木制摊位边框",
+      "itemType": null,
+      "uiNodes": [
+        "board.frame"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 1000,
+        "height": 800,
+        "unit": "px",
+        "note": "牌板高度随屏幕变化，必须支持纵向拉伸"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 56,
+        "right": 56,
+        "top": 48,
+        "bottom": 48,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "圆角与现有布局一致，边框不要过厚；遮挡判断仍使用程序矩形，图片透明边缘不能改变热区。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "board.surface",
+      "fileName": "board_surface.png",
+      "outputDir": "assets/table",
+      "media": "image",
+      "category": "table",
+      "purpose": "果堆所在的牌桌/摊位台面",
+      "itemType": null,
+      "uiNodes": [
+        "board.surface"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 1000,
+        "height": 800,
+        "unit": "px",
+        "note": "中央台面；需适配练习、挑战和不同屏高"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 40,
+        "right": 40,
+        "top": 40,
+        "bottom": 40,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "浅木或竹席纹理，整体明度高于水果但低于白色订单卡；避免强对比条纹干扰遮挡辨认。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "board.texture",
+      "fileName": "board_texture_seamless.png",
+      "outputDir": "assets/table",
+      "media": "image",
+      "category": "table",
+      "purpose": "牌桌中心可平铺的细腻木纹/竹席纹",
+      "itemType": null,
+      "uiNodes": [
+        "board.surface.texture"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 512,
+        "height": 512,
+        "unit": "px",
+        "note": "四方连续纹理"
+      },
+      "transparent": false,
+      "tileable": "both",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "仅在需要更细材质时制作；平铺后不能出现明显重复节点，建议低对比、低饱和度。"
+    },
+    {
+      "assetId": "card.fruit_face",
+      "fileName": "fruit_card_face_{state}.png",
+      "outputDir": "assets/table",
+      "media": "image",
+      "category": "table",
+      "purpose": "已翻开水果牌的纸卡底和最上层描边",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.face.background"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 360,
+        "height": 240,
+        "unit": "px",
+        "note": "牌面基准约为牌板宽 19–20%、高 11.5–12.5%，并有尺寸变化"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 28,
+        "right": 28,
+        "top": 28,
+        "bottom": 28,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default",
+        "exposed"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "米白纸底、左侧类型色条可继续由程序着色；exposed 只比 default 多一圈浅亮边，不能遮挡水果。"
+    },
+    {
+      "assetId": "card.back",
+      "fileName": "fruit_card_back.png",
+      "outputDir": "assets/table",
+      "media": "image",
+      "category": "table",
+      "purpose": "未翻开水果的暗牌背面，采用竹签筒/牛皮纸袋压纹主题",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.back"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 360,
+        "height": 240,
+        "unit": "px",
+        "note": "与水果牌面同尺寸，九宫格拉伸"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 28,
+        "right": 28,
+        "top": 28,
+        "bottom": 28,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "背面不显示水果种类；中央“?”优先由运行时文字绘制，底图只保留筒/袋纹样，避免图像文字影响适配。"
+    },
+    {
+      "assetId": "card.shadow",
+      "fileName": "card_soft_shadow.png",
+      "outputDir": "assets/table",
+      "media": "image",
+      "category": "table",
+      "purpose": "卡牌与水果的柔和投影，强化层叠关系",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.shadow",
+        "tray.item.shadow"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "投影源图；实际可由 Canvas shadowBlur 替代"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 40,
+        "right": 40,
+        "top": 40,
+        "bottom": 40,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "若继续使用运行时阴影，本项可不交付；不要使用硬黑边或大范围模糊。"
+    },
+    {
+      "assetId": "board.reserve_pad",
+      "fileName": "reserve_pad.png",
+      "outputDir": "assets/table",
+      "media": "image",
+      "category": "table",
+      "purpose": "挑战模式左右备用牌区的衬垫",
+      "itemType": null,
+      "uiNodes": [
+        "board.reserve"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 240,
+        "height": 320,
+        "unit": "px",
+        "note": "左右备用区各一块；当前代码没有独立绘制"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 24,
+        "right": 24,
+        "top": 24,
+        "bottom": 24,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "后续若要明确“备用区不与主牌堆遮挡”再接入；不改变现有布局和规则。"
+    },
+    {
+      "assetId": "background.home",
+      "fileName": "bg_home_night.jpg",
+      "outputDir": "assets/backgrounds",
+      "media": "image",
+      "category": "background",
+      "purpose": "首页夜市天空与远景摊位背景",
+      "itemType": null,
+      "uiNodes": [
+        "home.background"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 1170,
+        "height": 2532,
+        "unit": "px",
+        "note": "竖屏全屏源图；适配 320×568 至 430×932，中心裁切"
+      },
+      "transparent": false,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "JPG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "深蓝紫夜空、虚化暖色灯火和虚构摊位轮廓；上方保留安全区，中下区域不能与两张模式卡争夺注意力。不得出现真实地名、品牌或可读招牌。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "background.play",
+      "fileName": "bg_play_warm.jpg",
+      "outputDir": "assets/backgrounds",
+      "media": "image",
+      "category": "background",
+      "purpose": "对局页牌桌之外的暖色夜市环境背景",
+      "itemType": null,
+      "uiNodes": [
+        "game.background"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 1170,
+        "height": 2532,
+        "unit": "px",
+        "note": "竖屏全屏源图；窄屏允许裁切两侧"
+      },
+      "transparent": false,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "JPG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "低对比、轻微虚化，避免水果色点与背景混淆；顶部计时和底部按钮区域需保持足够明度对比。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "stall.bulb",
+      "fileName": "stall_bulb_{variant}.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "首页暖色灯串灯泡，替代程序圆点",
+      "itemType": null,
+      "uiNodes": [
+        "home.lights"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "单枚灯泡及柔光；灯线仍可由程序绘制"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "warm",
+        "coral"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "两种暖色即可，不做高频闪烁；如需呼吸效果，用程序控制透明度。"
+    },
+    {
+      "assetId": "stall.awning",
+      "fileName": "stall_awning.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "首页或结算页的摊位遮阳篷装饰",
+      "itemType": null,
+      "uiNodes": [
+        "home.awning",
+        "result.stage.awning"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 1080,
+        "height": 360,
+        "unit": "px",
+        "note": "横向装饰；可按屏宽等比缩放"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "原创条纹或布边，不使用任何现实连锁小吃店的招牌配色组合与标识；若背景已包含遮阳篷则不要重复叠加。"
+    },
+    {
+      "assetId": "stall.signboard",
+      "fileName": "stall_signboard.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "承载游戏标题或模式名的空白木招牌",
+      "itemType": null,
+      "uiNodes": [
+        "home.title.plate"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 720,
+        "height": 240,
+        "unit": "px",
+        "note": "标题底板；中间预留安全文字区"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 48,
+        "right": 48,
+        "top": 36,
+        "bottom": 36,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "招牌本身不含现实地名、人名或品牌；标题文字仍由运行时绘制，便于调整。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "stall.bamboo_tube",
+      "fileName": "prop_bamboo_tube.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "竹签筒摆件，也可作为暗牌背面的纹样来源",
+      "itemType": null,
+      "uiNodes": [
+        "home.prop.bamboo_tube",
+        "board.item.back.motif"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 256,
+        "height": 384,
+        "unit": "px",
+        "note": "完整竹签筒，筒内可插少量空竹签"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "造型圆润、开口清楚；不要让密集竹签变成难以缩小辨认的细线。"
+    },
+    {
+      "assetId": "stall.paper_bag",
+      "fileName": "prop_paper_bag.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "牛皮纸包装袋摆件/暗牌背面主题",
+      "itemType": null,
+      "uiNodes": [
+        "home.prop.paper_bag",
+        "board.item.back.motif"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 256,
+        "height": 384,
+        "unit": "px",
+        "note": "独立纸袋，透明底"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "袋面保持空白或只有原创几何压纹，不写收益、品牌和现实店铺信息。"
+    },
+    {
+      "assetId": "stall.syrup_pot",
+      "fileName": "prop_syrup_pot.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "糖锅与糖浆演出道具，仅用于完成反馈，不对应熬糖玩法",
+      "itemType": null,
+      "uiNodes": [
+        "result.syrup.pot"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 512,
+        "height": 512,
+        "unit": "px",
+        "note": "糖锅、木勺和少量糖浆；可与糖浆扫光动画分层"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "首版没有熬糖操作，不得把该道具做成可点击的新玩法入口。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "night.skyline",
+      "fileName": "night_market_skyline.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "可横向延展的虚构夜市远景摊位剪影",
+      "itemType": null,
+      "uiNodes": [
+        "home.background.skyline"
+      ],
+      "audioEvent": null,
+      "priority": "P2",
+      "scope": "post-v1",
+      "recommendedSize": {
+        "width": 1170,
+        "height": 500,
+        "unit": "px",
+        "note": "远景横条；如需横向平铺，左右接缝必须连续"
+      },
+      "transparent": true,
+      "tileable": "horizontal",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只出现虚构摊位轮廓、灯笼和棚子，不出现可读文字、现实地标或品牌。"
+    },
+    {
+      "assetId": "night.lantern",
+      "fileName": "night_lantern_{variant}.png",
+      "outputDir": "assets/stall",
+      "media": "image",
+      "category": "stall",
+      "purpose": "夜市灯笼挂件，增加场景层次",
+      "itemType": null,
+      "uiNodes": [
+        "home.lantern",
+        "result.background.lantern"
+      ],
+      "audioEvent": null,
+      "priority": "P2",
+      "scope": "post-v1",
+      "recommendedSize": {
+        "width": 160,
+        "height": 240,
+        "unit": "px",
+        "note": "单只灯笼；挂绳可适当加长"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "red",
+        "gold"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "灯面不写现实地名或宗教/运势文字；不使用真实组织标志。"
+    },
+    {
+      "assetId": "ui.panel.modal",
+      "fileName": "panel_modal.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "失败复活、通关结算和模拟广告弹窗底板",
+      "itemType": null,
+      "uiNodes": [
+        "modal.lost.panel",
+        "modal.win.panel",
+        "modal.ad.panel"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 720,
+        "height": 640,
+        "unit": "px",
+        "note": "弹窗实际约 280–330 逻辑像素宽，高度随内容变化"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 56,
+        "right": 56,
+        "top": 56,
+        "bottom": 56,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "米白/奶油色纸面，圆角 20–22 逻辑像素；顶部可留标题装饰区，底部按钮区需平整。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "ui.panel.home_card",
+      "fileName": "home_mode_card_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "首页练习、挑战和锁定状态的模式卡片",
+      "itemType": null,
+      "uiNodes": [
+        "home.modeCard.background"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 720,
+        "height": 480,
+        "unit": "px",
+        "note": "卡片宽约屏宽减 32，高约 136–280 逻辑像素，纵向可拉伸"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 48,
+        "right": 48,
+        "top": 40,
+        "bottom": 40,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "practice",
+        "challenge",
+        "locked"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "png-inventory-not-yet-wired",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "练习和挑战用不同强调色，锁定态降低饱和但仍清楚；左侧色条和右侧图标位置由程序保留。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": false
+    },
+    {
+      "assetId": "ui.panel.howto",
+      "fileName": "home_howto_panel.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "首页底部玩法说明底板",
+      "itemType": null,
+      "uiNodes": [
+        "home.howto.panel"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 900,
+        "height": 220,
+        "unit": "px",
+        "note": "实际高度约 74 逻辑像素，宽度随屏幕"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 36,
+        "right": 36,
+        "top": 28,
+        "bottom": 28,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "深色半透明质感可继续由程序实现；若出图，只需低对比底板，不把说明文字烘焙进图片。"
+    },
+    {
+      "assetId": "ui.panel.tool",
+      "fileName": "tool_button_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "提示、撤销、颠锅、重开四个工具的共同按钮底",
+      "itemType": null,
+      "uiNodes": [
+        "tools.background"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 300,
+        "height": 180,
+        "unit": "px",
+        "note": "单个工具按钮约 70–90×52–56 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 28,
+        "right": 28,
+        "top": 28,
+        "bottom": 28,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "normal",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "图标、名称和次数文字分层绘制；disabled 只降低对比，不改变按钮尺寸和位置。"
+    },
+    {
+      "assetId": "ui.button.primary",
+      "fileName": "btn_primary_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "开始练习、进入挑战、再玩一次等主要红色按钮",
+      "itemType": null,
+      "uiNodes": [
+        "home.startPractice",
+        "home.startChallenge",
+        "modal.win.primary"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 360,
+        "height": 144,
+        "unit": "px",
+        "note": "通用主按钮；逻辑高度 40–48，宽度自适应"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 48,
+        "right": 48,
+        "top": 40,
+        "bottom": 40,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "normal 带柔和底部厚度，pressed 下沉 2–3 像素；文字由运行时绘制，主要按钮高度不得低于 40。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "ui.button.green",
+      "fileName": "btn_green_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "看广告复活的绿色确认按钮",
+      "itemType": null,
+      "uiNodes": [
+        "modal.lost.revive"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 360,
+        "height": 144,
+        "unit": "px",
+        "note": "逻辑高度约 48；可横向拉伸"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 48,
+        "right": 48,
+        "top": 40,
+        "bottom": 40,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "绿色只用于积极确认，不与水果猕猴桃色混淆；广告标识保持通用，不使用任何真实广告平台商标。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "ui.button.secondary",
+      "fileName": "btn_secondary_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "重新开始、返回首页等次级按钮",
+      "itemType": null,
+      "uiNodes": [
+        "modal.lost.restart",
+        "modal.lost.home",
+        "modal.win.restart",
+        "modal.win.home"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 320,
+        "height": 132,
+        "unit": "px",
+        "note": "逻辑高度 40–44；弹窗内常为半宽按钮"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 44,
+        "right": 44,
+        "top": 36,
+        "bottom": 36,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "浅木/米色调，文字使用深棕色；按下态明确但不抢主按钮。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "ui.button.home",
+      "fileName": "btn_home_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "对局页左上角首页按钮",
+      "itemType": null,
+      "uiNodes": [
+        "hud.home"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 200,
+        "height": 120,
+        "unit": "px",
+        "note": "实际热区约 58×40 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 28,
+        "right": 28,
+        "top": 24,
+        "bottom": 24,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "可继续显示“首页”文字；若改用房子/摊位图标，需同时保留可理解的文字或无障碍名称。"
+    },
+    {
+      "assetId": "ui.progress.track",
+      "fileName": "progress_track.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "顶部整理进度条底槽，也用于模拟广告进度底槽",
+      "itemType": null,
+      "uiNodes": [
+        "hud.progress.track",
+        "modal.ad.progress.track"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 64,
+        "height": 24,
+        "unit": "px",
+        "note": "逻辑高度 6，宽度动态"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 12,
+        "right": 12,
+        "top": 12,
+        "bottom": 12,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "圆角胶囊，颜色低对比；九宫格左右边距避免拉伸变形。"
+    },
+    {
+      "assetId": "ui.progress.fill",
+      "fileName": "progress_fill.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "整理进度和广告观看进度的填充",
+      "itemType": null,
+      "uiNodes": [
+        "hud.progress.fill",
+        "modal.ad.progress.fill"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 64,
+        "height": 24,
+        "unit": "px",
+        "note": "逻辑高度 6；宽度很小时仍保留圆角"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 12,
+        "right": 12,
+        "top": 12,
+        "bottom": 12,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "使用绿色或金色，与 track 明度区分；进度变化由程序裁剪宽度。"
+    },
+    {
+      "assetId": "ui.toast",
+      "fileName": "toast.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "“先拿上面的”“颠锅完成”等轻提示底板",
+      "itemType": null,
+      "uiNodes": [
+        "toast"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 720,
+        "height": 108,
+        "unit": "px",
+        "note": "实际最大约 286×34–38 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 36,
+        "right": 36,
+        "top": 28,
+        "bottom": 28,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "深棕半透明底，文字白色；图片不含具体提示文案。"
+    },
+    {
+      "assetId": "ui.badge.gold",
+      "fileName": "badge_gold.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "“成串啦 +1”和提示“点这”等短标签底",
+      "itemType": null,
+      "uiNodes": [
+        "order.complete.badge",
+        "board.item.hint.badge"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 360,
+        "height": 96,
+        "unit": "px",
+        "note": "短标签；实际高度约 18–25 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 32,
+        "right": 32,
+        "top": 24,
+        "bottom": 24,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "保留中央文字区，不烘焙“+1”等可能变化的数值；玩家可见数值由运行时按实际完成数生成。"
+    },
+    {
+      "assetId": "ui.icon.lock",
+      "fileName": "icon_lock.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "首页挑战未解锁状态的锁图标",
+      "itemType": null,
+      "uiNodes": [
+        "home.modeCard.lock"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "实际约 32×32 逻辑像素"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "圆润挂锁，不用写实金属或复杂纹理；锁定卡片仍可点击查看原因。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "ui.icon.home",
+      "fileName": "icon_home.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "可选的首页/返回摊位图标",
+      "itemType": null,
+      "uiNodes": [
+        "hud.home.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "建议源文件尺寸；导出时可等比缩放"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "与 ui.button.home 搭配；若图标在小屏不够清楚，保留“首页”文字。"
+    },
+    {
+      "assetId": "ui.icon.ad",
+      "fileName": "icon_ad_play.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "工具“看广告”和复活按钮的通用播放标识",
+      "itemType": null,
+      "uiNodes": [
+        "tools.adIcon",
+        "modal.lost.revive.adIcon"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 96,
+        "height": 96,
+        "unit": "px",
+        "note": "建议源文件尺寸；导出时可等比缩放"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "text-only",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "使用原创三角形/胶片符号，不含任何广告平台 Logo；首版仍是模拟广告。"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "fileName": "guide_tap_hand.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "可选的首次点击引导手势",
+      "itemType": null,
+      "uiNodes": [
+        "home.guide.hand",
+        "board.guide.hand"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 192,
+        "height": 192,
+        "unit": "px",
+        "note": "单帧尺寸；横向 8 帧精灵表总宽 1536"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 8,
+      "variants": [
+        "tap-loop"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "png-inventory-not-yet-wired",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "原创圆润手套/手势，不使用具体 IP 手部形象；只在首次引导出现，避免遮挡水果。",
+      "importedEntries": 8,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": false
+    },
+    {
+      "assetId": "ui.icon.sound",
+      "fileName": "icon_sound_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "后续设置入口的音效开关图标",
+      "itemType": null,
+      "uiNodes": [
+        "home.settings.sound"
+      ],
+      "audioEvent": null,
+      "priority": "P2",
+      "scope": "post-v1",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "建议源文件尺寸；导出时可等比缩放"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "on",
+        "off"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "当前工程没有设置按钮；本项只在后续增加音频开关时使用，不要求首版新增入口。",
+      "importedEntries": 2,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "ui.icon.music",
+      "fileName": "icon_music_{state}.png",
+      "outputDir": "assets/ui",
+      "media": "image",
+      "category": "ui",
+      "purpose": "后续设置入口的背景音乐开关图标",
+      "itemType": null,
+      "uiNodes": [
+        "home.settings.music"
+      ],
+      "audioEvent": null,
+      "priority": "P2",
+      "scope": "post-v1",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "建议源文件尺寸；导出时可等比缩放"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "on",
+        "off"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 2,
+      "notes": "与音效图标保持同一线宽和圆角；当前没有设置界面。",
+      "importedEntries": 2,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "tool.hint",
+      "fileName": "tool_hint_{state}.png",
+      "outputDir": "assets/tools",
+      "media": "image",
+      "category": "tool",
+      "purpose": "提示工具图标：灯泡或指向星芒，表达“指出一个可拿水果”",
+      "itemType": null,
+      "uiNodes": [
+        "tools.hint.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "图标在按钮内约 30–36 逻辑像素；优先保证轮廓，不缩小文字"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "图形与下方“提示”文字共同表意；按压态可仅做亮度/位移变化，禁用态降低对比。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "tool.undo",
+      "fileName": "tool_undo_{state}.png",
+      "outputDir": "assets/tools",
+      "media": "image",
+      "category": "tool",
+      "purpose": "撤销工具图标：回旋箭头，表达恢复上一次拿取",
+      "itemType": null,
+      "uiNodes": [
+        "tools.undo.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "图标在按钮内约 30–36 逻辑像素；优先保证轮廓，不缩小文字"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "图形与下方“撤销”文字共同表意；按压态可仅做亮度/位移变化，禁用态降低对比。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "tool.shake",
+      "fileName": "tool_shake_{state}.png",
+      "outputDir": "assets/tools",
+      "media": "image",
+      "category": "tool",
+      "purpose": "颠锅工具图标：原创小锅向上颠起一颗水果，表达重排剩余果堆",
+      "itemType": null,
+      "uiNodes": [
+        "tools.shake.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "图标在按钮内约 30–36 逻辑像素；优先保证轮廓，不缩小文字"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "图形与下方“颠锅”文字共同表意；按压态可仅做亮度/位移变化，禁用态降低对比。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "tool.restart",
+      "fileName": "tool_restart_{state}.png",
+      "outputDir": "assets/tools",
+      "media": "image",
+      "category": "tool",
+      "purpose": "重开工具图标：环形箭头加小摊位旗，表达重新开始本局",
+      "itemType": null,
+      "uiNodes": [
+        "tools.restart.icon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "图标在按钮内约 30–36 逻辑像素；优先保证轮廓，不缩小文字"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "normal",
+        "pressed",
+        "disabled"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 3,
+      "notes": "图形与下方“重开”文字共同表意；按压态可仅做亮度/位移变化，禁用态降低对比。",
+      "importedEntries": 3,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "fileName": "fx_hint_ring.png",
+      "outputDir": "assets/feedback",
+      "media": "image",
+      "category": "feedback",
+      "purpose": "提示目标的呼吸光圈/四角强调框",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.hint.ring"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 192,
+        "height": 192,
+        "unit": "px",
+        "note": "单帧尺寸；6 帧横向精灵表总宽 1152"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 6,
+      "variants": [
+        "loop"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "6 帧、约 12 fps、循环播放；目标仍是原水果图标，光圈不能挡住种类轮廓。"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "fileName": "fx_skewer_burst.png",
+      "outputDir": "assets/feedback",
+      "media": "image",
+      "category": "feedback",
+      "purpose": "一根竹签完成时的星芒、糖光和穿串成功反馈",
+      "itemType": null,
+      "uiNodes": [
+        "order.complete.burst"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单帧尺寸；12 帧横向精灵表总宽 3072"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 12,
+      "variants": [
+        "one-shot"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "text-only",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "12 帧、约 24 fps、0.5 秒内播完；中心透明，不使用“必中”等文字。当前只有庆祝状态和短标签。"
+    },
+    {
+      "assetId": "fx.confetti",
+      "fileName": "fx_confetti_atlas.png",
+      "outputDir": "assets/feedback",
+      "media": "image",
+      "category": "feedback",
+      "purpose": "通关庆祝的彩色纸屑、星点和糖粒粒子",
+      "itemType": null,
+      "uiNodes": [
+        "modal.win.confetti",
+        "result.confetti"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 512,
+        "height": 256,
+        "unit": "px",
+        "note": "粒子图集；内含约 6 个独立小图形"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "rect",
+        "circle",
+        "star",
+        "sugar",
+        "ribbon",
+        "spark"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "一张图集即可，由程序控制飘落、旋转和回收；颜色从水果色与金色中取，不使用纸币、金币或收益符号。"
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "fileName": "fx_tap_ripple.png",
+      "outputDir": "assets/feedback",
+      "media": "image",
+      "category": "feedback",
+      "purpose": "可选的拿取/点击扩散反馈",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.tap",
+        "tray.item.tap"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 128,
+        "height": 128,
+        "unit": "px",
+        "note": "单帧尺寸；6 帧横向精灵表总宽 768"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 6,
+      "variants": [
+        "one-shot"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "png-inventory-not-yet-wired",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "6 帧、约 0.25 秒；若不做序列帧，可用程序缩放与透明度实现，不能因此取消按钮按下态。",
+      "importedEntries": 6,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": false
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "fileName": "fx_syrup_sweep.png",
+      "outputDir": "assets/feedback",
+      "media": "image",
+      "category": "feedback",
+      "purpose": "糖浆刷过糖葫芦、点亮糖壳的通关演出",
+      "itemType": null,
+      "uiNodes": [
+        "result.syrup.sweep"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 512,
+        "height": 640,
+        "unit": "px",
+        "note": "与 384×640 成品签对齐；10 帧横向表总宽 5120，可拆分为序列帧"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 10,
+      "variants": [
+        "one-shot"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "10 帧、约 0.5–0.8 秒；只做完成演出，不引入熬糖温度、配方或火候玩法。"
+    },
+    {
+      "assetId": "fx.unlock",
+      "fileName": "fx_unlock.png",
+      "outputDir": "assets/feedback",
+      "media": "image",
+      "category": "feedback",
+      "purpose": "练习完成后挑战入口解锁的可选高光",
+      "itemType": null,
+      "uiNodes": [
+        "home.modeCard.unlock"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "单帧尺寸；8 帧横向精灵表总宽 2048"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 8,
+      "variants": [
+        "one-shot"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "8 帧以内，不添加新的奖励数值或货币；解锁逻辑仍由现有存档控制。"
+    },
+    {
+      "assetId": "result.stage",
+      "fileName": "result_stage.png",
+      "outputDir": "assets/result",
+      "media": "image",
+      "category": "result",
+      "purpose": "通关弹窗上方成品展示区的纸面/木台背景",
+      "itemType": null,
+      "uiNodes": [
+        "result.stage.background"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 810,
+        "height": 228,
+        "unit": "px",
+        "note": "实际展示区约 270×76 逻辑像素，可适度加高"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 36,
+        "right": 36,
+        "top": 28,
+        "bottom": 28,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "边缘简洁，能托住糖葫芦和纸托盘；不要在展示区预置“通关”等文字。"
+    },
+    {
+      "assetId": "result.paper_tray",
+      "fileName": "result_paper_tray.png",
+      "outputDir": "assets/result",
+      "media": "image",
+      "category": "result",
+      "purpose": "成品糖葫芦下方的牛皮纸托",
+      "itemType": null,
+      "uiNodes": [
+        "result.paperTray"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 720,
+        "height": 300,
+        "unit": "px",
+        "note": "横向纸托；与成品签分层组合"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "procedural-canvas",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "透视与糖葫芦一致，纸面无品牌、无现实店铺名；可带轻微褶皱和柔和投影。"
+    },
+    {
+      "assetId": "result.compare_frame",
+      "fileName": "result_compare_frame.png",
+      "outputDir": "assets/result",
+      "media": "image",
+      "category": "result",
+      "purpose": "“凌乱果堆 → 成品糖葫芦”通关前后对比卡边框",
+      "itemType": null,
+      "uiNodes": [
+        "result.compare.frame"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 1080,
+        "height": 1440,
+        "unit": "px",
+        "note": "竖屏成果卡；上方标题、中间前后两图、下方用时/拿取数据"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": {
+        "left": 64,
+        "right": 64,
+        "top": 64,
+        "bottom": 64,
+        "unit": "px",
+        "mode": "stretch-center"
+      },
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "png-inventory-not-yet-wired",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "预留 before/after 两个等大图片窗和运行时文字区；不烘焙具体用时、次数、百分比或收益文案。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": false
+    },
+    {
+      "assetId": "result.before_snapshot",
+      "fileName": "before_{mode}_{timestamp}.png",
+      "outputDir": "runtime/result",
+      "media": "image",
+      "category": "result",
+      "purpose": "通关前后对比中的“通关前”果堆图，由开局或中段画面运行时生成",
+      "itemType": null,
+      "uiNodes": [
+        "result.compare.before"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 1080,
+        "height": 1350,
+        "unit": "px",
+        "note": "成果卡中的图片窗输出；原始截图可按画布分辨率保存"
+      },
+      "transparent": false,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "runtime-absent",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "这不是随包美术文件，而是运行时输出规格；需后续代码在开局保存无 UI 遮挡的牌堆画面或按布局重绘。本次未实现。"
+    },
+    {
+      "assetId": "result.after_snapshot",
+      "fileName": "after_{mode}_{timestamp}.png",
+      "outputDir": "runtime/result",
+      "media": "image",
+      "category": "result",
+      "purpose": "通关前后对比中的“通关后”成品/空摊图，由结算成果组合生成",
+      "itemType": null,
+      "uiNodes": [
+        "result.compare.after"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 1080,
+        "height": 1350,
+        "unit": "px",
+        "note": "与 before 图片窗一致；可由纸托、对应口味成品签和纸屑合成"
+      },
+      "transparent": false,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "not-implemented",
+      "filePresent": false,
+      "currentImplementation": "runtime-absent",
+      "delivery": "runtime-generated",
+      "plannedFileCount": 0,
+      "notes": "不是静态素材文件；建议使用实际完成的水果类型组合，而不是永远只显示山楂。当前未实现对比图合成或保存。"
+    },
+    {
+      "assetId": "result.seal",
+      "fileName": "result_seal.png",
+      "outputDir": "assets/result",
+      "media": "image",
+      "category": "result",
+      "purpose": "成果卡上的原创摊位印章/完成标记",
+      "itemType": null,
+      "uiNodes": [
+        "result.compare.seal",
+        "modal.win.seal"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 256,
+        "height": 256,
+        "unit": "px",
+        "note": "圆形或不规则印章，透明底"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只用原创图形或“完成”等中性短字，不使用现实组织印章、品牌或收益承诺。"
+    },
+    {
+      "assetId": "result.skewer_stand",
+      "fileName": "result_skewer_stand.png",
+      "outputDir": "assets/result",
+      "media": "image",
+      "category": "result",
+      "purpose": "后续展示多根已完成糖葫芦的架子",
+      "itemType": null,
+      "uiNodes": [
+        "result.skewerStand"
+      ],
+      "audioEvent": null,
+      "priority": "P2",
+      "scope": "post-v1",
+      "recommendedSize": {
+        "width": 900,
+        "height": 420,
+        "unit": "px",
+        "note": "可摆放 6–16 根缩小成品签的展示架"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "runtime-png-with-procedural-fallback",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "仅在需要“本次摊位全部成果”全景时制作；首版结算仍以一根代表成品和实际完成数量文字为主。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": true
+    },
+    {
+      "assetId": "brand.title",
+      "fileName": "game_title.png",
+      "outputDir": "assets/brand",
+      "media": "image",
+      "category": "brand",
+      "purpose": "首页“夜市糖葫芦”原创标题字或木牌标题组合",
+      "itemType": null,
+      "uiNodes": [
+        "home.title.logo"
+      ],
+      "audioEvent": null,
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "width": 720,
+        "height": 240,
+        "unit": "px",
+        "note": "标题透明底；为窄屏预留缩放空间"
+      },
+      "transparent": true,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "text-only",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "必须自行设计或取得字体/字形授权，不照搬竞品标题；也可继续使用系统粗体，首版不强制出图。"
+    },
+    {
+      "assetId": "app.icon",
+      "fileName": "app_icon.png",
+      "outputDir": "assets/brand",
+      "media": "image",
+      "category": "brand",
+      "purpose": "抖音小游戏入口/应用图标",
+      "itemType": null,
+      "uiNodes": [
+        "platform.appIcon"
+      ],
+      "audioEvent": null,
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "width": 1024,
+        "height": 1024,
+        "unit": "px",
+        "note": "正方形图标；主体居中，四周预留约 12% 安全区"
+      },
+      "transparent": false,
+      "tileable": "none",
+      "nineSlice": null,
+      "frames": 1,
+      "variants": [
+        "default"
+      ],
+      "format": "PNG",
+      "status": "delivered",
+      "filePresent": true,
+      "currentImplementation": "png-inventory-not-yet-wired",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "建议以一颗原创糖葫芦或山楂为主形，小尺寸下仍清晰；不要在图标中写大量文字或模仿现实品牌。当前工程没有 icon.png；开发者工具灰盒测试可后补，正式提审/发布前必须交付。平台需要根目录 icon.png 或后台上传时，从本条目导出，不要另做不一致的图标。",
+      "importedEntries": 1,
+      "importManifest": "assets/generated/asset-manifest.json",
+      "runtimeIntegrated": false
+    },
+    {
+      "assetId": "audio.bgm.night_market",
+      "fileName": "bgm_night_market.mp3",
+      "outputDir": "assets/audio/bgm",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "首页与对局共用的轻松夜市背景音乐，可无缝循环",
+      "itemType": null,
+      "uiNodes": [
+        "home.background",
+        "game.background"
+      ],
+      "audioEvent": "audio.bgm.play",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          60,
+          90
+        ],
+        "bitrateKbps": 128,
+        "sampleRateHz": 44100,
+        "channels": 2,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "建议轻快木质打击、拨弦和极轻的夜市环境感，不含现实歌曲采样；循环点不能有明显断点，对局中不盖过短音效。"
+    },
+    {
+      "assetId": "audio.sfx.button",
+      "fileName": "sfx_button.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "普通按钮点击",
+      "itemType": null,
+      "uiNodes": [
+        "home.startPractice",
+        "home.startChallenge",
+        "hud.home",
+        "tools.background"
+      ],
+      "audioEvent": "audio.sfx.button",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.15,
+          0.35
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "短促木质轻敲，所有主要按钮共用"
+    },
+    {
+      "assetId": "audio.sfx.pick",
+      "fileName": "sfx_pick.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "成功拿起水果",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.tap"
+      ],
+      "audioEvent": "audio.sfx.pick",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.15,
+          0.35
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "柔和摘取/轻碰声，不使用夸张碎裂声"
+    },
+    {
+      "assetId": "audio.sfx.blocked",
+      "fileName": "sfx_blocked.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "点击被压住的水果",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.face.background"
+      ],
+      "audioEvent": "audio.sfx.blocked",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.2,
+          0.4
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "低沉但不刺耳的“上面还有”提示音"
+    },
+    {
+      "assetId": "audio.sfx.tray",
+      "fileName": "sfx_tray.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "水果放入托盘",
+      "itemType": null,
+      "uiNodes": [
+        "tray.item.tap"
+      ],
+      "audioEvent": "audio.sfx.tray",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.2,
+          0.45
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "轻落纸托/木盘声，与直接穿串声区分"
+    },
+    {
+      "assetId": "audio.sfx.thread",
+      "fileName": "sfx_thread.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "水果穿到竹签上",
+      "itemType": null,
+      "uiNodes": [
+        "order.current.card",
+        "order.progress.dot"
+      ],
+      "audioEvent": "audio.sfx.thread",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.2,
+          0.45
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "清脆穿签声；每件收好可播放，避免连续点击时过响"
+    },
+    {
+      "assetId": "audio.sfx.complete",
+      "fileName": "sfx_complete.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "一根竹签完成",
+      "itemType": null,
+      "uiNodes": [
+        "order.complete.burst"
+      ],
+      "audioEvent": "audio.sfx.complete",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.7,
+          1.3
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "上行小旋律加清亮糖光声，和普通穿签区分"
+    },
+    {
+      "assetId": "audio.sfx.win",
+      "fileName": "sfx_win.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "全部水果完成/通关",
+      "itemType": null,
+      "uiNodes": [
+        "modal.win.panel",
+        "result.confetti"
+      ],
+      "audioEvent": "audio.sfx.win",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          1.5,
+          2.8
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "完整短乐句与庆祝声，可与 complete 叠加但需限制峰值"
+    },
+    {
+      "assetId": "audio.sfx.lose",
+      "fileName": "sfx_lose.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "托盘满导致失败",
+      "itemType": null,
+      "uiNodes": [
+        "modal.lost.panel"
+      ],
+      "audioEvent": "audio.sfx.lose",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.8,
+          1.5
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "温和下行提示，不做嘲讽或强烈失败噪音"
+    },
+    {
+      "assetId": "audio.sfx.hint",
+      "fileName": "sfx_hint.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "使用提示并标出目标",
+      "itemType": null,
+      "uiNodes": [
+        "board.item.hint.ring"
+      ],
+      "audioEvent": "audio.sfx.hint",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.4,
+          0.8
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "明亮指向性音效，不暗示稀有奖励"
+    },
+    {
+      "assetId": "audio.sfx.undo",
+      "fileName": "sfx_undo.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "撤销上一次拿取",
+      "itemType": null,
+      "uiNodes": [
+        "tools.undo.icon"
+      ],
+      "audioEvent": "audio.sfx.undo",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.3,
+          0.6
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "轻柔回旋声，方向感与普通点击不同"
+    },
+    {
+      "assetId": "audio.sfx.shake",
+      "fileName": "sfx_shake.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "颠锅重排果堆",
+      "itemType": null,
+      "uiNodes": [
+        "tools.shake.icon"
+      ],
+      "audioEvent": "audio.sfx.shake",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.6,
+          1.2
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "一次锅体轻晃和水果滚动声，不循环过长"
+    },
+    {
+      "assetId": "audio.sfx.revive",
+      "fileName": "sfx_revive.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "广告看完后退回三件水果",
+      "itemType": null,
+      "uiNodes": [
+        "modal.lost.revive"
+      ],
+      "audioEvent": "audio.sfx.revive",
+      "priority": "P0",
+      "scope": "v1-required",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.8,
+          1.4
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "由紧张转为放松的短上行音效"
+    },
+    {
+      "assetId": "audio.sfx.syrup",
+      "fileName": "sfx_syrup_sweep.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "可选糖浆扫光演出音效",
+      "itemType": null,
+      "uiNodes": [
+        "result.syrup.sweep"
+      ],
+      "audioEvent": "audio.sfx.syrup",
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.8,
+          1.5
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "只在糖浆完成演出出现，不对应熬糖玩法。"
+    },
+    {
+      "assetId": "audio.sfx.unlock",
+      "fileName": "sfx_unlock.mp3",
+      "outputDir": "assets/audio/sfx",
+      "media": "audio",
+      "category": "audio",
+      "purpose": "练习完成、挑战入口解锁的可选音效",
+      "itemType": null,
+      "uiNodes": [
+        "home.modeCard.unlock"
+      ],
+      "audioEvent": "audio.sfx.unlock",
+      "priority": "P1",
+      "scope": "v1-optional",
+      "recommendedSize": {
+        "durationSeconds": [
+          0.8,
+          1.4
+        ],
+        "bitrateKbps": 96,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "note": "音频时长为建议区间，可按剪辑点微调"
+      },
+      "transparent": null,
+      "tileable": null,
+      "nineSlice": null,
+      "frames": null,
+      "variants": [
+        "default"
+      ],
+      "format": "MP3",
+      "status": "missing",
+      "filePresent": false,
+      "currentImplementation": "none",
+      "delivery": "bundled",
+      "plannedFileCount": 1,
+      "notes": "与通关音乐错开，避免同时播放造成浑浊。"
+    }
+  ],
+  "skewerAssembly": {
+    "assetLayers": [
+      "skewer.stick",
+      "fruit.<itemType>",
+      "fx.skewer_burst (optional)"
+    ],
+    "runtimeOnly": true,
+    "states": [
+      {
+        "id": "lift",
+        "durationMs": 75,
+        "from": "pot visible point or original tray slot",
+        "to": "same position lifted by 9px",
+        "ruleChange": "none"
+      },
+      {
+        "id": "flight",
+        "durationMs": 190,
+        "from": "pot/tray",
+        "to": "active container skewer slot captured before click",
+        "ruleChange": "already committed by core.clickItem"
+      },
+      {
+        "id": "thread",
+        "durationMs": 105,
+        "from": "20px above target fruit slot",
+        "to": "exact fruit position on skewer",
+        "ruleChange": "none"
+      },
+      {
+        "id": "seated",
+        "durationMs": 90,
+        "from": "target fruit slot",
+        "to": "settled; runtime fruit layer takes over",
+        "ruleChange": "none"
+      }
+    ],
+    "invariants": [
+      "Animation never changes slots, containers, win/lose or undo.",
+      "A completed order keeps the target captured before queue replacement.",
+      "Unmatched fruit flies to its actual tray index; consumed old tray fruit flies from its recorded tray index.",
+      "Undo, revive, restart and leaving the board clear active animations.",
+      "Fruit in flight is hidden from its destination slot/order layer to avoid duplicate drawing."
+    ]
+  },
+  "importBatch": {
+    "revision": "2026-12-16-single-fruit-import-v1",
+    "approvedEntries": 68,
+    "runtimeEntries": 11,
+    "report": "docs/asset-import-report.json"
+  },
+  "replacementQueue20261217": {
+    "note": "这是2026-12-17新增/调整视觉的待替换队列；上方2026-12-16的92项统计属于原始计划，不在这里重复计数。",
+    "assets": [
+      {
+        "assetId": "fruit.grape",
+        "cell": "R1C1",
+        "path": "assets/generated/fruits/fruit_grape.png",
+        "size": "256×256",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=fruit-refresh-20261217"
+      },
+      {
+        "assetId": "fruit.apple",
+        "cell": "R1C2",
+        "path": "assets/generated/fruits/fruit_apple.png",
+        "size": "256×256",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=fruit-refresh-20261217"
+      },
+      {
+        "assetId": "fruit.pineapple",
+        "cell": "R1C3",
+        "path": "assets/generated/fruits/fruit_pineapple.png",
+        "size": "256×256",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=fruit-refresh-20261217"
+      },
+      {
+        "assetId": "customer.boy",
+        "cell": "R1C1",
+        "path": "assets/generated/customers/customer_boy.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "customer.girl",
+        "cell": "R1C2",
+        "path": "assets/generated/customers/customer_girl.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "customer.man",
+        "cell": "R1C3",
+        "path": "assets/generated/customers/customer_man.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "customer.woman",
+        "cell": "R1C4",
+        "path": "assets/generated/customers/customer_woman.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "customer.grandpa",
+        "cell": "R2C1",
+        "path": "assets/generated/customers/customer_grandpa.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "customer.grandma",
+        "cell": "R2C2",
+        "path": "assets/generated/customers/customer_grandma.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "customer.golden",
+        "cell": "R2C3",
+        "path": "assets/generated/customers/customer_golden.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "customer.malamute",
+        "cell": "R2C4",
+        "path": "assets/generated/customers/customer_malamute.png",
+        "size": "160×160",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=customer-refresh-20261217"
+      },
+      {
+        "assetId": "scene.boss_point",
+        "cell": "R1C1",
+        "path": "assets/generated/scene/boss_point.png",
+        "size": "360×360",
+        "status": "waiting-jimeng-replacement",
+        "promptRef": "docs/art-prompts.md | taskId=boss-refresh-20261217"
+      }
+    ]
+  }
+}

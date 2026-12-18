@@ -1,0 +1,2436 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "scope": "92项 art-assets 及其 variant/frame；绘制审计覆盖首页、对局、工具禁用、失败、胜利、确认和广告状态。",
+  "notes": [
+    "used 表示代码在至少一个已审计状态请求该图，不代表所有状态都已人工目视验收。",
+    "loaded-not-drawn 不等于文件无用；可能是预加载后供特定状态使用，但当前没有该状态或没有接线。",
+    "not-generated 与 rejected 必须分开：前者没有图，后者生成过但未通过质量门禁。",
+    "app.icon 是工程图标，不计入 Canvas 加载数。"
+  ],
+  "counts": {
+    "used": 25,
+    "runtime-generated": 10,
+    "not-generated": 34,
+    "rejected": 34,
+    "loaded-not-drawn": 21,
+    "imported-not-loaded": 23,
+    "removed-mechanic": 5,
+    "platform-used": 1,
+    "not-generated-audio": 15
+  },
+  "assetCounts": {
+    "fully-used": 16,
+    "runtime-generated": 10,
+    "unused": 55,
+    "removed-mechanic": 4,
+    "partially-used": 7
+  },
+  "registeredLoaderEntries": 46,
+  "requestedLoaderEntries": 25,
+  "orphanLoaderKeys": [],
+  "assets": [
+    {
+      "assetId": "fruit.hawthorn",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "fruit.strawberry",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "fruit.grape",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "fruit.orange",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "fruit.apple",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "fruit.kiwi",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "fruit.banana",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "fruit.blueberry",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.stick",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.hawthorn",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.strawberry",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.grape",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.orange",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.apple",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.kiwi",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.banana",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "skewer.complete.blueberry",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "order.panel",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "order.card.current",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "order.card.pending",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "order.progress_dot",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "tray.panel",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "tray.slot",
+      "status": "unused",
+      "used": 0,
+      "total": 3
+    },
+    {
+      "assetId": "board.frame",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "board.surface",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "board.texture",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "card.fruit_face",
+      "status": "removed-mechanic",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "card.back",
+      "status": "removed-mechanic",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "card.shadow",
+      "status": "removed-mechanic",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "board.reserve_pad",
+      "status": "removed-mechanic",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "background.home",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "background.play",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "stall.bulb",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "stall.awning",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "stall.signboard",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "stall.bamboo_tube",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "stall.paper_bag",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "stall.syrup_pot",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "night.skyline",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "night.lantern",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "ui.panel.modal",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.panel.home_card",
+      "status": "unused",
+      "used": 0,
+      "total": 3
+    },
+    {
+      "assetId": "ui.panel.howto",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.panel.tool",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "ui.button.primary",
+      "status": "partially-used",
+      "used": 2,
+      "total": 3
+    },
+    {
+      "assetId": "ui.button.green",
+      "status": "partially-used",
+      "used": 1,
+      "total": 3
+    },
+    {
+      "assetId": "ui.button.secondary",
+      "status": "partially-used",
+      "used": 2,
+      "total": 3
+    },
+    {
+      "assetId": "ui.button.home",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "ui.progress.track",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.progress.fill",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.toast",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.badge.gold",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.icon.lock",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "ui.icon.home",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.icon.ad",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "status": "unused",
+      "used": 0,
+      "total": 8
+    },
+    {
+      "assetId": "ui.icon.sound",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "ui.icon.music",
+      "status": "unused",
+      "used": 0,
+      "total": 2
+    },
+    {
+      "assetId": "tool.hint",
+      "status": "partially-used",
+      "used": 1,
+      "total": 3
+    },
+    {
+      "assetId": "tool.undo",
+      "status": "partially-used",
+      "used": 1,
+      "total": 3
+    },
+    {
+      "assetId": "tool.shake",
+      "status": "partially-used",
+      "used": 2,
+      "total": 3
+    },
+    {
+      "assetId": "tool.restart",
+      "status": "partially-used",
+      "used": 1,
+      "total": 3
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "status": "unused",
+      "used": 0,
+      "total": 6
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "status": "unused",
+      "used": 0,
+      "total": 12
+    },
+    {
+      "assetId": "fx.confetti",
+      "status": "unused",
+      "used": 0,
+      "total": 6
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "status": "unused",
+      "used": 0,
+      "total": 6
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "status": "unused",
+      "used": 0,
+      "total": 10
+    },
+    {
+      "assetId": "fx.unlock",
+      "status": "unused",
+      "used": 0,
+      "total": 8
+    },
+    {
+      "assetId": "result.stage",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "result.paper_tray",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "result.compare_frame",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "result.before_snapshot",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "result.after_snapshot",
+      "status": "runtime-generated",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "result.seal",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "result.skewer_stand",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "brand.title",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "app.icon",
+      "status": "fully-used",
+      "used": 1,
+      "total": 1
+    },
+    {
+      "assetId": "audio.bgm.night_market",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.button",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.pick",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.blocked",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.tray",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.thread",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.complete",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.win",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.lose",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.hint",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.undo",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.shake",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.revive",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.syrup",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    },
+    {
+      "assetId": "audio.sfx.unlock",
+      "status": "unused",
+      "used": 0,
+      "total": 1
+    }
+  ],
+  "rows": [
+    {
+      "assetId": "fruit.hawthorn",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.hawthorn",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.hawthorn') 请求。",
+      "path": "assets/generated/fruits/fruit_hawthorn.png"
+    },
+    {
+      "assetId": "fruit.strawberry",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.strawberry",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.strawberry') 请求。",
+      "path": "assets/generated/fruits/fruit_strawberry.png"
+    },
+    {
+      "assetId": "fruit.grape",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.grape",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.grape') 请求。",
+      "path": "assets/generated/fruits/fruit_grape.png"
+    },
+    {
+      "assetId": "fruit.orange",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.orange",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.orange') 请求。",
+      "path": "assets/generated/fruits/fruit_orange.png"
+    },
+    {
+      "assetId": "fruit.apple",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.apple",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.apple') 请求。",
+      "path": "assets/generated/fruits/fruit_apple.png"
+    },
+    {
+      "assetId": "fruit.kiwi",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.kiwi",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.kiwi') 请求。",
+      "path": "assets/generated/fruits/fruit_kiwi.png"
+    },
+    {
+      "assetId": "fruit.banana",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.banana",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.banana') 请求。",
+      "path": "assets/generated/fruits/fruit_banana.png"
+    },
+    {
+      "assetId": "fruit.blueberry",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.blueberry",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('fruit.blueberry') 请求。",
+      "path": "assets/generated/fruits/fruit_blueberry.png"
+    },
+    {
+      "assetId": "skewer.stick",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.stick",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('skewer.stick') 请求。",
+      "path": "assets/generated/skewers/skewer_stick.png"
+    },
+    {
+      "assetId": "skewer.complete.hawthorn",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.hawthorn",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "skewer.complete.strawberry",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.strawberry",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "skewer.complete.grape",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.grape",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "skewer.complete.orange",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.orange",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "skewer.complete.apple",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.apple",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "skewer.complete.kiwi",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.kiwi",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "skewer.complete.banana",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.banana",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "skewer.complete.blueberry",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "skewer.complete.blueberry",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "order.panel",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "order.panel",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "order.card.current",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "order.card.current.normal",
+      "status": "rejected",
+      "evidence": "AI baked two fruit icons and progress bars into the card; would duplicate runtime orders.",
+      "path": "assets/generated/orders/order_card_current_normal.png"
+    },
+    {
+      "assetId": "order.card.current",
+      "media": "image",
+      "priority": "P0",
+      "variant": "empty",
+      "frame": 0,
+      "loaderKey": "order.card.current.empty",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'order.card.current.empty'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/orders/order_card_current_empty.png"
+    },
+    {
+      "assetId": "order.card.pending",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "order.card.pending",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'order.card.pending'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/orders/order_card_pending.png"
+    },
+    {
+      "assetId": "order.progress_dot",
+      "media": "image",
+      "priority": "P0",
+      "variant": "empty",
+      "frame": 0,
+      "loaderKey": "order.progress_dot.empty",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "order.progress_dot",
+      "media": "image",
+      "priority": "P0",
+      "variant": "filled",
+      "frame": 0,
+      "loaderKey": "order.progress_dot.filled",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "tray.panel",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "tray.panel",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('tray.panel') 请求。",
+      "path": "assets/generated/tray/tray_panel.png"
+    },
+    {
+      "assetId": "tray.slot",
+      "media": "image",
+      "priority": "P0",
+      "variant": "empty",
+      "frame": 0,
+      "loaderKey": "tray.slot.empty",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/tray/tray_slot_empty.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/tray/tray_slot_empty.png"
+    },
+    {
+      "assetId": "tray.slot",
+      "media": "image",
+      "priority": "P0",
+      "variant": "filled",
+      "frame": 0,
+      "loaderKey": "tray.slot.filled",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/tray/tray_slot_filled.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/tray/tray_slot_filled.png"
+    },
+    {
+      "assetId": "tray.slot",
+      "media": "image",
+      "priority": "P0",
+      "variant": "danger",
+      "frame": 0,
+      "loaderKey": "tray.slot.danger",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/tray/tray_slot_danger.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/tray/tray_slot_danger.png"
+    },
+    {
+      "assetId": "board.frame",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "board.frame",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'board.frame'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/table/board_frame.png"
+    },
+    {
+      "assetId": "board.surface",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "board.surface",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'board.surface'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/table/board_surface.png"
+    },
+    {
+      "assetId": "board.texture",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "board.texture",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "card.fruit_face",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "card.fruit_face",
+      "status": "removed-mechanic",
+      "evidence": "暗牌、卡牌背面、备用牌区已从当前圆锅玩法移除。",
+      "path": null
+    },
+    {
+      "assetId": "card.fruit_face",
+      "media": "image",
+      "priority": "P0",
+      "variant": "exposed",
+      "frame": 0,
+      "loaderKey": "card.fruit_face.exposed",
+      "status": "removed-mechanic",
+      "evidence": "暗牌、卡牌背面、备用牌区已从当前圆锅玩法移除。",
+      "path": null
+    },
+    {
+      "assetId": "card.back",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "card.back",
+      "status": "removed-mechanic",
+      "evidence": "暗牌、卡牌背面、备用牌区已从当前圆锅玩法移除。",
+      "path": null
+    },
+    {
+      "assetId": "card.shadow",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "card.shadow",
+      "status": "removed-mechanic",
+      "evidence": "暗牌、卡牌背面、备用牌区已从当前圆锅玩法移除。",
+      "path": null
+    },
+    {
+      "assetId": "board.reserve_pad",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "board.reserve_pad",
+      "status": "removed-mechanic",
+      "evidence": "暗牌、卡牌背面、备用牌区已从当前圆锅玩法移除。",
+      "path": null
+    },
+    {
+      "assetId": "background.home",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "background.home",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('background.home') 请求。",
+      "path": "assets/generated/backgrounds/background_home.jpg"
+    },
+    {
+      "assetId": "background.play",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "background.play",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('background.play') 请求。",
+      "path": "assets/generated/backgrounds/background_play.jpg"
+    },
+    {
+      "assetId": "stall.bulb",
+      "media": "image",
+      "priority": "P0",
+      "variant": "warm",
+      "frame": 0,
+      "loaderKey": "stall.bulb.warm",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "stall.bulb",
+      "media": "image",
+      "priority": "P0",
+      "variant": "coral",
+      "frame": 0,
+      "loaderKey": "stall.bulb.coral",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "stall.awning",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "stall.awning",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "stall.signboard",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "stall.signboard",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'stall.signboard'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/scene/stall_signboard.png"
+    },
+    {
+      "assetId": "stall.bamboo_tube",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "stall.bamboo_tube",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "stall.paper_bag",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "stall.paper_bag",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "stall.syrup_pot",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "stall.syrup_pot",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('stall.syrup_pot') 请求。",
+      "path": "assets/generated/scene/stall_syrup_pot.png"
+    },
+    {
+      "assetId": "night.skyline",
+      "media": "image",
+      "priority": "P2",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "night.skyline",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "night.lantern",
+      "media": "image",
+      "priority": "P2",
+      "variant": "red",
+      "frame": 0,
+      "loaderKey": "night.lantern.red",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "night.lantern",
+      "media": "image",
+      "priority": "P2",
+      "variant": "gold",
+      "frame": 0,
+      "loaderKey": "night.lantern.gold",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.panel.modal",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.panel.modal",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.panel.modal'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_panel_modal.png"
+    },
+    {
+      "assetId": "ui.panel.home_card",
+      "media": "image",
+      "priority": "P0",
+      "variant": "practice",
+      "frame": 0,
+      "loaderKey": "ui.panel.home_card.practice",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_panel_home_card_practice.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_panel_home_card_practice.png"
+    },
+    {
+      "assetId": "ui.panel.home_card",
+      "media": "image",
+      "priority": "P0",
+      "variant": "challenge",
+      "frame": 0,
+      "loaderKey": "ui.panel.home_card.challenge",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_panel_home_card_challenge.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_panel_home_card_challenge.png"
+    },
+    {
+      "assetId": "ui.panel.home_card",
+      "media": "image",
+      "priority": "P0",
+      "variant": "locked",
+      "frame": 0,
+      "loaderKey": "ui.panel.home_card.locked",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_panel_home_card_locked.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_panel_home_card_locked.png"
+    },
+    {
+      "assetId": "ui.panel.howto",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.panel.howto",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.panel.tool",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "ui.panel.tool.normal",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.panel.tool",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "ui.panel.tool.disabled",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.button.primary",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "ui.button.primary.normal",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('ui.button.primary.normal') 请求。",
+      "path": "assets/generated/ui/ui_button_primary_normal.png"
+    },
+    {
+      "assetId": "ui.button.primary",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "ui.button.primary.pressed",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.button.primary.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_button_primary_pressed.png"
+    },
+    {
+      "assetId": "ui.button.primary",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "ui.button.primary.disabled",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('ui.button.primary.disabled') 请求。",
+      "path": "assets/generated/ui/ui_button_primary_disabled.png"
+    },
+    {
+      "assetId": "ui.button.green",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "ui.button.green.normal",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('ui.button.green.normal') 请求。",
+      "path": "assets/generated/ui/ui_button_green_normal.png"
+    },
+    {
+      "assetId": "ui.button.green",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "ui.button.green.pressed",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.button.green.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_button_green_pressed.png"
+    },
+    {
+      "assetId": "ui.button.green",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "ui.button.green.disabled",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.button.green.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_button_green_disabled.png"
+    },
+    {
+      "assetId": "ui.button.secondary",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "ui.button.secondary.normal",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('ui.button.secondary.normal') 请求。",
+      "path": "assets/generated/ui/ui_button_secondary_normal.png"
+    },
+    {
+      "assetId": "ui.button.secondary",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "ui.button.secondary.pressed",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.button.secondary.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_button_secondary_pressed.png"
+    },
+    {
+      "assetId": "ui.button.secondary",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "ui.button.secondary.disabled",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('ui.button.secondary.disabled') 请求。",
+      "path": "assets/generated/ui/ui_button_secondary_disabled.png"
+    },
+    {
+      "assetId": "ui.button.home",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "ui.button.home.normal",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.button.home",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "ui.button.home.pressed",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.progress.track",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.progress.track",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.progress.fill",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.progress.fill",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.toast",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.toast",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.badge.gold",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.badge.gold",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_badge_gold.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_badge_gold.png"
+    },
+    {
+      "assetId": "ui.icon.lock",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.icon.lock",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('ui.icon.lock') 请求。",
+      "path": "assets/generated/ui/ui_icon_lock.png"
+    },
+    {
+      "assetId": "ui.icon.home",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.icon.home",
+      "status": "rejected",
+      "evidence": "AI baked Chinese 首页 text into the icon; runtime button already draws 首页.",
+      "path": "assets/generated/ui/ui_icon_home.png"
+    },
+    {
+      "assetId": "ui.icon.ad",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "ui.icon.ad",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 0,
+      "loaderKey": "ui.guide.hand.tap-loop",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop.png"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 1,
+      "loaderKey": "ui.guide.hand.tap-loop.1",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop_01.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop_01.png"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 2,
+      "loaderKey": "ui.guide.hand.tap-loop.2",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop_02.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop_02.png"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 3,
+      "loaderKey": "ui.guide.hand.tap-loop.3",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop_03.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop_03.png"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 4,
+      "loaderKey": "ui.guide.hand.tap-loop.4",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop_04.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop_04.png"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 5,
+      "loaderKey": "ui.guide.hand.tap-loop.5",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop_05.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop_05.png"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 6,
+      "loaderKey": "ui.guide.hand.tap-loop.6",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop_06.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop_06.png"
+    },
+    {
+      "assetId": "ui.guide.hand",
+      "media": "image",
+      "priority": "P1",
+      "variant": "tap-loop",
+      "frame": 7,
+      "loaderKey": "ui.guide.hand.tap-loop.7",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_guide_hand_tap-loop_07.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/ui/ui_guide_hand_tap-loop_07.png"
+    },
+    {
+      "assetId": "ui.icon.sound",
+      "media": "image",
+      "priority": "P2",
+      "variant": "on",
+      "frame": 0,
+      "loaderKey": "ui.icon.sound.on",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.sound.on'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_icon_sound_on.png"
+    },
+    {
+      "assetId": "ui.icon.sound",
+      "media": "image",
+      "priority": "P2",
+      "variant": "off",
+      "frame": 0,
+      "loaderKey": "ui.icon.sound.off",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.sound.off'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_icon_sound_off.png"
+    },
+    {
+      "assetId": "ui.icon.music",
+      "media": "image",
+      "priority": "P2",
+      "variant": "on",
+      "frame": 0,
+      "loaderKey": "ui.icon.music.on",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.music.on'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_icon_music_on.png"
+    },
+    {
+      "assetId": "ui.icon.music",
+      "media": "image",
+      "priority": "P2",
+      "variant": "off",
+      "frame": 0,
+      "loaderKey": "ui.icon.music.off",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.music.off'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/ui/ui_icon_music_off.png"
+    },
+    {
+      "assetId": "tool.hint",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "tool.hint.normal",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('tool.hint.normal') 请求。",
+      "path": "assets/generated/tools/tool_hint_normal.png"
+    },
+    {
+      "assetId": "tool.hint",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "tool.hint.pressed",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'tool.hint.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/tools/tool_hint_pressed.png"
+    },
+    {
+      "assetId": "tool.hint",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "tool.hint.disabled",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'tool.hint.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/tools/tool_hint_disabled.png"
+    },
+    {
+      "assetId": "tool.undo",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "tool.undo.normal",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('tool.undo.normal') 请求。",
+      "path": "assets/generated/tools/tool_undo_normal.png"
+    },
+    {
+      "assetId": "tool.undo",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "tool.undo.pressed",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'tool.undo.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/tools/tool_undo_pressed.png"
+    },
+    {
+      "assetId": "tool.undo",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "tool.undo.disabled",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'tool.undo.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/tools/tool_undo_disabled.png"
+    },
+    {
+      "assetId": "tool.shake",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "tool.shake.normal",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('tool.shake.normal') 请求。",
+      "path": "assets/generated/tools/tool_shake_normal.png"
+    },
+    {
+      "assetId": "tool.shake",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "tool.shake.pressed",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'tool.shake.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/tools/tool_shake_pressed.png"
+    },
+    {
+      "assetId": "tool.shake",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "tool.shake.disabled",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('tool.shake.disabled') 请求。",
+      "path": "assets/generated/tools/tool_shake_disabled.png"
+    },
+    {
+      "assetId": "tool.restart",
+      "media": "image",
+      "priority": "P0",
+      "variant": "normal",
+      "frame": 0,
+      "loaderKey": "tool.restart.normal",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('tool.restart.normal') 请求。",
+      "path": "assets/generated/tools/tool_restart_normal.png"
+    },
+    {
+      "assetId": "tool.restart",
+      "media": "image",
+      "priority": "P0",
+      "variant": "pressed",
+      "frame": 0,
+      "loaderKey": "tool.restart.pressed",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'tool.restart.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/tools/tool_restart_pressed.png"
+    },
+    {
+      "assetId": "tool.restart",
+      "media": "image",
+      "priority": "P0",
+      "variant": "disabled",
+      "frame": 0,
+      "loaderKey": "tool.restart.disabled",
+      "status": "loaded-not-drawn",
+      "evidence": "IMAGE_FILES 已登记 'tool.restart.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "path": "assets/generated/tools/tool_restart_disabled.png"
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "media": "image",
+      "priority": "P0",
+      "variant": "loop",
+      "frame": 0,
+      "loaderKey": "fx.hint_ring.loop",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_hint_ring_loop.png"
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "media": "image",
+      "priority": "P0",
+      "variant": "loop",
+      "frame": 1,
+      "loaderKey": "fx.hint_ring.loop.1",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_hint_ring_loop_01.png"
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "media": "image",
+      "priority": "P0",
+      "variant": "loop",
+      "frame": 2,
+      "loaderKey": "fx.hint_ring.loop.2",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_hint_ring_loop_02.png"
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "media": "image",
+      "priority": "P0",
+      "variant": "loop",
+      "frame": 3,
+      "loaderKey": "fx.hint_ring.loop.3",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_hint_ring_loop_03.png"
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "media": "image",
+      "priority": "P0",
+      "variant": "loop",
+      "frame": 4,
+      "loaderKey": "fx.hint_ring.loop.4",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_hint_ring_loop_04.png"
+    },
+    {
+      "assetId": "fx.hint_ring",
+      "media": "image",
+      "priority": "P0",
+      "variant": "loop",
+      "frame": 5,
+      "loaderKey": "fx.hint_ring.loop.5",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_hint_ring_loop_05.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 0,
+      "loaderKey": "fx.skewer_burst.one-shot",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 1,
+      "loaderKey": "fx.skewer_burst.one-shot.1",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_01.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 2,
+      "loaderKey": "fx.skewer_burst.one-shot.2",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_02.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 3,
+      "loaderKey": "fx.skewer_burst.one-shot.3",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_03.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 4,
+      "loaderKey": "fx.skewer_burst.one-shot.4",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_04.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 5,
+      "loaderKey": "fx.skewer_burst.one-shot.5",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_05.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 6,
+      "loaderKey": "fx.skewer_burst.one-shot.6",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_06.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 7,
+      "loaderKey": "fx.skewer_burst.one-shot.7",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_07.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 8,
+      "loaderKey": "fx.skewer_burst.one-shot.8",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_08.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 9,
+      "loaderKey": "fx.skewer_burst.one-shot.9",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_09.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 10,
+      "loaderKey": "fx.skewer_burst.one-shot.10",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_10.png"
+    },
+    {
+      "assetId": "fx.skewer_burst",
+      "media": "image",
+      "priority": "P0",
+      "variant": "one-shot",
+      "frame": 11,
+      "loaderKey": "fx.skewer_burst.one-shot.11",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_skewer_burst_one-shot_11.png"
+    },
+    {
+      "assetId": "fx.confetti",
+      "media": "image",
+      "priority": "P0",
+      "variant": "rect",
+      "frame": 0,
+      "loaderKey": "fx.confetti.rect",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_confetti_rect.png"
+    },
+    {
+      "assetId": "fx.confetti",
+      "media": "image",
+      "priority": "P0",
+      "variant": "circle",
+      "frame": 0,
+      "loaderKey": "fx.confetti.circle",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_confetti_circle.png"
+    },
+    {
+      "assetId": "fx.confetti",
+      "media": "image",
+      "priority": "P0",
+      "variant": "star",
+      "frame": 0,
+      "loaderKey": "fx.confetti.star",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_confetti_star.png"
+    },
+    {
+      "assetId": "fx.confetti",
+      "media": "image",
+      "priority": "P0",
+      "variant": "sugar",
+      "frame": 0,
+      "loaderKey": "fx.confetti.sugar",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_confetti_sugar.png"
+    },
+    {
+      "assetId": "fx.confetti",
+      "media": "image",
+      "priority": "P0",
+      "variant": "ribbon",
+      "frame": 0,
+      "loaderKey": "fx.confetti.ribbon",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_confetti_ribbon.png"
+    },
+    {
+      "assetId": "fx.confetti",
+      "media": "image",
+      "priority": "P0",
+      "variant": "spark",
+      "frame": 0,
+      "loaderKey": "fx.confetti.spark",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_confetti_spark.png"
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 0,
+      "loaderKey": "fx.tap_ripple.one-shot",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/feedback/fx_tap_ripple_one-shot.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/feedback/fx_tap_ripple_one-shot.png"
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 1,
+      "loaderKey": "fx.tap_ripple.one-shot.1",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/feedback/fx_tap_ripple_one-shot_01.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_01.png"
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 2,
+      "loaderKey": "fx.tap_ripple.one-shot.2",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/feedback/fx_tap_ripple_one-shot_02.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_02.png"
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 3,
+      "loaderKey": "fx.tap_ripple.one-shot.3",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/feedback/fx_tap_ripple_one-shot_03.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_03.png"
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 4,
+      "loaderKey": "fx.tap_ripple.one-shot.4",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/feedback/fx_tap_ripple_one-shot_04.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_04.png"
+    },
+    {
+      "assetId": "fx.tap_ripple",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 5,
+      "loaderKey": "fx.tap_ripple.one-shot.5",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/feedback/fx_tap_ripple_one-shot_05.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_05.png"
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 0,
+      "loaderKey": "fx.syrup_sweep.one-shot",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 1,
+      "loaderKey": "fx.syrup_sweep.one-shot.1",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 2,
+      "loaderKey": "fx.syrup_sweep.one-shot.2",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 3,
+      "loaderKey": "fx.syrup_sweep.one-shot.3",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 4,
+      "loaderKey": "fx.syrup_sweep.one-shot.4",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 5,
+      "loaderKey": "fx.syrup_sweep.one-shot.5",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 6,
+      "loaderKey": "fx.syrup_sweep.one-shot.6",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 7,
+      "loaderKey": "fx.syrup_sweep.one-shot.7",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 8,
+      "loaderKey": "fx.syrup_sweep.one-shot.8",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.syrup_sweep",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 9,
+      "loaderKey": "fx.syrup_sweep.one-shot.9",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 0,
+      "loaderKey": "fx.unlock.one-shot",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot.png"
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 1,
+      "loaderKey": "fx.unlock.one-shot.1",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot_01.png"
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 2,
+      "loaderKey": "fx.unlock.one-shot.2",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot_02.png"
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 3,
+      "loaderKey": "fx.unlock.one-shot.3",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot_03.png"
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 4,
+      "loaderKey": "fx.unlock.one-shot.4",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot_04.png"
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 5,
+      "loaderKey": "fx.unlock.one-shot.5",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot_05.png"
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 6,
+      "loaderKey": "fx.unlock.one-shot.6",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot_06.png"
+    },
+    {
+      "assetId": "fx.unlock",
+      "media": "image",
+      "priority": "P1",
+      "variant": "one-shot",
+      "frame": 7,
+      "loaderKey": "fx.unlock.one-shot.7",
+      "status": "rejected",
+      "evidence": "Generated sheet does not match isolated transparent animation frames; keep procedural effects.",
+      "path": "assets/generated/feedback/fx_unlock_one-shot_07.png"
+    },
+    {
+      "assetId": "result.stage",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "result.stage",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "result.paper_tray",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "result.paper_tray",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "result.compare_frame",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "result.compare_frame",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/result/result_compare_frame.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/result/result_compare_frame.png"
+    },
+    {
+      "assetId": "result.before_snapshot",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "result.before_snapshot",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "result.after_snapshot",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "result.after_snapshot",
+      "status": "runtime-generated",
+      "evidence": "竹签+单果合成或运行时截图，不需要固定静态图。",
+      "path": null
+    },
+    {
+      "assetId": "result.seal",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "result.seal",
+      "status": "not-generated",
+      "evidence": "没有对应的已导入图片；可能只有提示词或尚未生成。",
+      "path": null
+    },
+    {
+      "assetId": "result.skewer_stand",
+      "media": "image",
+      "priority": "P2",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "result.skewer_stand",
+      "status": "used",
+      "evidence": "至少一个已审计界面通过 assets.get('result.skewer_stand') 请求。",
+      "path": "assets/generated/result/result_skewer_stand.png"
+    },
+    {
+      "assetId": "brand.title",
+      "media": "image",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "brand.title",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/brand/brand_title.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
+      "path": "assets/generated/brand/brand_title.png"
+    },
+    {
+      "assetId": "app.icon",
+      "media": "image",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "app.icon",
+      "status": "platform-used",
+      "evidence": "工程根 icon.png；由平台读取，不是 Canvas assets.get。",
+      "path": "assets/generated/brand/app_icon.png"
+    },
+    {
+      "assetId": "audio.bgm.night_market",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.bgm.night_market",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.button",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.button",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.pick",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.pick",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.blocked",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.blocked",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.tray",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.tray",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.thread",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.thread",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.complete",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.complete",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.win",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.win",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.lose",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.lose",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.hint",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.hint",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.undo",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.undo",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.shake",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.shake",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.revive",
+      "media": "audio",
+      "priority": "P0",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.revive",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.syrup",
+      "media": "audio",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.syrup",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    },
+    {
+      "assetId": "audio.sfx.unlock",
+      "media": "audio",
+      "priority": "P1",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "audio.sfx.unlock",
+      "status": "not-generated-audio",
+      "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
+      "path": null
+    }
+  ]
+}

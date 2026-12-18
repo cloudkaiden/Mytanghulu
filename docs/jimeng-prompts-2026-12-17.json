@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-17",
+  "purpose": "即梦生成正式替换视觉；生成后按 outputPath 同名覆盖，无需修改代码。",
+  "usage": "每个任务复制 promptZh，negativeZh 填入负向提示词；出图后按 cells 切图、去背、缩放。",
+  "globalStyle": "明亮圆润、亲切解压、暖色夜市氛围、轮廓清楚、大色块、柔和立体投影、精致但不细碎的原创休闲游戏美术；水果新鲜饱满，角色友善自然，统一光源、统一描边和材质比例。",
+  "tasks": [
+    {
+      "taskId": "fruits-3",
+      "title": "绿葡萄、整只苹果、四分之一菠萝块",
+      "recommendedSize": "1536×512，3列×1行，每格正方形",
+      "promptZh": "生成一张3列×1行的游戏素材矩阵图集，共3个等大正方形单元格，实际使用3格，不留空格。每格建议512×512px，整图建议1536×512px，无间距、无外边距、无网格线。统一略俯视三分之二视角、统一光源方向和材质比例；每格只画一个完整主体，居中，主体约占单格72%，四周预留旋转空间。背景纯白，不画桌面、盘子、竹签、糖壳、文字、水印或装饰。先保证缩到20–40逻辑像素时仍能靠轮廓辨认，再添加少量材质细节。\nR1C1 fruit.grape：单颗完整绿葡萄，只能一颗，椭圆果粒，鲜亮青绿色果皮，少量柔和高光，顶部一个很小的穿签凹点；不是整串葡萄，没有果梗、叶子或其他果粒，绝对不要红色、紫色或深蓝色葡萄。\nR1C2 fruit.apple：一整只完整红苹果，圆润大果形，红色果皮，顶部有短棕色果梗和一片小绿叶；必须是完整苹果，不是苹果瓣、切块或半颗，没有切开的果肉剖面、果核、籽、盘子或第二只苹果。\nR1C3 fruit.pineapple：一整块四分之一菠萝，呈90度扇形楔块，两条直切边清楚，外侧有一圈薄绿褐色果皮，内部是金黄色果肉和简洁放射纹理；只能是四分之一块，不是完整圆片、不是带中心孔的圆环、不是整颗菠萝，没有菠萝叶、盘子或多块组合。\n整体风格：明亮圆润、亲切解压、暖色夜市氛围、轮廓清楚、大色块、柔和立体投影、精致但不细碎的原创休闲游戏美术；水果新鲜饱满，统一光源、统一描边和材质比例。\n严格按R1C1、R1C2、R1C3顺序输出，不要重新排序、合并或补充其他水果。",
+      "negativeZh": "不要红葡萄、紫葡萄、葡萄串、多颗葡萄；不要苹果瓣、苹果切块、半只苹果、切开的苹果剖面；不要完整菠萝圆片、圆环、中心圆孔、整颗菠萝、菠萝叶；不要盘子、竹签、文字、数字、网格线、编号、水印、商标、复杂背景、模糊、低对比轮廓、主体跨格、邻格投影粘连",
+      "cells": [
+        {
+          "cell": "R1C1",
+          "assetId": "fruit.grape",
+          "outputPath": "assets/generated/fruits/fruit_grape.png",
+          "finalSize": "256×256"
+        },
+        {
+          "cell": "R1C2",
+          "assetId": "fruit.apple",
+          "outputPath": "assets/generated/fruits/fruit_apple.png",
+          "finalSize": "256×256"
+        },
+        {
+          "cell": "R1C3",
+          "assetId": "fruit.pineapple",
+          "outputPath": "assets/generated/fruits/fruit_pineapple.png",
+          "finalSize": "256×256"
+        }
+      ]
+    },
+    {
+      "taskId": "customers-8",
+      "title": "8位顾客头像",
+      "recommendedSize": "2048×1024，4列×2行，每格正方形",
+      "promptZh": "生成一张4列×2行的游戏角色头像图集，共8个等大正方形单元格，实际使用8格。每格建议512×512px，整图建议2048×1024px，无间距、无外边距、无网格线、无编号。每格只画一位角色的头部和肩部，正面或略侧面向镜头，脸部位于单元格中央，头部约占单格高度62%，双肩在单元格底部自然裁切；耳朵、头发和狗耳朵都要完整落在圆形头像安全区内，不画圆形边框、底色块、场景、道具、文字或水印。所有角色使用一致的暖色休闲游戏插画风格、光源、头身比例和描边强度，表情友善，轮廓清楚，适合缩成36–40px圆形头像。\nR1C1 customer.boy：6–8岁小男孩，深棕色短发，圆脸，笑容开朗，穿暖米色上衣。\nR1C2 customer.girl：6–8岁小女孩，深棕色头发扎成双丸子，配小面积粉色蝴蝶结，笑容甜美，穿浅色上衣。\nR1C3 customer.man：20多岁青年男子，利落黑色短发，神态亲切，穿灰蓝色上衣。\nR1C4 customer.woman：20多岁青年女子，深棕色中长发，微笑，穿浅粉色上衣。\nR2C1 customer.grandpa：白发老爷爷，戴细框眼镜，眼角有笑纹，穿深棕色毛衣。\nR2C2 customer.grandma：银灰色卷发老奶奶，笑容慈祥，穿红色针织围巾或红色上衣。\nR2C3 customer.golden：一只金毛寻回犬的头部和肩部，金黄色长毛，垂耳，张嘴友好微笑，舌头自然露出。\nR2C4 customer.malamute：一只阿拉斯加雪橇犬的头部和肩部，灰白毛色，直立三角耳，脸部花纹清楚，神态友善，不要画成哈士奇。\n整体风格：明亮圆润、亲切解压、暖色夜市氛围、轮廓清楚、大色块、柔和立体投影、精致但不细碎的原创休闲游戏美术；角色友善自然，统一光源、统一描边和材质比例。\n严格按先行后列顺序输出，不要自行换序、合并、增加角色或画出全身。",
+      "negativeZh": "不要全身、不要多人挤在同一格、不要圆形头像框、不要背景场景、不要道具、不要文字、数字、网格线、编号、水印、商标、现实人物、复杂细碎装饰、模糊、低对比轮廓、耳朵或头发被裁切、主体跨格、邻格投影粘连、恐怖表情、多余肢体",
+      "cells": [
+        { "cell": "R1C1", "assetId": "customer.boy", "outputPath": "assets/generated/customers/customer_boy.png", "finalSize": "160×160" },
+        { "cell": "R1C2", "assetId": "customer.girl", "outputPath": "assets/generated/customers/customer_girl.png", "finalSize": "160×160" },
+        { "cell": "R1C3", "assetId": "customer.man", "outputPath": "assets/generated/customers/customer_man.png", "finalSize": "160×160" },
+        { "cell": "R1C4", "assetId": "customer.woman", "outputPath": "assets/generated/customers/customer_woman.png", "finalSize": "160×160" },
+        { "cell": "R2C1", "assetId": "customer.grandpa", "outputPath": "assets/generated/customers/customer_grandpa.png", "finalSize": "160×160" },
+        { "cell": "R2C2", "assetId": "customer.grandma", "outputPath": "assets/generated/customers/customer_grandma.png", "finalSize": "160×160" },
+        { "cell": "R2C3", "assetId": "customer.golden", "outputPath": "assets/generated/customers/customer_golden.png", "finalSize": "160×160" },
+        { "cell": "R2C4", "assetId": "customer.malamute", "outputPath": "assets/generated/customers/customer_malamute.png", "finalSize": "160×160" }
+      ]
+    },
+    {
+      "taskId": "boss-1",
+      "title": "老板伸手指人催促",
+      "recommendedSize": "1920×1920，1列×1行",
+      "promptZh": "生成一张1列×1行的游戏老板角色立绘，一位亲切的中年夜市糖葫芦摊老板，黑色短发，方圆脸，表情热情、略带催促但不凶狠，嘴巴张开像在说话。穿米白色衬衫和深红色围裙，袖子挽起；身体略侧向画面左方，一只手向镜头方向伸出并明确指向玩家，手势清楚，五指结构正确，另一只手自然放下。只画上半身，腰部以下可裁切，人物完整居中，伸出的手不能超出画面。背景纯白，不画摊位、订单、糖葫芦、对话气泡、文字、数字、水印或边框。\n整体风格：明亮圆润、亲切解压、暖色夜市氛围、轮廓清楚、大色块、柔和立体投影、精致但不细碎的原创休闲游戏美术；角色友善自然，统一光源、统一描边和材质比例。\n人物在小尺寸下仍要能一眼看清红围裙和前伸指人的手臂，不要过度写实，不要夸张愤怒，不要多余手指或第二个人。",
+      "negativeZh": "不要对话气泡、不要文字、不要摊位背景、不要糖葫芦、不要第二个人、不要现实人物、不要愤怒凶狠表情、不要多余手指、畸形手、多余手臂、全身、水印、商标、边框、模糊、低对比轮廓",
+      "cells": [
+        {
+          "cell": "R1C1",
+          "assetId": "scene.boss_point",
+          "outputPath": "assets/generated/scene/boss_point.png",
+          "finalSize": "360×360"
+        }
+      ]
+    }
+  ]
+}

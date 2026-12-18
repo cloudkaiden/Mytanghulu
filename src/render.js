@@ -1,0 +1,1739 @@
+'use strict';
+
+const core = require('../vendor/sort-core');
+const { ITEM_TYPES, MODE_ORDER, MODES, CHANNEL } = require('./config');
+const recipes = require('../vendor/sort-core/core/recipes');
+const { customerForOrder, orderIndex } = require('./customers');
+const { pointOnSkewer } = require('./skewer-animation');
+const { getCanvasFont } = require('./assets');
+
+const COLORS = {
+  night: '#2B2030',
+  nightLine: '#5B4050',
+  cream: '#FFF7E8',
+  paper: '#FFFDF6',
+  board: '#E7C38C',
+  boardDeep: '#D5A96F',
+  wood: '#75452F',
+  woodDark: '#553023',
+  ink: '#4B2B21',
+  muted: '#8B624D',
+  red: '#B7463C',
+  redDark: '#8E302C',
+  gold: '#F3C45B',
+  green: '#5C875F',
+  disabled: '#D9CCB8',
+};
+
+// 按钮统一由程序绘制。AI 按钮底图曾把白勾、星星等装饰烤在中央，
+// 会和运行时文字、工具图标重叠，因此不再使用那些带图案的底图。
+const BUTTON_STYLES = {
+  primary: {
+    top: '#C9543F',
+    bottom: '#962F2D',
+    edge: '#742925',
+    rim: '#F0C57D',
+    text: '#FFF9EE',
+  },
+  green: {
+    top: '#5E8C58',
+    bottom: '#3F6B47',
+    edge: '#315238',
+    rim: '#DFCB93',
+    text: '#FFFDF2',
+  },
+  paper: {
+    top: '#FFF9EC',
+    bottom: '#EAD6B2',
+    edge: '#AE8254',
+    rim: '#F7E8CA',
+    text: COLORS.ink,
+  },
+  disabled: {
+    top: '#DDD4C5',
+    bottom: '#C8BCA8',
+    edge: '#A39581',
+    rim: '#EAE1D3',
+    text: '#6F6458',
+  },
+};
+
+function roundRect(ctx, x, y, w, h, r) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function fillRound(ctx, x, y, w, h, r, color) {
+  roundRect(ctx, x, y, w, h, r);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function strokeRound(ctx, x, y, w, h, r, color, lineWidth) {
+  roundRect(ctx, x, y, w, h, r);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth || 1;
+  ctx.stroke();
+}
+
+function text(ctx, value, x, y, size, color, align, weight) {
+  // 所有文字都从这里取字体，避免标题、按钮和水果名各自使用不同字体。
+  ctx.font = getCanvasFont(weight, size);
+  ctx.fillStyle = color;
+  ctx.textAlign = align || 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(value), x, y);
+}
+
+function formatTime(seconds) {
+  const value = Math.max(0, Math.floor(seconds || 0));
+  const minute = Math.floor(value / 60);
+  const second = value % 60;
+  return `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
+}
+
+function computeGameLayout(app) {
+  const W = app.layout.width;
+  const H = app.layout.height;
+  const top = app.layout.safeTop + 4;
+  const bottom = H - app.layout.safeBottom;
+  const compact = H < 640;
+  const headerH = 40;
+  const progressY = top + headerH + 8;
+  const orderY = progressY + 25;
+  // 主场景顶部并排三位客人；每张卡内部是头像、制作串和下方完整目标串。
+  const orderH = compact ? 142 : 158;
+  const toolsH = compact ? 50 : 54;
+  const toolsY = bottom - toolsH - 2;
+  const slotH = compact ? 46 : 50;
+  const slotY = toolsY - slotH - 8;
+  const boardY = orderY + orderH + 8;
+  const boardBottom = slotY - 8;
+
+  return {
+    W,
+    H,
+    top,
+    bottom,
+    compact,
+    header: { x: 16, y: top, w: 58, h: headerH },
+    progressY,
+    order: { x: 16, y: orderY, w: W - 32, h: orderH },
+    board: { x: 16, y: boardY, w: W - 32, h: Math.max(70, boardBottom - boardY) },
+    pot: (() => {
+      const bx = 16;
+      const bw = W - 32;
+      const bh = Math.max(70, boardBottom - boardY);
+      const size = Math.min(bw, bh);
+      return { x: bx + (bw - size) / 2, y: boardY + (bh - size) / 2, size };
+    })(),
+    slots: { x: 16, y: slotY, w: W - 32, h: slotH },
+    tools: { x: 16, y: toolsY, w: W - 32, h: toolsH },
+  };
+}
+
+function createRenderer(ctx) {
+  let renderApp = null;
+
+  function drawBackground(W, H, isHome, app) {
+    const bg = app && app.assets
+      ? app.assets.get(isHome ? 'background.home' : 'background.play')
+      : null;
+    if (bg) {
+      const scale = Math.max(W / bg.width, H / bg.height);
+      const dw = bg.width * scale;
+      const dh = bg.height * scale;
+      ctx.drawImage(bg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      // 上下稍深、中间更透明，保留摊位背景细节，同时保证 HUD 可读。
+      const veil = ctx.createLinearGradient(0, 0, 0, H);
+      if (isHome) {
+        veil.addColorStop(0, 'rgba(30,20,34,0.58)');
+        veil.addColorStop(0.42, 'rgba(30,20,34,0.30)');
+        veil.addColorStop(1, 'rgba(30,20,34,0.52)');
+      } else {
+        veil.addColorStop(0, 'rgba(245,229,199,0.88)');
+        veil.addColorStop(0.32, 'rgba(245,229,199,0.62)');
+        veil.addColorStop(0.72, 'rgba(245,229,199,0.50)');
+        veil.addColorStop(1, 'rgba(245,229,199,0.82)');
+      }
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    ctx.fillStyle = isHome ? COLORS.night : '#F5E5C7';
+    ctx.fillRect(0, 0, W, H);
+
+    if (!isHome) {
+      fillRound(ctx, 0, 0, W, 8, 0, COLORS.redDark);
+      ctx.fillStyle = 'rgba(122, 70, 47, 0.055)';
+      for (let x = -20; x < W + 30; x += 42) {
+        ctx.beginPath();
+        ctx.ellipse(x, H * 0.48, 26, H * 0.55, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawLights(W, top) {
+    ctx.strokeStyle = COLORS.nightLine;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(12, top + 8);
+    ctx.quadraticCurveTo(W / 2, top + 30, W - 12, top + 8);
+    ctx.stroke();
+
+    const count = Math.max(5, Math.floor(W / 62));
+    for (let i = 0; i < count; i += 1) {
+      const x = 24 + i * ((W - 48) / Math.max(1, count - 1));
+      const y = top + 15 + Math.sin((i / Math.max(1, count - 1)) * Math.PI) * 10;
+      fillRound(ctx, x - 2, y - 5, 4, 5, 1, '#3B2A32');
+      ctx.beginPath();
+      ctx.arc(x, y + 3, 5, 0, Math.PI * 2);
+      ctx.fillStyle = i % 3 === 0 ? '#F08B68' : COLORS.gold;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x - 1, y + 1, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fill();
+    }
+  }
+
+  function isButtonPressed(app, action, payload) {
+    const pressed = app && app.pressedButton;
+    if (!pressed || pressed.action !== action) return false;
+    const pressedPayload = pressed.payload === undefined ? null : pressed.payload;
+    const currentPayload = payload === undefined ? null : payload;
+    return pressedPayload === currentPayload;
+  }
+
+  // 画一个限制在热区内的立体按钮。按下时整体下沉 2px、底部厚度减少，
+  // 不改变 x/y/w/h，因此视觉反馈不会让点击区域发生位移。
+  function drawProgramButton(x, y, w, h, style, pressed, radius) {
+    const r = Math.max(8, Math.min(radius || 13, h / 2));
+    const dy = pressed ? 2 : 0;
+    const bodyH = h - dy;
+    const top = y + dy;
+
+    ctx.save();
+    if (!pressed) {
+      fillRound(ctx, x, y + 3, w, h - 3, r, 'rgba(74,35,26,0.16)');
+    }
+    fillRound(ctx, x, top + 2, w, bodyH - 2, r, style.edge);
+    fillRound(ctx, x, top, w, bodyH - 2, r, style.rim);
+
+    const innerX = x + 2;
+    const innerY = top + 2;
+    const innerW = w - 4;
+    const innerH = Math.max(12, bodyH - 6);
+    let fillStyle = style.top;
+    if (typeof ctx.createLinearGradient === 'function') {
+      const gradient = ctx.createLinearGradient(0, innerY, 0, innerY + innerH);
+      if (gradient && typeof gradient.addColorStop === 'function') {
+        gradient.addColorStop(0, style.top);
+        gradient.addColorStop(1, style.bottom);
+        fillStyle = gradient;
+      }
+    }
+    fillRound(ctx, innerX, innerY, innerW, innerH, Math.max(6, r - 3), fillStyle);
+    ctx.restore();
+  }
+
+  function drawButton(ui, x, y, w, h, label, action, payload, options) {
+    const opt = options || {};
+    // locked 只是首页“尚未解锁但仍可点击查看原因”，不能像 disabled 一样移除热区。
+    const unavailable = Boolean(opt.disabled || opt.locked);
+    const pressed = !unavailable && isButtonPressed(renderApp, action, payload);
+    const tone = opt.buttonSet === 'green'
+      ? 'green'
+      : (opt.buttonSet === 'secondary' ? 'paper' : 'primary');
+    const style = unavailable ? BUTTON_STYLES.disabled : BUTTON_STYLES[tone];
+    drawProgramButton(x, y, w, h, style, pressed, opt.radius || 13);
+
+    const textY = y + h / 2 - (opt.subLabel ? 7 : 0) + (pressed ? 1 : 0);
+    text(
+      ctx,
+      label,
+      x + w / 2,
+      textY,
+      opt.fontSize || 16,
+      style.text,
+      'center',
+      'bold',
+    );
+    if (opt.subLabel) {
+      text(ctx, opt.subLabel, x + w / 2, y + h / 2 + 12 + (pressed ? 1 : 0), 10, style.text, 'center');
+    }
+    if (!opt.disabled) {
+      ui.hits.push({ x, y, w, h, action, payload });
+    }
+  }
+
+  // 所有水果都用几何图形绘制，后续有正式素材时只替换这里。
+  function drawOrderFruit(typeId, x, y, size, app) {
+    // CHG-20261216-02：水果自身颜色与订单卡底色相同，直接绘制会只剩高光。
+    // 浅色圆底保证葡萄/山楂等深色水果在彩色订单卡上仍有清晰轮廓。
+    drawFruit(typeId, x, y, size, app);
+  }
+
+  function drawSyrupOverlay(typeId, x, y, size, app, hasImage) {
+    const mask = app && app.assets ? app.assets.get(`syrup.${typeId}`) : null;
+    if (mask) {
+      const drawSize = size * 1.18;
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(mask, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
+      ctx.restore();
+      return;
+    }
+
+    // 没有正式糖衣蒙版时，用少量高光和糖壳边缘表现，不把整颗果涂成黄色。
+    const s = size;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = 'screen';
+    ctx.strokeStyle = 'rgba(255,231,164,0.38)';
+    ctx.lineWidth = Math.max(1, s * 0.018);
+    ctx.beginPath();
+    if (typeId === 'pineapple') {
+      ctx.arc(0, 0, s * 0.31, -0.05, Math.PI * 0.43);
+    } else if (typeId === 'banana') {
+      ctx.moveTo(-s * 0.11, -s * 0.25);
+      ctx.quadraticCurveTo(-s * 0.19, 0, -s * 0.1, s * 0.23);
+    } else {
+      ctx.ellipse(-s * 0.08, -s * 0.08, s * 0.23, s * 0.27, -0.35, Math.PI * 1.05, Math.PI * 1.62);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.13, -s * 0.17, s * 0.075, s * 0.032, -0.45, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,235,0.62)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s * 0.15, s * 0.12, Math.max(1.1, s * 0.018), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,238,177,0.5)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFruit(typeId, x, y, size, app) {
+    const image = app && app.assets ? app.assets.get(`fruit.${typeId}`) : null;
+    if (image) {
+      // 统一素材画布为正方形；size 是程序回退图的整体参考直径。
+      const drawSize = size * 1.18;
+      ctx.save();
+      ctx.drawImage(image, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
+      ctx.restore();
+      drawSyrupOverlay(typeId, x, y, size, app, true);
+      return;
+    }
+    const type = ITEM_TYPES[typeId];
+    const color = type.color;
+    const s = size;
+    ctx.save();
+    ctx.translate(x, y);
+
+    // CHG-20261216-SKEWER01：所有回退图也遵循“一个可穿签单果”，
+    // 不再画多颗果簇、整串葡萄、带皮整果或完整水果加切面。
+    if (typeId === 'hawthorn') {
+      ctx.beginPath();
+      ctx.arc(0, s * 0.03, s * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-s * 0.1, -s * 0.08, s * 0.075, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.62)';
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,226,190,0.75)';
+      for (let i = 0; i < 5; i += 1) {
+        const angle = i * 1.26 + 0.4;
+        ctx.beginPath();
+        ctx.arc(Math.cos(angle) * s * 0.22, s * 0.03 + Math.sin(angle) * s * 0.2, Math.max(1, s * 0.014), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.3, s * 0.035, 0, Math.PI * 2);
+      ctx.fillStyle = '#8E302C';
+      ctx.fill();
+    } else if (typeId === 'strawberry') {
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.42);
+      ctx.quadraticCurveTo(-s * 0.43, s * 0.08, -s * 0.31, -s * 0.2);
+      ctx.quadraticCurveTo(0, -s * 0.34, s * 0.31, -s * 0.2);
+      ctx.quadraticCurveTo(s * 0.43, s * 0.08, 0, s * 0.42);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, -s * 0.25, s * 0.09, s * 0.035, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#B94755';
+      ctx.fill();
+      for (let i = 0; i < 6; i += 1) {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        ctx.beginPath();
+        ctx.arc((col - 1) * s * 0.16, s * (-0.04 + row * 0.16), s * 0.022, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFE2B5';
+        ctx.fill();
+      }
+    } else if (typeId === 'grape') {
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.03, s * 0.3, s * 0.35, -0.08, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.09, -s * 0.09, s * 0.07, s * 0.1, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(241,255,205,0.62)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.3, s * 0.035, 0, Math.PI * 2);
+      ctx.fillStyle = '#527A2E';
+      ctx.fill();
+    } else if (typeId === 'orange') {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.18, -s * 0.32);
+      ctx.quadraticCurveTo(s * 0.36, -s * 0.22, s * 0.28, s * 0.17);
+      ctx.quadraticCurveTo(s * 0.18, s * 0.4, -s * 0.18, s * 0.3);
+      ctx.quadraticCurveTo(s * 0.08, s * 0.04, -s * 0.18, -s * 0.32);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,244,210,0.8)';
+      ctx.lineWidth = Math.max(1.2, s * 0.025);
+      for (let i = -1; i <= 1; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.1, s * 0.24);
+        ctx.quadraticCurveTo(s * 0.02, i * s * 0.08, s * 0.17, -s * 0.2);
+        ctx.stroke();
+      }
+    } else if (typeId === 'apple') {
+      // 整只红苹果：保留果梗和绿叶，不再使用旧的苹果瓣回退图。
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.25);
+      ctx.bezierCurveTo(-s * 0.18, -s * 0.4, -s * 0.39, -s * 0.23, -s * 0.35, s * 0.04);
+      ctx.bezierCurveTo(-s * 0.32, s * 0.29, -s * 0.12, s * 0.39, 0, s * 0.32);
+      ctx.bezierCurveTo(s * 0.12, s * 0.39, s * 0.32, s * 0.29, s * 0.35, s * 0.04);
+      ctx.bezierCurveTo(s * 0.39, -s * 0.23, s * 0.18, -s * 0.4, 0, -s * 0.25);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#6B3E24';
+      ctx.lineWidth = Math.max(2, s * 0.045);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.25);
+      ctx.quadraticCurveTo(s * 0.02, -s * 0.37, s * 0.06, -s * 0.42);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(s * 0.14, -s * 0.34, s * 0.12, s * 0.052, -0.45, 0, Math.PI * 2);
+      ctx.fillStyle = '#5E9445';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.14, -s * 0.08, s * 0.07, s * 0.11, 0.35, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,236,218,0.5)';
+      ctx.fill();
+    } else if (typeId === 'kiwi') {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.33, s * 0.29, -0.12, 0, Math.PI * 2);
+      ctx.fillStyle = '#91AD55';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.11, s * 0.09, -0.12, 0, Math.PI * 2);
+      ctx.fillStyle = '#E8E7B0';
+      ctx.fill();
+      for (let i = 0; i < 10; i += 1) {
+        const angle = i * Math.PI / 5;
+        ctx.beginPath();
+        ctx.arc(Math.cos(angle) * s * 0.21, Math.sin(angle) * s * 0.17, Math.max(1, s * 0.018), 0, Math.PI * 2);
+        ctx.fillStyle = '#3F3527';
+        ctx.fill();
+      }
+    } else if (typeId === 'banana') {
+      fillRound(ctx, -s * 0.17, -s * 0.33, s * 0.34, s * 0.66, s * 0.16, color);
+      ctx.strokeStyle = 'rgba(151,121,45,0.38)';
+      ctx.lineWidth = Math.max(1, s * 0.022);
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.04, -s * 0.24);
+      ctx.lineTo(-s * 0.04, s * 0.24);
+      ctx.moveTo(s * 0.07, -s * 0.22);
+      ctx.lineTo(s * 0.07, s * 0.22);
+      ctx.stroke();
+      fillRound(ctx, -s * 0.13, -s * 0.35, s * 0.26, s * 0.07, s * 0.03, '#C7A34A');
+    } else if (typeId === 'pineapple') {
+      // 四分之一菠萝块：只画90度扇形，两条直切边清楚，不画完整圆环。
+      ctx.rotate(-Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, s * 0.36, 0, Math.PI / 2);
+      ctx.closePath();
+      ctx.fillStyle = '#65834B';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, s * 0.31, 0, Math.PI / 2);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(151,105,35,0.45)';
+      ctx.lineWidth = Math.max(1, s * 0.018);
+      for (let i = 1; i <= 3; i += 1) {
+        const angle = i * Math.PI / 8;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle) * s * 0.08, Math.sin(angle) * s * 0.08);
+        ctx.lineTo(Math.cos(angle) * s * 0.28, Math.sin(angle) * s * 0.28);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,244,196,0.8)';
+      ctx.lineWidth = Math.max(1.5, s * 0.026);
+      ctx.beginPath();
+      ctx.moveTo(s * 0.035, s * 0.035);
+      ctx.lineTo(s * 0.25, s * 0.035);
+      ctx.moveTo(s * 0.035, s * 0.035);
+      ctx.lineTo(s * 0.035, s * 0.25);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, s * 0.03, s * 0.31, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-s * 0.09, -s * 0.08, s * 0.065, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220,235,255,0.5)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.27, s * 0.045, 0, Math.PI * 2);
+      ctx.fillStyle = '#344B78';
+      ctx.fill();
+    }
+
+    ctx.restore();
+    drawSyrupOverlay(typeId, x, y, size, app, false);
+  }
+
+  // CHG-20261216-SKEWER01：成品不再使用“三颗山楂”的整根静态图，
+  // 而是同一根竹签 + 每个订单真实水果类型的单果逐层合成。
+  function drawBareSkewer(x, top, length, width, app) {
+    const image = app && app.assets ? app.assets.get('skewer.stick') : null;
+    if (image) {
+      const drawWidth = Math.max(5, length * 128 / 512);
+      ctx.save();
+      ctx.drawImage(image, x - drawWidth / 2, top - 4, drawWidth, length + 8);
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#C99A58';
+    ctx.lineWidth = width || 3;
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x, top + length);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,235,178,0.65)';
+    ctx.lineWidth = Math.max(1, (width || 3) * 0.32);
+    ctx.beginPath();
+    ctx.moveTo(x - (width || 3) * 0.18, top + 4);
+    ctx.lineTo(x - (width || 3) * 0.18, top + length - 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFruitOnSkewer(typeId, x, y, radius, alpha, app) {
+    ctx.save();
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    // radius 是签上果肉的目标半径；drawFruit 的正方形素材四周约有15%留白，
+    // 因此这里除以0.78，让实际看到的果肉足够大，而不是把整张透明画布当果实。
+    drawFruit(typeId, x, y, radius * 2 / 0.78, app);
+
+    // 签上的成品比锅里的水果多一层透亮糖壳。高光位置统一在左上，
+    // 只点一小块，不把水果本来的纹理和种类特征盖住。
+    ctx.globalCompositeOperation = 'screen';
+    ctx.beginPath();
+    ctx.ellipse(
+      x - radius * 0.32,
+      y - radius * 0.38,
+      Math.max(1.4, radius * 0.23),
+      Math.max(0.8, radius * 0.105),
+      -0.45,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fillStyle = 'rgba(255,255,238,0.52)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x - radius * 0.12, y - radius * 0.5, Math.max(0.8, radius * 0.075), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fill();
+    if (typeId !== 'pineapple' && typeId !== 'banana') {
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.82, Math.PI * 0.12, Math.PI * 0.72);
+      ctx.strokeStyle = 'rgba(255,208,111,0.32)';
+      ctx.lineWidth = Math.max(0.8, radius * 0.09);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function skewerFruitRadius(target, totalUnits, units) {
+    if (target.horizontal) {
+      const spacing = (target.endX - target.startX) / (recipes.SKEWER_POSITION_COUNT - 1);
+      const ordinary = Math.max(2.6, Math.min(7, (target.rowHeight || 24) * 0.28, spacing * 0.4));
+      return ordinary * (units > 1 ? 1.25 : 1);
+    }
+    // 签上中心距就是 fruitSpan / (总签位-1)。半径取中心距的0.68，
+    // 相邻果实会轻微重叠，形成原版“大果紧挨着串起来”的轮廓。
+    // 六格签使用固定槽距，不按本单水果件数重新缩放。
+    // 3格单在1/3/5，因此相邻两果之间会空一个位置。
+    const spacing = target.fruitSpan / (recipes.SKEWER_POSITION_COUNT - 1);
+    const ordinary = Math.max(3.4, spacing * 0.48);
+    return ordinary * (units > 1 ? 1.32 : 1);
+  }
+
+  function drawTanghulu(x, y, scale, typeId, filled, app) {
+    const s = scale || 1;
+    const count = filled === undefined ? 3 : filled;
+    drawBareSkewer(x, y - 44 * s, 92 * s, 3 * s, app);
+    // 装饰串也遵守1/3/5：1号在最上，5号在最下。
+    [-28, 0, 28].forEach((dy, index) => {
+      if (index < count) drawFruitOnSkewer(typeId || 'hawthorn', x, y + dy * s, 12 * s, 1, app);
+    });
+  }
+
+  function drawHome(app, ui, W, H, top, bottom) {
+    drawBackground(W, H, true, app);
+    drawLights(W, top);
+
+    text(ctx, '夜市糖葫芦', 20, top + 48, 29, COLORS.cream, 'left', 'bold');
+    text(ctx, '从果堆里找出订单水果，按单穿成糖葫芦', 21, top + 77, 13, '#D9BDA6');
+
+    const footerH = 74;
+    const contentY = top + 98;
+    const footerY = bottom - footerH;
+    const available = Math.max(260, footerY - contentY - 14);
+    const cardH = Math.min(280, Math.max(136, (available - 12) / 2));
+    const compactCard = cardH < 160;
+    let y = contentY;
+
+    MODE_ORDER.forEach(modeKey => {
+      const mode = MODES[modeKey];
+      const locked = modeKey === 'challenge' && !app.save.practiceCompleted;
+      const best = app.save.best && app.save.best[modeKey];
+      const practice = modeKey === 'practice';
+      const cardColor = locked ? 'rgba(216,203,184,0.72)' : (practice ? 'rgba(255,245,227,0.76)' : 'rgba(249,230,200,0.76)');
+      const accent = practice ? COLORS.red : '#7B5B91';
+
+      fillRound(ctx, 16, y, W - 32, cardH, 20, cardColor);
+      const cardArt = locked ? null : (practice ? 'stall.syrup_pot' : 'result.skewer_stand');
+      if (cardArt) {
+        ctx.save();
+        roundRect(ctx, 16, y, W - 32, cardH, 20);
+        ctx.clip();
+        ctx.globalAlpha = 0.34;
+        drawAssetCover(app, cardArt, W - 150, y + 4, 138, cardH - 16, true);
+        ctx.restore();
+      }
+      fillRound(ctx, 16, y, 8, cardH, 4, locked ? '#B4A58F' : accent);
+
+      ctx.beginPath();
+      ctx.arc(W - 66, y + 58, 34, 0, Math.PI * 2);
+      ctx.fillStyle = locked ? '#C7B9A4' : 'rgba(183,70,60,0.1)';
+      ctx.fill();
+      if (locked) {
+        if (!drawAssetCover(app, 'ui.icon.lock', W - 91, y + 25, 50, 50, true)) {
+          fillRound(ctx, W - 82, y + 45, 32, 25, 6, '#8F7E6B');
+          ctx.strokeStyle = '#8F7E6B';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(W - 66, y + 45, 10, Math.PI, 0);
+          ctx.stroke();
+        }
+      } else {
+        drawTanghulu(W - 66, y + 56, 0.72, practice ? 'hawthorn' : 'strawberry', 3, app);
+      }
+
+      text(ctx, mode.name, 36, y + (compactCard ? 29 : 35), 22, locked ? '#837665' : COLORS.ink, 'left', 'bold');
+      text(
+        ctx,
+        practice ? '9种水果 · 16单 · 六格入门' : '9种水果 · 20单 · 六格混合',
+        37,
+        y + (compactCard ? 54 : 64),
+        13,
+        locked ? '#948674' : COLORS.muted,
+      );
+      text(
+        ctx,
+        best ? `最佳 ${formatTime(best.bestSeconds)} · ${best.moves}次拿取` : (locked ? '完成练习串摊后开放' : '第一次出摊，先从练习开始'),
+        37,
+        y + (compactCard ? 76 : 91),
+        12,
+        locked ? '#948674' : '#7B5B48',
+      );
+
+      const buttonW = W - 72;
+      const buttonH = 40;
+      const buttonY = y + cardH - 50;
+      drawButton(ui, 36, buttonY, buttonW, buttonH,
+        locked ? '先完成练习' : (best ? '再玩一次' : (practice ? '开始练习' : '开始挑战')),
+        'startMode', modeKey,
+        {
+          buttonSet: practice ? 'primary' : 'green',
+          locked,
+          fontSize: 15,
+          radius: 12,
+        });
+      y += cardH + 12;
+    });
+
+    fillRound(ctx, 16, footerY, W - 32, footerH, 15, 'rgba(255,247,232,0.09)');
+    text(ctx, '怎么玩', 30, footerY + 17, 12, COLORS.gold, 'left', 'bold');
+    text(ctx, '在圆锅里点看得清的水果；当前订单需要的会自动穿好。', 30, footerY + 37, 11, '#E7D3BD');
+    text(ctx, '水果会碰撞滚动；看不清就别盲点，其他水果进托盘。', 30, footerY + 56, 11, '#CBB59F');
+
+    const now = app.now ? app.now() : Date.now();
+    if (app.toast && now < app.toast.until) {
+      const toastW = Math.min(W - 56, 286);
+      const toastX = (W - toastW) / 2;
+      const toastY = contentY + 14;
+      fillRound(ctx, toastX, toastY, toastW, 38, 11, 'rgba(65,38,29,0.94)');
+      text(ctx, app.toast.message, W / 2, toastY + 19, 12, '#FFF8E9', 'center', 'bold');
+    }
+  }
+
+  function drawCustomerAvatar(app, customer, cx, cy, radius) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFF8E9';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(117,69,47,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.clip();
+    const image = app.assets ? app.assets.get(`customer.${customer.id}`) : null;
+    if (image) {
+      ctx.drawImage(image, cx - radius, cy - radius, radius * 2, radius * 2);
+    } else {
+      // 没有头像图片时的简洁程序脸；不依赖外部资源，也不会白屏。
+      ctx.fillStyle = customer.color;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.beginPath();
+      ctx.arc(cx, cy - radius * 0.12, radius * 0.52, 0, Math.PI * 2);
+      ctx.fillStyle = '#F3D1AE';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx - radius * 0.2, cy - radius * 0.16, 1.6, 0, Math.PI * 2);
+      ctx.arc(cx + radius * 0.2, cy - radius * 0.16, 1.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#4B2B21';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy + radius * 0.08, radius * 0.2, 0.1, Math.PI - 0.1);
+      ctx.strokeStyle = '#8E4B3E';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCustomers(app, geometry) {
+    // 顾客头像已经并入每一行订单，这里不再额外占用一行。
+  }
+
+  // 画一根横向展示的串。订单区空间扁，竹签从左下向右上轻微倾斜，
+  // 但水果顺序仍然是从签柄到签尖，和实际制作顺序一致。
+  function drawHorizontalSkewer(app, container, x, y, w, h, completeOnly, targetKey) {
+    const entries = recipes.recipeEntries(container);
+    const totalUnits = container.units || container.capacity;
+    let targetSlots = [];
+    if (completeOnly) {
+      const remaining = entries.map(entry => ({ ...entry, left: entry.count }));
+      let leftCount = container.capacity;
+      let cursor = 0;
+      while (leftCount > 0) {
+        const entry = remaining[cursor % remaining.length];
+        if (entry.left > 0) {
+          targetSlots.push({
+            type: entry.type,
+            units: recipes.unitsForType(ITEM_TYPES, entry.type),
+            filled: true,
+          });
+          entry.left -= 1;
+          leftCount -= 1;
+        }
+        cursor += 1;
+      }
+    }
+    const slots = completeOnly ? targetSlots : recipes.buildSkewerSlots(container, ITEM_TYPES);
+
+    const startX = x + 8;
+    const endX = x + w - 7;
+    const baseY = y + h / 2 + 2;
+    const tipY = baseY;
+    const horizontalTarget = { horizontal: true, startX, endX, baseY, tipY, rowHeight: h };
+    const pointAt = middle => {
+      const t = totalUnits <= 1 ? 0.5 : middle / Math.max(1, totalUnits - 1);
+      return {
+        x: startX + (endX - startX) * t,
+        y: baseY,
+      };
+    };
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#C99A58';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + 2, baseY + 2);
+    ctx.lineTo(endX + 5, baseY - 1);
+    ctx.stroke();
+    ctx.restore();
+
+    let unitIndex = 0;
+    slots.forEach(slot => {
+      const middle = unitIndex + (slot.units - 1) / 2;
+      const p = pointAt(middle);
+      const r = skewerFruitRadius(horizontalTarget, totalUnits, slot.units);
+      if (slot.filled) {
+        drawFruitOnSkewer(slot.type, p.x, p.y, r, completeOnly ? 0.82 : 1, app);
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(2.2, r * 0.3), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(139,98,77,0.10)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(139,98,77,0.34)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      unitIndex += slot.units;
+    });
+
+    if (!completeOnly) {
+      app.skewerTargets[targetKey] = { ...horizontalTarget, totalUnits };
+    }
+  }
+
+  function completeRecipeSlots(container) {
+    return recipes.recipeSequence(recipes.recipeEntries(container), ITEM_TYPES)
+      .map(entry => ({ ...entry, filled: true }));
+  }
+
+  function drawOrderSkewer(app, container, x, top, height, targetKey, completeOnly) {
+    const totalUnits = container.units || container.capacity;
+    const target = { x, top, fruitTop: 0, fruitSpan: Math.max(18, height) };
+    if (!completeOnly) {
+      app.skewerTargets[targetKey] = { ...target, totalUnits };
+    }
+    drawBareSkewer(x, top - 6, height + 12, 2, app);
+    const slots = completeOnly
+      ? completeRecipeSlots(container)
+      : recipes.buildSkewerSlots(container, ITEM_TYPES);
+    let unitIndex = 0;
+    slots.forEach(slot => {
+      const slotUnitIndex = slot.unitIndex === undefined ? unitIndex : slot.unitIndex;
+      const p = pointOnSkewer(target, slotUnitIndex, totalUnits, slot.units);
+      const r = skewerFruitRadius(target, totalUnits, slot.units);
+      if (slot.filled) {
+        drawFruitOnSkewer(slot.type, p.x, p.y, r, completeOnly ? 0.9 : 1, app);
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(1.8, r * 0.25), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(139,98,77,0.10)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(139,98,77,0.3)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      unitIndex += slot.units;
+    });
+  }
+
+  function drawOrderPanel(app, geometry) {
+    const game = app.game;
+    const { x, y, w, h } = geometry.order;
+    fillRound(ctx, x, y, w, h, 14, 'rgba(255,250,240,0.78)');
+    strokeRound(ctx, x, y, w, h, 14, 'rgba(255,244,220,0.48)', 1);
+    app.skewerTargets = {};
+
+    const activeIds = game.active[CHANNEL] || [];
+    const cardGap = geometry.compact ? 5 : 7;
+    const cardW = (w - cardGap * 2) / 3;
+    const cardY = y + 6;
+    const cardH = h - 12;
+
+    for (let index = 0; index < 3; index += 1) {
+      const cx = x + index * (cardW + cardGap);
+      const containerId = activeIds[index];
+      if (!containerId) {
+        fillRound(ctx, cx, cardY, cardW, cardH, 10, '#F0E7D8');
+        text(ctx, '等待下一位', cx + cardW / 2, cardY + cardH / 2, 10, '#A39380', 'center');
+        continue;
+      }
+
+      const container = game.containers[containerId];
+      const entries = recipes.recipeEntries(container);
+      const firstType = ITEM_TYPES[entries[0].type];
+      fillRound(ctx, cx, cardY, cardW, cardH, 10, 'rgba(255,253,247,0.76)');
+      strokeRound(ctx, cx, cardY, cardW, cardH, 10, firstType.color, 1.35);
+
+      const customer = customerForOrder(orderIndex(containerId));
+      const avatarR = geometry.compact ? 14 : 16;
+      const avatarX = cx + avatarR + 7;
+      const avatarCY = cardY + avatarR + 7;
+      drawCustomerAvatar(app, customer, avatarX, avatarCY, avatarR);
+      text(ctx, customer.name, avatarX, cardY + avatarR * 2 + 13, 8, COLORS.muted, 'center', 'bold');
+
+      const totalCount = container.capacity;
+      const infoX = avatarX + avatarR + 6;
+      text(ctx, `${container.filled}/${totalCount}`, infoX, cardY + 17, geometry.compact ? 11 : 12, COLORS.green, 'left', 'bold');
+      text(ctx, '制作中', infoX, cardY + 30, 7.5, COLORS.muted, 'left');
+
+      // 右上是实时制作竖串；下方横条完整呈现目标配方。
+      const liveX = cx + cardW - 20;
+      const liveTop = cardY + 25;
+      const liveH = cardH * 0.43;
+      drawOrderSkewer(app, container, liveX, liveTop, liveH, containerId, false);
+
+      const goalY = cardY + cardH * 0.66;
+      text(ctx, '想要这串', cx + 8, goalY - 2, 8, COLORS.muted, 'left', 'bold');
+      drawHorizontalSkewer(
+        app,
+        container,
+        cx + 5,
+        goalY + 2,
+        cardW - 10,
+        cardH * 0.27,
+        true,
+        `${containerId}.goal`,
+      );
+    }
+
+    if (app.celebration && (app.now ? app.now() : Date.now()) < app.celebration.until) {
+      ctx.save();
+      ctx.globalAlpha = 0.94;
+      fillRound(ctx, x + w / 2 - 54, y + 2, 108, 25, 12, COLORS.gold);
+      text(ctx, '成串啦 +1', x + w / 2, y + 15, 12, COLORS.redDark, 'center', 'bold');
+      ctx.restore();
+    }
+  }
+
+  function drawBoard(app, geometry) {
+    const game = app.game;
+    if (game.picking === 'pot-physics') {
+      drawPotBoard(app, geometry);
+      return;
+    }
+
+    const board = geometry.board;
+    const { x, y, w, h } = board;
+    // CHG-20261216-02：控制器把屏幕坐标转成归一化坐标后做旋转可见区域命中。
+    app.boardRect = { x, y, w, h };
+
+    fillRound(ctx, x - 4, y - 4, w + 8, h + 8, 18, COLORS.wood);
+    fillRound(ctx, x, y, w, h, 14, COLORS.board);
+
+    ctx.save();
+    roundRect(ctx, x, y, w, h, 14);
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(255,244,214,0.16)';
+    for (let i = 0; i < 6; i += 1) {
+      const lineY = y + 22 + i * 31;
+      ctx.fillRect(x, lineY, w, 1);
+    }
+    text(ctx, game.modeKey === 'practice' ? '练习果摊' : '夜市果堆', x + 12, y + 14, 10, '#765034', 'left', 'bold');
+
+    const items = game.items
+      .filter(item => item.status === 'pile')
+      .sort((a, b) => a.z - b.z);
+
+    items.forEach(item => {
+      const cardW = item.w * w;
+      const cardH = item.h * h;
+      const itemX = x + item.x * w;
+      const itemY = y + item.y * h;
+      const exposed = core.isExposed(game, item.id);
+      const hinted = game.hintId === item.id;
+      const type = ITEM_TYPES[item.type];
+
+      ctx.save();
+      ctx.translate(itemX + cardW / 2, itemY + cardH / 2);
+      ctx.rotate(item.rotation || 0);
+      ctx.shadowColor = 'rgba(74,43,28,0.24)';
+      ctx.shadowBlur = exposed ? 7 : 3;
+      ctx.shadowOffsetY = 2;
+
+      if (item.revealed === false) {
+        fillRound(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 8, '#A9794E');
+        ctx.shadowColor = 'transparent';
+        strokeRound(ctx, -cardW / 2 + 4, -cardH / 2 + 4, cardW - 8, cardH - 8, 6, 'rgba(255,235,200,0.35)', 1);
+        text(ctx, '?', 0, 0, Math.min(22, Math.max(13, cardH * 0.55)), '#FFF0D2', 'center', 'bold');
+      } else {
+        fillRound(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 8, COLORS.paper);
+        ctx.shadowColor = 'transparent';
+        fillRound(ctx, -cardW / 2 + 3, -cardH / 2 + 3, 5, cardH - 6, 2.5, type.color);
+
+        if (cardH >= 36 && cardW >= 48) {
+          const iconSize = Math.min(cardW * 0.34, cardH * 0.48);
+          drawFruit(item.type, 0, -cardH * 0.17, iconSize);
+          text(
+            ctx,
+            type.name,
+            0,
+            cardH / 2 - 9,
+            cardW < 60 ? 10 : 11,
+            COLORS.ink,
+            'center',
+            'bold',
+          );
+        } else {
+          drawFruit(item.type, -cardW / 2 + 16, 0, Math.min(18, cardH * 0.55));
+          text(ctx, type.name, 5, 0, cardW < 58 ? 10 : 11, COLORS.ink, 'center', 'bold');
+        }
+      }
+      ctx.restore();
+
+      if (hinted) {
+        // CHG-20261216-02：提示圈只标实际可见点，不再把被压住的整张牌框成可拿。
+        const hintPoint = core.findVisiblePoint(game, item);
+        if (hintPoint) {
+          const hx = x + hintPoint.x * w;
+          const hy = y + hintPoint.y * h;
+          const pulse = 17 + Math.sin((app.now ? app.now() : Date.now()) / 150) * 2;
+          ctx.beginPath();
+          ctx.arc(hx, hy, pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FFE27A';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          fillRound(ctx, hx + 10, hy - 25, 38, 18, 8, COLORS.gold);
+          text(ctx, '点这里', hx + 29, hy - 16, 9, COLORS.redDark, 'center', 'bold');
+        }
+      } else if (exposed) {
+        strokeRound(ctx, itemX, itemY, cardW, cardH, 8, 'rgba(255,248,220,0.8)', 1.5);
+      }
+
+      // CHG-20261216-02：保留包围盒供布局测试和调试，但 tap 不再按整张矩形拿牌。
+      // visiblePoint 是该物品真实未被覆盖的点，提示与自动化共用这一坐标。
+      const visiblePoint = core.findVisiblePoint(game, item);
+      uiHitsPush(app, {
+        x: itemX,
+        y: itemY,
+        w: cardW,
+        h: cardH,
+        action: 'item',
+        payload: item.id,
+        visiblePoint: visiblePoint ? {
+          x: x + visiblePoint.x * w,
+          y: y + visiblePoint.y * h,
+        } : null,
+      });
+    });
+
+    if (game.maxShuffles > 0) {
+      text(
+        ctx,
+        `颠锅 ${game.maxShuffles - game.shufflesUsed}/${game.maxShuffles}`,
+        x + w - 12,
+        y + 14,
+        10,
+        '#765034',
+        'right',
+        'bold',
+      );
+    }
+
+    ctx.restore();
+    strokeRound(ctx, x, y, w, h, 14, 'rgba(85,48,35,0.22)', 2);
+  }
+
+  // CHG-20261216-POT03：圆锅替代静态果牌；水果图案本身就是点击对象，没有问号和卡牌底。
+  function drawPotBoard(app, geometry) {
+    const game = app.game;
+    const potRect = geometry.pot;
+    const { x, y, size } = potRect;
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const radius = size * 0.48;
+    const mapX = nx => x + nx * size;
+    const mapY = ny => y + ny * size;
+
+    app.boardRect = { x, y, w: size, h: size };
+    app.potRect = potRect;
+
+    // 锅体、锅沿和两侧把手；不使用外框矩形把圆锅画成牌桌。
+    ctx.save();
+    ctx.shadowColor = 'rgba(66,38,25,0.28)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 7;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 5, radius * 1.035, 0, Math.PI * 2);
+    ctx.fillStyle = '#5D4034';
+    ctx.fill();
+    ctx.restore();
+
+    const rim = ctx.createLinearGradient(x, y, x, y + size);
+    rim.addColorStop(0, '#9A765C');
+    rim.addColorStop(0.45, '#68483A');
+    rim.addColorStop(1, '#3F2C27');
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = rim;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.91, 0, Math.PI * 2);
+    const inner = ctx.createRadialGradient(cx - radius * 0.2, cy - radius * 0.28, radius * 0.1, cx, cy, radius * 0.94);
+    inner.addColorStop(0, '#49332B');
+    inner.addColorStop(0.72, '#2E2422');
+    inner.addColorStop(1, '#1D1918');
+    ctx.fillStyle = inner;
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.885, 0, Math.PI * 2);
+    ctx.clip();
+
+    // 锅底不是清水，而是一层很薄的琥珀色糖浆；主要从水果缝隙和边缘反射出来。
+    const syrupBase = ctx.createRadialGradient(
+      cx - radius * 0.28, cy - radius * 0.32, radius * 0.08,
+      cx, cy, radius * 0.9,
+    );
+    syrupBase.addColorStop(0, 'rgba(231,174,74,0.24)');
+    syrupBase.addColorStop(0.58, 'rgba(184,116,39,0.15)');
+    syrupBase.addColorStop(1, 'rgba(111,63,25,0.28)');
+    ctx.fillStyle = syrupBase;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    drawAssetCover(app, 'pot.syrup_surface', cx - radius * 0.91, cy - radius * 0.91, radius * 1.82, radius * 1.82, true);
+
+    const syrupTime = (app.now ? app.now() : Date.now()) / 4200;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 5; i += 1) {
+      const angle = syrupTime * 0.22 + i * Math.PI * 0.42;
+      const sx = cx + Math.cos(angle) * radius * (0.18 + i * 0.1);
+      const sy = cy + Math.sin(angle) * radius * (0.16 + i * 0.09);
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, radius * (0.16 + i * 0.025), radius * 0.035, angle * 0.4, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,218,133,${0.055 + (i % 2) * 0.025})`;
+      ctx.lineWidth = Math.max(1, size * 0.004);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // CHG-20261218-POTRIPPLE：糖浆面波纹画在液面上、水果下面；水果捞走后波纹就露出来了。
+    drawPotRipples(app, mapX, mapY, size);
+
+    const items = game.items
+      .filter(item => item.status === 'pile' && item.potBody)
+      // CHG-20261216-POT04：俯视相机按 Z 高度绘制，不再让屏幕下方的水果挡住上方。
+      .sort(core.compareDrawOrder);
+
+    items.forEach(item => {
+      const body = item.potBody;
+      const ix = mapX(body.x);
+      const iy = mapY(body.y);
+      const r = (body.visualRadius || body.radius) * core.viewScale(body) * size;
+      const type = ITEM_TYPES[item.type];
+      const hinted = game.hintId === item.id;
+      const lift = Math.max(0, -body.radius - body.z);
+
+      ctx.save();
+      ctx.translate(ix, iy);
+      ctx.rotate(body.angle || 0);
+      ctx.shadowColor = 'rgba(0,0,0,0.30)';
+      ctx.shadowBlur = 7 + Math.min(10, lift * 24);
+      ctx.shadowOffsetY = 4 + Math.min(6, lift * 14);
+      // CHG-20261216-SIZE02：不再画浅色圆底，避免素材外形成白边。
+      // 图片画布主体约78%，除以0.78后可见果肉直径约等于2r（刚体/点击直径）。
+      drawFruit(item.type, 0, 0, r * 2 / 0.78, app);
+      ctx.shadowColor = 'transparent';
+      ctx.restore();
+
+      if (hinted) {
+        const pulse = r + 4 + Math.sin((app.now ? app.now() : Date.now()) / 140) * 2;
+        ctx.beginPath();
+        ctx.arc(ix, iy, pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = '#FFE27A';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      const visiblePoint = core.findVisiblePoint(game, item, { rows: 9, cols: 9 });
+      uiHitsPush(app, {
+        x: ix - r,
+        y: iy - r,
+        w: r * 2,
+        h: r * 2,
+        action: 'item',
+        payload: item.id,
+        center: { x: ix, y: iy },
+        visiblePoint: visiblePoint ? { x: mapX(visiblePoint.x), y: mapY(visiblePoint.y) } : { x: ix, y: iy },
+      });
+    });
+
+    // 最上层只扫过几道很淡的镜面光，不遮挡水果，也不参与任何物理判定。
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const glintX = cx - radius * 0.42 + Math.sin(syrupTime * 0.7) * radius * 0.06;
+    const glint = ctx.createLinearGradient(glintX, cy - radius * 0.7, glintX + radius * 0.8, cy + radius * 0.5);
+    glint.addColorStop(0, 'rgba(255,244,201,0)');
+    glint.addColorStop(0.48, 'rgba(255,236,177,0.075)');
+    glint.addColorStop(1, 'rgba(255,244,201,0)');
+    ctx.fillStyle = glint;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, radius * 0.76, radius * 0.24, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.955, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,226,183,0.28)';
+    ctx.lineWidth = Math.max(3, size * 0.012);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 1.015, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.strokeStyle = 'rgba(255,236,202,0.28)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    text(ctx, `颠锅 ${game.maxShuffles - game.shufflesUsed}/${game.maxShuffles}`, cx, y + size - 8, 10, '#E8CFAB', 'center', 'bold');
+  }
+
+  // CHG-20261218-POTRIPPLE：捞取点的糖浆涟漪。
+  // 每次成功捞起水果，就在玩家点中的糖浆位置播一圈向外扩散的波纹。
+  // 5 帧序列约 460ms 播完，最后 30% 时间淡出；图片没加载好或加载失败时，用两圈程序圆环兜底。
+  const SYRUP_RIPPLE_FRAMES = 5;
+  const SYRUP_RIPPLE_MS = 460;
+  const SYRUP_RIPPLE_LIFE = 620;
+
+  function drawPotRipples(app, mapX, mapY, size) {
+    const ripples = app.potRipples || [];
+    if (!ripples.length) return;
+    const at = app.now ? app.now() : Date.now();
+    ripples.forEach(ripple => {
+      const age = at - ripple.startedAt;
+      if (age < 0 || age >= SYRUP_RIPPLE_LIFE) return;
+      const progress = Math.min(1, age / SYRUP_RIPPLE_MS);
+      const frame = Math.min(SYRUP_RIPPLE_FRAMES - 1, Math.floor(progress * SYRUP_RIPPLE_FRAMES));
+      const fade = progress > 0.7 ? Math.max(0, 1 - (progress - 0.7) / 0.3) : 1;
+      const x = mapX(ripple.x);
+      const y = mapY(ripple.y);
+      const diameter = size * (0.3 + progress * 0.18);
+      const key = frame === 0 ? 'fx.syrup_ripple.one-shot' : `fx.syrup_ripple.one-shot.${frame}`;
+      const image = app.assets ? app.assets.get(key) : null;
+      ctx.save();
+      if (image) {
+        ctx.globalAlpha = 0.9 * fade;
+        ctx.drawImage(image, x - diameter / 2, y - diameter / 2, diameter, diameter);
+        ctx.restore();
+        return;
+      }
+      // 兜底：两圈黄色波纹慢慢扩开，中间留一个小亮斑。
+      ctx.lineWidth = Math.max(1, size * 0.014);
+      ctx.strokeStyle = `rgba(255,214,120,${0.55 * fade})`;
+      ctx.beginPath();
+      ctx.arc(x, y, diameter * (0.16 + progress * 0.22), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255,238,177,${0.34 * fade})`;
+      ctx.beginPath();
+      ctx.arc(x, y, diameter * (0.08 + progress * 0.14), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(255,232,160,${0.5 * fade})`;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1, size * 0.012), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  // 绘制函数接收的 ui 在每一帧会被替换，热区直接挂到 app.ui。
+  function uiHitsPush(app, hit) {
+    app.ui.hits.push(hit);
+  }
+
+  function drawAssetCover(app, assetId, x, y, w, h, contain) {
+    const image = app && app.assets ? app.assets.get(assetId) : null;
+    if (!image) return false;
+    const scale = contain
+      ? Math.min(w / image.width, h / image.height)
+      : Math.max(w / image.width, h / image.height);
+    const dw = image.width * scale;
+    const dh = image.height * scale;
+    ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    return true;
+  }
+
+  function drawSlots(app, geometry) {
+    const game = app.game;
+    const { x, y, w, h } = geometry.slots;
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    const trayArt = drawAssetCover(app, 'tray.panel', x, y, w, h, false);
+    ctx.restore();
+    if (!trayArt) {
+      fillRound(ctx, x, y, w, h, 13, 'rgba(255,250,240,0.66)');
+      strokeRound(ctx, x, y, w, h, 13, 'rgba(255,244,220,0.42)', 1);
+    }
+    const danger = game.slots.length >= game.maxSlots - 1;
+    text(ctx, `托盘 ${game.slots.length}/${game.maxSlots}`, x + 10, y + 10, 9, danger ? COLORS.red : COLORS.muted, 'left', 'bold');
+
+    const count = game.maxSlots;
+    const gap = 5;
+    const innerW = w - 20;
+    const slotW = Math.min(44, (innerW - gap * (count - 1)) / count);
+    const totalW = slotW * count + gap * (count - 1);
+    const startX = x + (w - totalW) / 2;
+    const slotY = y + 15;
+    const slotH = h - 20;
+    app.slotRects = [];
+
+    for (let i = 0; i < count; i += 1) {
+      const sx = startX + i * (slotW + gap);
+      app.slotRects.push({ x: sx + slotW / 2, y: slotY + slotH * 0.38 });
+      if (i >= game.slots.length) {
+        fillRound(ctx, sx, slotY, slotW, slotH, 7, '#F2E9DA');
+        strokeRound(ctx, sx, slotY, slotW, slotH, 7, '#DDD0BD', 1);
+        continue;
+      }
+
+      const item = game.items[game.slots[i]];
+      const incoming = (app.skewerAnimations || []).some(animation => (
+        animation.itemId === item.id && animation.type === 'pot-to-tray' && !animation.done
+      ));
+      if (incoming) {
+        // 飞行个体尚未落入托盘，目标格先保留空位，避免同一颗果画两次。
+        fillRound(ctx, sx, slotY, slotW, slotH, 7, '#F2E9DA');
+        continue;
+      }
+      fillRound(ctx, sx, slotY, slotW, slotH, 7, 'rgba(255,255,255,0.4)');
+      drawFruit(item.type, sx + slotW / 2, slotY + slotH / 2, Math.min(19, slotW * 0.48), app);
+    }
+  }
+
+  function drawSkewerAnimations(app) {
+    const animations = app.skewerAnimations || [];
+    animations.forEach(animation => {
+      const item = app.game.items[animation.itemId];
+      if (!item) return;
+      const baseRadius = Math.min(13, Math.max(8, (item.potBody ? item.potBody.visualRadius : 0.055) * (app.boardRect ? app.boardRect.w : 320)));
+      const targetRadius = animation.target && animation.totalUnits
+        ? skewerFruitRadius(animation.target, animation.totalUnits, animation.units || 1)
+        : null;
+      const radius = (targetRadius || baseRadius) * (animation.scale || 1);
+      ctx.save();
+      ctx.globalAlpha = animation.alpha === undefined ? 1 : animation.alpha;
+      ctx.translate(animation.x, animation.y);
+      ctx.rotate(animation.rotation || 0);
+      ctx.shadowColor = 'rgba(65,38,25,0.28)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+      ctx.shadowColor = 'transparent';
+      drawFruit(item.type, 0, 0, radius * (targetRadius ? 2 / 0.78 : 1.72), app);
+      if (animation.phase === 'thread') {
+        ctx.strokeStyle = 'rgba(255,226,122,0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius + 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawToolIcon(kind, cx, cy, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+
+    if (kind === 'hint') {
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 3, cy + 6);
+      ctx.lineTo(cx + 3, cy + 6);
+      ctx.moveTo(cx - 2, cy + 9);
+      ctx.lineTo(cx + 2, cy + 9);
+      ctx.stroke();
+    } else if (kind === 'undo') {
+      ctx.beginPath();
+      ctx.arc(cx + 1, cy, 7, 0.35, Math.PI * 1.65);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, cy - 5);
+      ctx.lineTo(cx - 7, cy + 1);
+      ctx.lineTo(cx - 1, cy - 1);
+      ctx.stroke();
+    } else if (kind === 'shake') {
+      ctx.beginPath();
+      ctx.ellipse(cx - 2, cy + 2, 9, 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 6, cy);
+      ctx.lineTo(cx + 13, cy - 7);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, -0.4, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 6, cy - 8);
+      ctx.lineTo(cx + 8, cy - 1);
+      ctx.lineTo(cx + 1, cy - 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawTools(app, geometry) {
+    const game = app.game;
+    const hasShake = game.maxShuffles > 0;
+    const tools = [
+      { action: 'hint', label: '提示', sub: '看广告', icon: 'hint', color: COLORS.green },
+      { action: 'undo', label: '撤销', sub: '看广告', icon: 'undo', color: '#8A6848' },
+    ];
+    if (hasShake) {
+      tools.push({
+        action: 'shake',
+        label: '颠锅',
+        sub: `剩余${game.maxShuffles - game.shufflesUsed}次`,
+        icon: 'shake',
+        color: '#536F83',
+        disabled: game.shufflesUsed >= game.maxShuffles,
+      });
+    }
+    tools.push({ action: 'restart', label: '重开', sub: '重新整理', icon: 'restart', color: COLORS.red });
+
+    const gap = 8;
+    const buttonW = (geometry.W - 32 - gap * (tools.length - 1)) / tools.length;
+    tools.forEach((tool, index) => {
+      const x = 16 + index * (buttonW + gap);
+      const y = geometry.tools.y;
+      const h = geometry.tools.h;
+      const color = tool.disabled ? '#6F6458' : tool.color;
+      const pressed = !tool.disabled && isButtonPressed(app, tool.action, null);
+      const variant = tool.disabled ? 'disabled' : (pressed ? 'pressed' : 'normal');
+      const style = tool.disabled ? BUTTON_STYLES.disabled : BUTTON_STYLES.paper;
+      drawProgramButton(x, y, buttonW, h, style, pressed, 12);
+      const iconDy = pressed ? 1 : 0;
+      const iconSize = 24;
+      const hasToolArt = drawAssetCover(
+        app,
+        `tool.${tool.icon}.${variant}`,
+        x + buttonW / 2 - iconSize / 2,
+        y + 2 + iconDy,
+        iconSize,
+        iconSize,
+        true,
+      );
+      if (!hasToolArt) drawToolIcon(tool.icon, x + buttonW / 2, y + 14 + iconDy, color);
+      text(ctx, tool.label, x + buttonW / 2, y + h - 20 + iconDy, 12, color, 'center', 'bold');
+      text(ctx, tool.sub, x + buttonW / 2, y + h - 10 + iconDy, 9, tool.disabled ? '#665C51' : '#6F5745', 'center');
+
+      if (!tool.disabled) {
+        app.ui.hits.push({ x, y, w: buttonW, h, action: tool.action, payload: null });
+      }
+    });
+  }
+
+  function drawGameHud(app, geometry) {
+    const game = app.game;
+    const mode = game.mode;
+    const { W, top, progressY } = geometry;
+
+    drawButton(app.ui, 16, top, 58, geometry.header.h, '首页', 'backHome', null, {
+      buttonSet: 'secondary',
+      fontSize: 14,
+      radius: 11,
+    });
+    text(ctx, mode.name, 84, top + 14, 18, COLORS.ink, 'left', 'bold');
+    text(ctx, formatTime(app.elapsedSeconds()), W - 20, top + 14, 14, COLORS.muted, 'right', 'bold');
+
+    const progress = game.items.length === 0 ? 0 : game.cleared / game.items.length;
+    fillRound(ctx, 16, progressY, W - 32, 6, 3, '#DECDB4');
+    if (progress > 0) {
+      fillRound(ctx, 16, progressY, Math.max(8, (W - 32) * progress), 6, 3, COLORS.green);
+    }
+    text(ctx, `已收好 ${game.cleared}/${game.items.length}`, 18, progressY + 15, 10, COLORS.muted);
+    text(ctx, `已成串 ${game.completedContainers}/${game.completedContainers + game.pending[CHANNEL].length + game.active[CHANNEL].length}`, W - 18, progressY + 15, 10, COLORS.muted, 'right');
+  }
+
+  function drawBossUrge(app, geometry) {
+    const at = app.now ? app.now() : Date.now();
+    // 控制器通过 state 暴露当前台词；直接读最近一次状态会造成渲染与测试耦合，
+    // 因此这里由 app.customerSpeech 保存同一副本。
+    const speech = app.customerSpeech;
+    if (!speech || at >= speech.until) return;
+    const remain = speech.until - at;
+    const alpha = Math.min(1, remain / 350, (at - speech.startedAt) / 180 + 0.25);
+    const board = geometry.board;
+    const size = Math.min(128, Math.max(88, board.h * 0.42));
+    const bx = board.x + board.w - size - 4;
+    const by = board.y + board.h - size + 4;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, alpha);
+    const boss = app.assets ? app.assets.get('scene.boss_point') : null;
+    if (boss) {
+      const scale = Math.min(size / boss.width, size / boss.height);
+      const dw = boss.width * scale;
+      const dh = boss.height * scale;
+      ctx.drawImage(boss, bx + (size - dw) / 2, by + (size - dh) / 2, dw, dh);
+    } else {
+      // 图片未加载时，至少保留老板的红围裙和指人动作，不影响台词。
+      ctx.beginPath();
+      ctx.arc(bx + size * 0.45, by + size * 0.26, size * 0.17, 0, Math.PI * 2);
+      ctx.fillStyle = '#E8B58E';
+      ctx.fill();
+      fillRound(ctx, bx + size * 0.22, by + size * 0.42, size * 0.5, size * 0.48, 16, COLORS.redDark);
+      ctx.strokeStyle = '#E8B58E';
+      ctx.lineWidth = Math.max(5, size * 0.07);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx + size * 0.35, by + size * 0.53);
+      ctx.lineTo(bx + size * 0.72, by + size * 0.43);
+      ctx.stroke();
+    }
+
+    const bubbleW = Math.min(238, geometry.W - 48);
+    const bubbleH = 46;
+    const bubbleX = Math.max(20, Math.min(geometry.W - bubbleW - 20, bx - bubbleW + 34));
+    const bubbleY = Math.max(geometry.order.y + geometry.order.h + 4, by - 42);
+    fillRound(ctx, bubbleX, bubbleY, bubbleW, bubbleH, 14, '#FFF9EC');
+    strokeRound(ctx, bubbleX, bubbleY, bubbleW, bubbleH, 2, '#B77B50', 1.5);
+    ctx.beginPath();
+    ctx.moveTo(bubbleX + bubbleW - 28, bubbleY + bubbleH - 2);
+    ctx.lineTo(bubbleX + bubbleW - 15, bubbleY + bubbleH + 12);
+    ctx.lineTo(bubbleX + bubbleW - 9, bubbleY + bubbleH - 3);
+    ctx.closePath();
+    ctx.fillStyle = '#FFF9EC';
+    ctx.fill();
+    text(ctx, speech.text, bubbleX + bubbleW / 2, bubbleY + bubbleH / 2, 15, COLORS.ink, 'center', 'bold');
+    ctx.restore();
+  }
+
+  function drawToast(app, geometry) {
+    const now = app.now ? app.now() : Date.now();
+    if (!app.toast || now >= app.toast.until) {
+      return;
+    }
+    const W = geometry.W;
+    const board = geometry.board;
+    const toastW = Math.min(W - 56, 286);
+    const x = (W - toastW) / 2;
+    const y = board.y + 26;
+    fillRound(ctx, x, y, toastW, 34, 11, 'rgba(65,38,29,0.92)');
+    text(ctx, app.toast.message, W / 2, y + 17, 12, '#FFF8E9', 'center', 'bold');
+  }
+
+  function drawModalMask(W, H) {
+    ctx.fillStyle = 'rgba(43,32,36,0.62)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawLostModal(app, ui, W, H) {
+    drawModalMask(W, H);
+    const w = Math.min(320, W - 40);
+    const h = 244;
+    const x = (W - w) / 2;
+    const y = Math.max(70, (H - h) / 2);
+
+    fillRound(ctx, x, y, w, h, 22, COLORS.cream);
+    text(ctx, '托盘放满了', x + w / 2, y + 38, 22, COLORS.ink, 'center', 'bold');
+    text(ctx, '可以看一段模拟广告', x + w / 2, y + 72, 13, COLORS.muted, 'center');
+    text(ctx, '把最前面3件水果放回锅里', x + w / 2, y + 93, 13, COLORS.muted, 'center');
+
+    drawButton(ui, x + 24, y + 114, w - 48, 48, '看广告，退回3件', 'revive', null, {
+      fontSize: 16,
+      buttonSet: 'green',
+    });
+    const gap = 10;
+    const halfW = (w - 48 - gap) / 2;
+    drawButton(ui, x + 24, y + 176, halfW, 44, '重新开始', 'restart', null, {
+      fontSize: 14,
+      buttonSet: 'secondary',
+    });
+    drawButton(ui, x + 34 + halfW, y + 176, halfW, 44, '返回首页', 'backHome', null, {
+      fontSize: 14,
+      buttonSet: 'secondary',
+    });
+  }
+
+  function drawWinModal(app, ui, W, H) {
+    drawModalMask(W, H);
+    const game = app.game;
+    const practice = game.modeKey === 'practice';
+    const w = Math.min(330, W - 40);
+    const h = 292;
+    const x = (W - w) / 2;
+    const y = Math.max(54, (H - h) / 2);
+
+    fillRound(ctx, x, y, w, h, 22, COLORS.cream);
+    text(ctx, practice ? '练习串摊完成' : '夜市挑战完成', x + w / 2, y + 32, 21, COLORS.ink, 'center', 'bold');
+
+    fillRound(ctx, x + 30, y + 52, w - 60, 76, 14, '#E8C995');
+    fillRound(ctx, x + 52, y + 105, w - 104, 15, 7, '#B47B4E');
+    if (app.lastCompletedRecipe && app.lastCompletedRecipe.length > 1) {
+      // 结算只展示一根简化的混合长串；完整配方已经在对局订单卡中实时可见。
+      const summary = app.lastCompletedRecipe;
+      const shown = summary.slice(0, 6);
+      drawBareSkewer(x + w / 2, y + 54, 66, 3, app);
+      shown.forEach((entry, index) => {
+        const py = y + 111 - index * 10;
+        drawFruitOnSkewer(entry.type, x + w / 2, py, entry.units > 1 ? 11 : 7, 1, app);
+      });
+    } else {
+      drawTanghulu(x + w / 2, y + 86, 0.72, app.lastCompletedType || game.containers[Object.keys(game.containers)[0]].type, 3, app);
+    }
+
+    text(
+      ctx,
+      `用时 ${formatTime(app.finishedSeconds || app.elapsedSeconds())}  ·  拿取 ${game.moves} 次`,
+      x + w / 2,
+      y + 143,
+      12,
+      COLORS.muted,
+      'center',
+    );
+    text(ctx, `收好 ${game.completedContainers} 根竹签`, x + w / 2, y + 162, 11, '#9B806C', 'center');
+
+    drawButton(
+      ui,
+      x + 24,
+      y + 179,
+      w - 48,
+      46,
+      practice ? '进入夜市挑战' : '再玩一次',
+      practice ? 'goChallenge' : 'restart',
+      null,
+      { fontSize: 16, buttonSet: 'primary' },
+    );
+
+    if (practice) {
+      const gap = 10;
+      const halfW = (w - 48 - gap) / 2;
+      drawButton(ui, x + 24, y + 237, halfW, 40, '再玩一次', 'restart', null, {
+        fontSize: 14,
+        buttonSet: 'secondary',
+      });
+      drawButton(ui, x + 34 + halfW, y + 237, halfW, 40, '返回首页', 'backHome', null, {
+        fontSize: 14,
+        buttonSet: 'secondary',
+      });
+    } else {
+      drawButton(ui, x + 24, y + 237, w - 48, 40, '返回首页', 'backHome', null, {
+        fontSize: 14,
+        buttonSet: 'secondary',
+      });
+    }
+  }
+
+  // CHG-20261216-01：返回首页/重开的放弃确认。打开时由 render 清空底层热区，
+  // 控制器也拒绝非确认 action，避免只靠“看起来有遮罩”防止误触。
+  function drawConfirmModal(app, ui, W, H) {
+    const type = app.confirm && app.confirm.type;
+    const backHome = type === 'backHome';
+    drawModalMask(W, H);
+    const w = Math.min(320, W - 40);
+    const h = 236;
+    const x = (W - w) / 2;
+    const y = Math.max(54, (H - h) / 2);
+
+    fillRound(ctx, x, y, w, h, 22, COLORS.cream);
+    text(ctx, backHome ? '返回首页？' : '重新整理？', x + w / 2, y + 36, 21, COLORS.ink, 'center', 'bold');
+    text(ctx, '当前对局还没有完成', x + w / 2, y + 72, 13, COLORS.muted, 'center');
+    text(
+      ctx,
+      backHome ? '返回首页会放弃本局进度。' : '重开会清空本次拿取和托盘进度。',
+      x + w / 2,
+      y + 94,
+      12.5,
+      COLORS.muted,
+      'center',
+    );
+
+    drawButton(ui, x + 24, y + 116, w - 48, 46, backHome ? '确认返回' : '确认重开', 'confirmAccept', null, {
+      fontSize: 16,
+      buttonSet: 'primary',
+    });
+    drawButton(ui, x + 24, y + 178, w - 48, 42, '继续游戏', 'confirmCancel', null, {
+      fontSize: 15,
+      buttonSet: 'secondary',
+    });
+  }
+
+  function drawAdOverlay(W, H) {
+    ctx.fillStyle = 'rgba(35,25,30,0.76)';
+    ctx.fillRect(0, 0, W, H);
+    const w = Math.min(310, W - 56);
+    const h = 136;
+    const x = (W - w) / 2;
+    const y = (H - h) / 2;
+    fillRound(ctx, x, y, w, h, 20, COLORS.cream);
+    text(ctx, '模拟激励广告', W / 2, y + 38, 20, COLORS.ink, 'center', 'bold');
+    text(ctx, '正在模拟完整观看，稍后自动获得效果', W / 2, y + 73, 12, COLORS.muted, 'center');
+    fillRound(ctx, x + 30, y + 101, w - 60, 6, 3, '#E1D3BE');
+    fillRound(ctx, x + 30, y + 101, (w - 60) * 0.72, 6, 3, COLORS.green);
+  }
+
+  return function render(app) {
+    renderApp = app;
+    const W = app.layout.width;
+    const H = app.layout.height;
+    const ui = { hits: [] };
+    app.ui = ui;
+    ctx.setTransform(app.layout.dpr || 1, 0, 0, app.layout.dpr || 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    if (app.screen === 'home' || !app.game) {
+      const top = app.layout.safeTop;
+      const bottom = H - app.layout.safeBottom;
+      drawHome(app, ui, W, H, top, bottom);
+    } else {
+      const geometry = computeGameLayout(app);
+      drawBackground(W, H, false, app);
+      drawGameHud(app, geometry);
+      drawOrderPanel(app, geometry);
+      drawBoard(app, geometry);
+      drawBossUrge(app, geometry);
+      drawSlots(app, geometry);
+      drawTools(app, geometry);
+      drawSkewerAnimations(app);
+      drawToast(app, geometry);
+
+      if (app.confirm) {
+        ui.hits.length = 0;
+        drawConfirmModal(app, ui, W, H);
+      } else if (app.game.phase === 'lost') {
+        ui.hits.length = 0;
+        drawLostModal(app, ui, W, H);
+      } else if (app.game.phase === 'won') {
+        ui.hits.length = 0;
+        drawWinModal(app, ui, W, H);
+      }
+
+      if (app.adPlaying) {
+        drawAdOverlay(W, H);
+      }
+    }
+  };
+}
+
+module.exports = {
+  createRenderer,
+  computeGameLayout,
+  formatTime,
+};
