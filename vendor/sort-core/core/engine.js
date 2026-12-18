@@ -133,6 +133,8 @@ function exposedItems(game) {
   return game.items.filter(item => isExposed(game, item.id));
 }
 
+// [CHG-20261219-BOTTOMUP] 从下往上串：只有“下一颗就该串它”的订单，
+// 才算现在需要这颗水果；还轮不到的水果先留在托盘里等。
 function findActiveContainerForType(game, type) {
   if (game.rule !== 'container') {
     return null;
@@ -140,12 +142,40 @@ function findActiveContainerForType(game, type) {
   for (const channel of Object.keys(game.active)) {
     for (const id of game.active[channel]) {
       const container = game.containers[id];
-      if (recipes.remainingForType(container, type) > 0) {
+      const next = recipes.nextRequiredSlot(container, game.itemTypes);
+      if (next && next.type === type) {
         return container;
       }
     }
   }
   return null;
+}
+
+// 玩家点了一颗水果但没串上去时，用来判断是不是“顺序不对”：
+// 如果还有订单需要这种水果、但它现在要串的是别的水果，就返回下一步该串什么。
+function describeOrderBlock(game, type) {
+  if (game.rule !== 'container') {
+    return null;
+  }
+  let blocked = null;
+  Object.keys(game.active).forEach(channel => {
+    game.active[channel].forEach(id => {
+      const container = game.containers[id];
+      if (recipes.remainingForType(container, type) <= 0) {
+        return;
+      }
+      const next = recipes.nextRequiredSlot(container, game.itemTypes);
+      if (!next || next.type === type) {
+        return;
+      }
+      const remaining = container.capacity - container.filled;
+      // 多个订单都被卡住时，选离完成最近的那一个来提示玩家。
+      if (!blocked || remaining < blocked.remaining) {
+        blocked = { containerId: id, nextType: next.type, remaining };
+      }
+    });
+  });
+  return blocked;
 }
 
 function saveHistory(game) {
@@ -260,8 +290,35 @@ function drainMatch3(game) {
   return moved;
 }
 
+// 老订单从 filled 迁移出分水果进度和签面位置，不能把已交数量当成0。
+function ensureContainerProgress(game, container) {
+  if (!container.delivered) {
+    container.delivered = {};
+    if (!container.recipe || container.recipe.length <= 1) {
+      container.delivered[container.type] = container.filled || 0;
+    }
+  }
+  if (!container.placements) {
+    container.placements = [];
+    if ((!container.recipe || container.recipe.length <= 1) && container.filled > 0) {
+      const units = recipes.unitsForType(game.itemTypes, container.type);
+      for (let p = 0; p < container.filled; p += 1) {
+        container.placements.push({
+          itemId: null,
+          type: container.type,
+          units,
+          unitIndex: p * units,
+        });
+      }
+    }
+  }
+}
+
 // 订单容器：按床面从旧到新的顺序，把同类物品送入当前容器。
-// 一个通道从头到尾处理一次即可；新补进来的容器也会在本次循环中检查。
+// [CHG-20261219-BOTTOMUP] 串糖葫芦必须从最下面往上串：
+//   1. 每个订单只能先串“最下面还没串的那一格”要求的水果，顺序不对的水果留在托盘；
+//   2. 好几个客人都要同一种水果时，优先串给剩下水果最少（最快做完）的那一单，
+//      一样多就往左边一单放。
 function drainContainers(game) {
   let moved = 0;
   // CHG-20261216-SKEWER01：仅记录本次实际消耗顺序供表现层播放穿串动画。
@@ -270,76 +327,61 @@ function drainContainers(game) {
 
   Object.keys(game.active).forEach(channel => {
     const queue = game.active[channel];
+    queue.forEach(id => ensureContainerProgress(game, game.containers[id]));
 
-    for (let index = 0; index < queue.length; index += 1) {
-      const container = game.containers[queue[index]];
-
-      // 老订单从 filled 迁移出分水果进度和签面位置，不能把已交数量当成0。
-      if (!container.delivered) {
-        container.delivered = {};
-        if (!container.recipe || container.recipe.length <= 1) {
-          container.delivered[container.type] = container.filled || 0;
+    let guard = 0;
+    while (guard < 500) {
+      guard += 1;
+      let best = null;
+      queue.forEach((id, queueIndex) => {
+        const container = game.containers[id];
+        if (container.filled >= container.capacity) return;
+        const nextSlot = recipes.nextRequiredSlot(container, game.itemTypes);
+        if (!nextSlot) return;
+        const slotIndex = game.slots.findIndex(itemId => game.items[itemId].type === nextSlot.type);
+        if (slotIndex < 0) return;
+        const remaining = container.capacity - container.filled;
+        if (!best
+          || remaining < best.remaining
+          || (remaining === best.remaining && queueIndex < best.queueIndex)) {
+          best = { container, nextSlot, slotIndex, remaining, queueIndex };
         }
-      }
-      if (!container.placements) {
-        container.placements = [];
-        if ((!container.recipe || container.recipe.length <= 1) && container.filled > 0) {
-          const units = recipes.unitsForType(game.itemTypes, container.type);
-          for (let p = 0; p < container.filled; p += 1) {
-            container.placements.push({
-              itemId: null,
-              type: container.type,
-              units,
-              unitIndex: p * units,
-            });
-          }
-        }
-      }
+      });
+      if (!best) break;
 
-      while (container.filled < container.capacity) {
-        // 按配方轮流取水果，签面上会自然形成草莓、葡萄、菠萝交错的颜色。
-        // 某一种暂时不在托盘时，先收下一种；它以后进托盘仍会继续补入。
-        // 按 canonical 配方顺序找下一颗能收的水果；某一种暂时不在托盘时，
-        // 可以先收后面的种类，但每颗仍记录自己在目标串里的位置。
-        const pendingSlots = recipes.buildSkewerSlots(container, game.itemTypes);
-        const nextSlot = pendingSlots.find(slot => (
-          !slot.filled && game.slots.some(id => game.items[id].type === slot.type)
-        ));
-        if (!nextSlot) break;
-        const wanted = { type: nextSlot.type };
-        const slotIndex = game.slots.findIndex(id => game.items[id].type === wanted.type);
-        if (slotIndex < 0) break;
-
-        const itemId = game.slots.splice(slotIndex, 1)[0];
-        if (!container.delivered) container.delivered = {};
-        if (!container.placements) container.placements = [];
-        const units = nextSlot.units;
-        const sequenceIndex = nextSlot.sequenceIndex;
-        const unitIndex = nextSlot.unitIndex;
-        game.items[itemId].status = 'done';
-        container.filled += 1;
-        container.delivered[wanted.type] = (container.delivered[wanted.type] || 0) + 1;
-        container.placements.push({ itemId, type: wanted.type, units, unitIndex, sequenceIndex });
-        game.cleared += 1;
-        moved += 1;
-        game.lastDrain.push({
-          itemId,
-          type: wanted.type,
-          containerId: container.id,
-          slotIndex: unitIndex,
-          units,
-          slotIndexBeforeDrain: slotIndex,
-        });
-      }
+      const { container, nextSlot, slotIndex } = best;
+      const itemId = game.slots.splice(slotIndex, 1)[0];
+      ensureContainerProgress(game, container);
+      game.items[itemId].status = 'done';
+      container.filled += 1;
+      container.delivered[nextSlot.type] = (container.delivered[nextSlot.type] || 0) + 1;
+      container.placements.push({
+        itemId,
+        type: nextSlot.type,
+        units: nextSlot.units,
+        unitIndex: nextSlot.unitIndex,
+        sequenceIndex: nextSlot.sequenceIndex,
+      });
+      game.cleared += 1;
+      moved += 1;
+      game.lastDrain.push({
+        itemId,
+        type: nextSlot.type,
+        containerId: container.id,
+        slotIndex: nextSlot.unitIndex,
+        units: nextSlot.units,
+        slotIndexBeforeDrain: slotIndex,
+      });
 
       if (container.filled >= container.capacity) {
-        queue.splice(index, 1);
-        completeGroup(game);
-
-        if (game.pending[channel].length > 0) {
-          queue.push(game.pending[channel].shift());
+        const at = queue.indexOf(container.id);
+        if (at >= 0) {
+          queue.splice(at, 1);
+          if (game.pending[channel].length > 0) {
+            queue.push(game.pending[channel].shift());
+          }
         }
-        index -= 1;
+        completeGroup(game);
       }
     }
   });
@@ -605,6 +647,7 @@ module.exports = {
   isExposed,
   exposedItems,
   findActiveContainerForType,
+  describeOrderBlock,
   drainSlots,
   clickItem,
   useHint,

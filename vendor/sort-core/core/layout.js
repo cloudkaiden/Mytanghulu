@@ -169,6 +169,16 @@ function generateLayout(theme, modeKey, seedOverride) {
   const piles = Array.from({ length: mode.piles }, () => []);
   const items = new Array(total);
 
+  // [CHG-20261219-LAYERS] 记下每颗水果属于队列里的第几单：
+  // 后面的订单更复杂，initPot 按这个把复杂单的水果压到锅底、简单单的水果留最上面。
+  const orderOfItem = [];
+  orderRecipes.forEach((recipe, orderIndex) => {
+    const summary = recipes.summarizeRecipe(recipe, theme.itemTypes);
+    for (let count = 0; count < summary.capacity; count += 1) {
+      orderOfItem.push(orderIndex);
+    }
+  });
+
   for (let id = 0; id < total; id += 1) {
     const geometry = positionForItem(random, mode, options, id, total, mode.piles);
     const pileIndex = id % mode.piles;
@@ -182,6 +192,7 @@ function generateLayout(theme, modeKey, seedOverride) {
       pile: pileIndex,
       layer: total - id,
       z: total - id,
+      orderIndex: orderOfItem[id] || 0,
       status: 'pile',
       faceDown,
       revealed: !faceDown,

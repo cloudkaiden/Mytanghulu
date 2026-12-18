@@ -2,7 +2,7 @@
 
 const core = require('../vendor/sort-core');
 const theme = require('../vendor/sort-core/theme');
-const { CHANNEL, MODES, REVIVE_RETURN_COUNT } = require('./config');
+const { CHANNEL, MODES, REVIVE_RETURN_COUNT, ITEM_TYPES } = require('./config');
 const services = require('./services');
 const { createSkewerAnimator, pointOnSkewer } = require('./skewer-animation');
 const { createCustomerShow, customerForOrder, orderIndex } = require('./customers');
@@ -288,6 +288,16 @@ function createController(options) {
     // 快速连点时最多同时保留 8 圈，旧的自动挤掉，避免数组无限变长。
     if (app.potRipples.length > 8) {
       app.potRipples.shift();
+    }
+
+    // CHG-20261219-BOTTOMUP：糖葫芦要从最下面往上串。点到的水果没被穿走、
+    // 又确实有订单在等它时，提醒玩家先串哪一颗，以及乱放会占托盘。
+    if (pickedFruit && pickedFruit.status === 'slot') {
+      const blocked = core.describeOrderBlock(game, pickedFruit.type);
+      if (blocked) {
+        const nextName = ITEM_TYPES[blocked.nextType] ? ITEM_TYPES[blocked.nextType].name : '下一颗';
+        showToast(`要从下往上串，先串${nextName}；放错会占托盘`, 1900);
+      }
     }
 
     const events = buildSkewerEvents(snapshot);

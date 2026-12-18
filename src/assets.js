@@ -18,6 +18,13 @@ const FRUIT_FILES = {
   banana: 'fruits/fruit_banana.png',
   blueberry: 'fruits/fruit_blueberry.png',
   pineapple: 'fruits/fruit_pineapple.png',
+  // CHG-20261221-BATCH3682：深水区新水果正式图入库（圣女果/桑葚/芒果还没有正式图，继续程序回退）。
+  // IMAGE_FILES 会根据 FRUIT_FILES 自动登记 fruit.<type> 与 syrup.<type>。
+  dragonfruit: 'fruits/fruit_dragonfruit.png',
+  yellow_peach: 'fruits/fruit_yellow_peach.png',
+  purple_grape: 'fruits/fruit_purple_grape.png',
+  pear: 'fruits/fruit_pear.png',
+  cantaloupe: 'fruits/fruit_cantaloupe.png',
 };
 
 const CUSTOMER_FILES = {

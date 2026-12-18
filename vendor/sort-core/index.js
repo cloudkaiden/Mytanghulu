@@ -1,6 +1,6 @@
 'use strict';
 
-const { createGame, isExposed, exposedItems, clickItem, drainSlots, useHint, shakeBoard, useUndo, revive, recoverSystemSoftLock } = require('./core/engine');
+const { createGame, isExposed, exposedItems, describeOrderBlock, clickItem, drainSlots, useHint, shakeBoard, useUndo, revive, recoverSystemSoftLock } = require('./core/engine');
 const picking = require('./core/picking');
 const recovery = require('./core/recovery');
 const pot = require('./core/pot');
@@ -13,6 +13,7 @@ module.exports = {
   drainSlots,
   isExposed,
   exposedItems,
+  describeOrderBlock,
   clickItem,
   useHint,
   shakeBoard,

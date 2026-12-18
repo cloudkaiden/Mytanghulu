@@ -111,7 +111,7 @@ function computeGameLayout(app) {
   const headerH = 40;
   const progressY = top + headerH + 8;
   const orderY = progressY + 25;
-  // 主场景顶部并排三位客人；每张卡内部是头像、制作串和下方完整目标串。
+  // 主场景顶部并排三位客人；每张卡是原来的紧凑尺寸（右上制作竖串 + 下方横放成品目标）。
   const orderH = compact ? 142 : 158;
   const toolsH = compact ? 50 : 54;
   const toolsY = bottom - toolsH - 2;
@@ -325,7 +325,10 @@ function createRenderer(ctx) {
     ctx.restore();
   }
 
-  function drawFruit(typeId, x, y, size, app) {
+  function drawFruit(typeId, x, y, size, app, options) {
+    // CHG-20261218-POTSYRUP：锅里泡在糖浆里的水果不叠糖衣（options.syrup === false），
+    // 出锅飞行、托盘、订单和签上仍按默认叠加糖衣层。
+    const withSyrup = !options || options.syrup !== false;
     const image = app && app.assets ? app.assets.get(`fruit.${typeId}`) : null;
     if (image) {
       // 统一素材画布为正方形；size 是程序回退图的整体参考直径。
@@ -333,7 +336,9 @@ function createRenderer(ctx) {
       ctx.save();
       ctx.drawImage(image, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
       ctx.restore();
-      drawSyrupOverlay(typeId, x, y, size, app, true);
+      if (withSyrup) {
+        drawSyrupOverlay(typeId, x, y, size, app, true);
+      }
       return;
     }
     const type = ITEM_TYPES[typeId];
@@ -416,7 +421,7 @@ function createRenderer(ctx) {
         ctx.stroke();
       }
     } else if (typeId === 'apple') {
-      // 整只红苹果：保留果梗和绿叶，不再使用旧的苹果瓣回退图。
+      // 整只光秃红苹果：正式图已经去掉果梗和叶子，回退图也不画，只留顶部小凹窝。
       ctx.beginPath();
       ctx.moveTo(0, -s * 0.25);
       ctx.bezierCurveTo(-s * 0.18, -s * 0.4, -s * 0.39, -s * 0.23, -s * 0.35, s * 0.04);
@@ -426,16 +431,9 @@ function createRenderer(ctx) {
       ctx.closePath();
       ctx.fillStyle = color;
       ctx.fill();
-      ctx.strokeStyle = '#6B3E24';
-      ctx.lineWidth = Math.max(2, s * 0.045);
-      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(0, -s * 0.25);
-      ctx.quadraticCurveTo(s * 0.02, -s * 0.37, s * 0.06, -s * 0.42);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(s * 0.14, -s * 0.34, s * 0.12, s * 0.052, -0.45, 0, Math.PI * 2);
-      ctx.fillStyle = '#5E9445';
+      ctx.ellipse(0, -s * 0.26, s * 0.12, s * 0.035, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(120,32,28,0.55)';
       ctx.fill();
       ctx.beginPath();
       ctx.ellipse(-s * 0.14, -s * 0.08, s * 0.07, s * 0.11, 0.35, 0, Math.PI * 2);
@@ -500,6 +498,133 @@ function createRenderer(ctx) {
       ctx.moveTo(s * 0.035, s * 0.035);
       ctx.lineTo(s * 0.035, s * 0.25);
       ctx.stroke();
+    } else if (typeId === 'cherry_tomato') {
+      // 圣女果：橙红色小椭圆，顶部一个小绿蒂点。
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.03, s * 0.25, s * 0.31, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.08, -s * 0.08, s * 0.07, s * 0.1, -0.3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,240,220,0.72)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(s * 0.02, -s * 0.27, s * 0.045, 0, Math.PI * 2);
+      ctx.fillStyle = '#5D8A3A';
+      ctx.fill();
+    } else if (typeId === 'mango') {
+      // 芒果：金黄色圆角方块果肉丁。
+      fillRound(ctx, -s * 0.28, -s * 0.28, s * 0.56, s * 0.56, s * 0.14, color);
+      ctx.save();
+      ctx.rotate(-0.5);
+      fillRound(ctx, -s * 0.2, -s * 0.2, s * 0.26, s * 0.1, s * 0.05, 'rgba(255,240,190,0.55)');
+      ctx.restore();
+    } else if (typeId === 'dragonfruit') {
+      // 火龙果：去皮的中间果肉块，乳白带一点淡粉、布满黑色小籽，没有玫红外皮。
+      fillRound(ctx, -s * 0.28, -s * 0.28, s * 0.56, s * 0.56, s * 0.12, '#FFF4EE');
+      strokeRound(ctx, -s * 0.28, -s * 0.28, s * 0.56, s * 0.56, s * 0.12, 'rgba(190,110,130,0.45)', 1.5);
+      fillRound(ctx, -s * 0.21, -s * 0.2, s * 0.42, s * 0.4, s * 0.09, '#FCE7EA');
+      for (let i = 0; i < 9; i += 1) {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        ctx.beginPath();
+        ctx.arc(s * (-0.14 + col * 0.14), s * (-0.12 + row * 0.12), Math.max(1, s * 0.02), 0, Math.PI * 2);
+        ctx.fillStyle = '#3B2B36';
+        ctx.fill();
+      }
+      fillRound(ctx, -s * 0.17, -s * 0.23, s * 0.16, s * 0.06, s * 0.03, 'rgba(255,255,255,0.75)');
+    } else if (typeId === 'yellow_peach') {
+      // 黄桃：去皮的黄桃，金黄圆润带尖，中间一道浅缝。
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.3);
+      ctx.bezierCurveTo(-s * 0.34, -s * 0.36, -s * 0.4, -s * 0.02, -s * 0.3, s * 0.2);
+      ctx.bezierCurveTo(-s * 0.2, s * 0.38, -s * 0.04, s * 0.4, 0, s * 0.34);
+      ctx.bezierCurveTo(s * 0.04, s * 0.4, s * 0.2, s * 0.38, s * 0.3, s * 0.2);
+      ctx.bezierCurveTo(s * 0.4, -s * 0.02, s * 0.34, -s * 0.36, 0, -s * 0.3);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(176,96,30,0.45)';
+      ctx.lineWidth = Math.max(1, s * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.28);
+      ctx.quadraticCurveTo(s * 0.06, s * 0.04, 0, s * 0.32);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.14, -s * 0.12, s * 0.08, s * 0.11, -0.4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,244,214,0.6)';
+      ctx.fill();
+    } else if (typeId === 'purple_grape') {
+      // 紫葡萄：单颗竖椭圆紫果，带果粉柔光。
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.02, s * 0.25, s * 0.33, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.08, -s * 0.1, s * 0.08, s * 0.13, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(235,225,245,0.55)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.27, s * 0.045, 0, Math.PI * 2);
+      ctx.fillStyle = '#4B6B35';
+      ctx.fill();
+    } else if (typeId === 'mulberry') {
+      // 桑葚：紫黑色长椭圆，带小颗粒亮点。
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.04, s * 0.2, s * 0.33, 0.12, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      for (let i = 0; i < 7; i += 1) {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        ctx.beginPath();
+        ctx.arc((col ? 1 : -1) * s * 0.06, s * (-0.16 + row * 0.13), Math.max(1, s * 0.06), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(196,168,228,0.5)';
+        ctx.fill();
+      }
+    } else if (typeId === 'pear') {
+      // 梨子：去皮的大只梨形，上窄下宽，奶油黄色果肉。
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.34);
+      ctx.bezierCurveTo(-s * 0.14, -s * 0.2, -s * 0.34, -s * 0.02, -s * 0.31, s * 0.18);
+      ctx.bezierCurveTo(-s * 0.28, s * 0.37, -s * 0.1, s * 0.42, 0, s * 0.38);
+      ctx.bezierCurveTo(s * 0.1, s * 0.42, s * 0.28, s * 0.37, s * 0.31, s * 0.18);
+      ctx.bezierCurveTo(s * 0.34, -s * 0.02, s * 0.14, -s * 0.2, 0, -s * 0.34);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.12, s * 0.08, s * 0.07, s * 0.11, 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,252,235,0.66)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.3, s * 0.035, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(150,132,72,0.5)';
+      ctx.fill();
+    } else if (typeId === 'cantaloupe') {
+      // 哈密瓜：去皮的四分之一扇形块，浅绿与乳白相间。
+      ctx.rotate(-Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, s * 0.34, 0, Math.PI / 2);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, s * 0.28, 0, Math.PI / 2);
+      ctx.closePath();
+      ctx.fillStyle = '#EEF4DC';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(120,150,80,0.55)';
+      ctx.lineWidth = Math.max(1, s * 0.018);
+      for (let i = 1; i <= 3; i += 1) {
+        const angle2 = i * Math.PI / 8;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle2) * s * 0.08, Math.sin(angle2) * s * 0.08);
+        ctx.lineTo(Math.cos(angle2) * s * 0.3, Math.sin(angle2) * s * 0.3);
+        ctx.stroke();
+      }
     } else {
       ctx.beginPath();
       ctx.arc(0, s * 0.03, s * 0.31, 0, Math.PI * 2);
@@ -516,7 +641,9 @@ function createRenderer(ctx) {
     }
 
     ctx.restore();
-    drawSyrupOverlay(typeId, x, y, size, app, false);
+    if (withSyrup) {
+      drawSyrupOverlay(typeId, x, y, size, app, false);
+    }
   }
 
   // CHG-20261216-SKEWER01：成品不再使用“三颗山楂”的整根静态图，
@@ -587,15 +714,16 @@ function createRenderer(ctx) {
     if (target.horizontal) {
       const spacing = (target.endX - target.startX) / (recipes.SKEWER_POSITION_COUNT - 1);
       const ordinary = Math.max(2.6, Math.min(7, (target.rowHeight || 24) * 0.28, spacing * 0.4));
-      return ordinary * (units > 1 ? 1.25 : 1);
+      return ordinary * (units > 1 ? 1.34 : 1);
     }
     // 签上中心距就是 fruitSpan / (总签位-1)。半径取中心距的0.68，
     // 相邻果实会轻微重叠，形成原版“大果紧挨着串起来”的轮廓。
     // 六格签使用固定槽距，不按本单水果件数重新缩放。
     // 3格单在1/3/5，因此相邻两果之间会空一个位置。
+    // 苹果占2格（units>1），签上也要比普通果明显大一圈。
     const spacing = target.fruitSpan / (recipes.SKEWER_POSITION_COUNT - 1);
     const ordinary = Math.max(3.4, spacing * 0.48);
-    return ordinary * (units > 1 ? 1.32 : 1);
+    return ordinary * (units > 1 ? 1.42 : 1);
   }
 
   function drawTanghulu(x, y, scale, typeId, filled, app) {
@@ -695,7 +823,7 @@ function createRenderer(ctx) {
 
     fillRound(ctx, 16, footerY, W - 32, footerH, 15, 'rgba(255,247,232,0.09)');
     text(ctx, '怎么玩', 30, footerY + 17, 12, COLORS.gold, 'left', 'bold');
-    text(ctx, '在圆锅里点看得清的水果；当前订单需要的会自动穿好。', 30, footerY + 37, 11, '#E7D3BD');
+    text(ctx, '点锅里的水果；糖葫芦从下往上串，串对自动穿好，串错进托盘。', 30, footerY + 37, 11, '#E7D3BD');
     text(ctx, '水果会碰撞滚动；看不清就别盲点，其他水果进托盘。', 30, footerY + 56, 11, '#CBB59F');
 
     const now = app.now ? app.now() : Date.now();
@@ -749,77 +877,18 @@ function createRenderer(ctx) {
     // 顾客头像已经并入每一行订单，这里不再额外占用一行。
   }
 
-  // 画一根横向展示的串。订单区空间扁，竹签从左下向右上轻微倾斜，
-  // 但水果顺序仍然是从签柄到签尖，和实际制作顺序一致。
-  function drawHorizontalSkewer(app, container, x, y, w, h, completeOnly, targetKey) {
-    const entries = recipes.recipeEntries(container);
-    const totalUnits = container.units || container.capacity;
-    let targetSlots = [];
-    if (completeOnly) {
-      const remaining = entries.map(entry => ({ ...entry, left: entry.count }));
-      let leftCount = container.capacity;
-      let cursor = 0;
-      while (leftCount > 0) {
-        const entry = remaining[cursor % remaining.length];
-        if (entry.left > 0) {
-          targetSlots.push({
-            type: entry.type,
-            units: recipes.unitsForType(ITEM_TYPES, entry.type),
-            filled: true,
-          });
-          entry.left -= 1;
-          leftCount -= 1;
-        }
-        cursor += 1;
-      }
-    }
-    const slots = completeOnly ? targetSlots : recipes.buildSkewerSlots(container, ITEM_TYPES);
-
-    const startX = x + 8;
-    const endX = x + w - 7;
-    const baseY = y + h / 2 + 2;
-    const tipY = baseY;
-    const horizontalTarget = { horizontal: true, startX, endX, baseY, tipY, rowHeight: h };
-    const pointAt = middle => {
-      const t = totalUnits <= 1 ? 0.5 : middle / Math.max(1, totalUnits - 1);
-      return {
-        x: startX + (endX - startX) * t,
-        y: baseY,
-      };
-    };
-
+  // [CHG-20261220-SKEWERORI] 成品目标串横着放 = 把上面「制作中」那根竖串整体顺时针转 90°。
+  // 直接复用 drawOrderSkewer 的槽位、1/3/5 空位、苹果占两格、水果半径和竹签长度，
+  // 旋转的只是画布坐标系，不再另写一套横向排布，所以横放和竖放长得一模一样。
+  function drawGoalSkewerHorizontal(app, container, x, y, w, h) {
+    const span = Math.max(18, w - 14); // 和竖串一样是六格签位长度，不按本单件数重新压缩
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#C99A58';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(x + 2, baseY + 2);
-    ctx.lineTo(endX + 5, baseY - 1);
-    ctx.stroke();
+    // 原点放在成品串右端（竖串的“签尖”那头），顺时针转 90° 后：
+    // 局部 y 轴向下 = 屏幕上从右往左，局部 x 轴向右 = 屏幕上向下。
+    ctx.translate(x + 8 + span, y + h / 2);
+    ctx.rotate(Math.PI / 2);
+    drawOrderSkewer(app, container, 0, 0, span, '', true);
     ctx.restore();
-
-    let unitIndex = 0;
-    slots.forEach(slot => {
-      const middle = unitIndex + (slot.units - 1) / 2;
-      const p = pointAt(middle);
-      const r = skewerFruitRadius(horizontalTarget, totalUnits, slot.units);
-      if (slot.filled) {
-        drawFruitOnSkewer(slot.type, p.x, p.y, r, completeOnly ? 0.82 : 1, app);
-      } else {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(2.2, r * 0.3), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(139,98,77,0.10)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(139,98,77,0.34)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      unitIndex += slot.units;
-    });
-
-    if (!completeOnly) {
-      app.skewerTargets[targetKey] = { ...horizontalTarget, totalUnits };
-    }
   }
 
   function completeRecipeSlots(container) {
@@ -837,6 +906,16 @@ function createRenderer(ctx) {
     const slots = completeOnly
       ? completeRecipeSlots(container)
       : recipes.buildSkewerSlots(container, ITEM_TYPES);
+    // 从下往上串：找出最靠下还没串的空槽，用金色圆圈标出来，提醒玩家下一颗该串哪。
+    let nextUnitIndex = null;
+    if (!completeOnly) {
+      slots.forEach((slot, index) => {
+        const unitPos = slot.unitIndex === undefined ? index : slot.unitIndex;
+        if (!slot.filled && (nextUnitIndex === null || unitPos > nextUnitIndex)) {
+          nextUnitIndex = unitPos;
+        }
+      });
+    }
     let unitIndex = 0;
     slots.forEach(slot => {
       const slotUnitIndex = slot.unitIndex === undefined ? unitIndex : slot.unitIndex;
@@ -845,12 +924,13 @@ function createRenderer(ctx) {
       if (slot.filled) {
         drawFruitOnSkewer(slot.type, p.x, p.y, r, completeOnly ? 0.9 : 1, app);
       } else {
+        const isNext = !completeOnly && slotUnitIndex === nextUnitIndex;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(1.8, r * 0.25), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(139,98,77,0.10)';
+        ctx.arc(p.x, p.y, Math.max(1.8, r * (isNext ? 0.38 : 0.25)), 0, Math.PI * 2);
+        ctx.fillStyle = isNext ? 'rgba(243,196,91,0.28)' : 'rgba(139,98,77,0.10)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(139,98,77,0.3)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = isNext ? 'rgba(243,196,91,0.95)' : 'rgba(139,98,77,0.3)';
+        ctx.lineWidth = isNext ? 1.4 : 1;
         ctx.stroke();
       }
       unitIndex += slot.units;
@@ -897,7 +977,7 @@ function createRenderer(ctx) {
       text(ctx, `${container.filled}/${totalCount}`, infoX, cardY + 17, geometry.compact ? 11 : 12, COLORS.green, 'left', 'bold');
       text(ctx, '制作中', infoX, cardY + 30, 7.5, COLORS.muted, 'left');
 
-      // 右上是实时制作竖串；下方横条完整呈现目标配方。
+      // 右上是实时制作竖串；下方“想要这串”右边横着展示成品糖葫芦，卡片保持原来的紧凑高度。
       const liveX = cx + cardW - 20;
       const liveTop = cardY + 25;
       const liveH = cardH * 0.43;
@@ -905,16 +985,7 @@ function createRenderer(ctx) {
 
       const goalY = cardY + cardH * 0.66;
       text(ctx, '想要这串', cx + 8, goalY - 2, 8, COLORS.muted, 'left', 'bold');
-      drawHorizontalSkewer(
-        app,
-        container,
-        cx + 5,
-        goalY + 2,
-        cardW - 10,
-        cardH * 0.27,
-        true,
-        `${containerId}.goal`,
-      );
+      drawGoalSkewerHorizontal(app, container, cx + 5, goalY + 2, cardW - 10, cardH * 0.27);
     }
 
     if (app.celebration && (app.now ? app.now() : Date.now()) < app.celebration.until) {
@@ -1130,10 +1201,9 @@ function createRenderer(ctx) {
     }
     ctx.restore();
 
-    // CHG-20261218-POTRIPPLE：糖浆面波纹画在液面上、水果下面；水果捞走后波纹就露出来了。
-    drawPotRipples(app, mapX, mapY, size);
-
     const items = game.items
+      // CHG-20261220-PERF：保留全部层一起画，玩家肉眼能看到下面压着的层，锅才有深度感。
+      // 卡顿靠后面的“可见点懒计算”解决，不再靠藏层。
       .filter(item => item.status === 'pile' && item.potBody)
       // CHG-20261216-POT04：俯视相机按 Z 高度绘制，不再让屏幕下方的水果挡住上方。
       .sort(core.compareDrawOrder);
@@ -1155,7 +1225,8 @@ function createRenderer(ctx) {
       ctx.shadowOffsetY = 4 + Math.min(6, lift * 14);
       // CHG-20261216-SIZE02：不再画浅色圆底，避免素材外形成白边。
       // 图片画布主体约78%，除以0.78后可见果肉直径约等于2r（刚体/点击直径）。
-      drawFruit(item.type, 0, 0, r * 2 / 0.78, app);
+      // CHG-20261218-POTSYRUP：锅里的水果不叠糖衣，统一由下面的上层糖浆盖住。
+      drawFruit(item.type, 0, 0, r * 2 / 0.78, app, { syrup: false });
       ctx.shadowColor = 'transparent';
       ctx.restore();
 
@@ -1168,8 +1239,10 @@ function createRenderer(ctx) {
         ctx.stroke();
       }
 
-      const visiblePoint = core.findVisiblePoint(game, item, { rows: 9, cols: 9 });
-      uiHitsPush(app, {
+      // CHG-20261220-PERF：整锅 196 件时，原来每帧每颗水果都调一次 findVisiblePoint，
+      // 光这一项就 20ms+/帧（模拟器直接卡死）。改成懒计算：
+      // 只有测试、提示和自动化真的去读 visiblePoint 时才找一次，找到后缓存下来。
+      const hit = {
         x: ix - r,
         y: iy - r,
         w: r * 2,
@@ -1177,9 +1250,44 @@ function createRenderer(ctx) {
         action: 'item',
         payload: item.id,
         center: { x: ix, y: iy },
-        visiblePoint: visiblePoint ? { x: mapX(visiblePoint.x), y: mapY(visiblePoint.y) } : { x: ix, y: iy },
+      };
+      Object.defineProperty(hit, 'visiblePoint', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          const visiblePoint = core.findVisiblePoint(game, item, { rows: 9, cols: 9 });
+          const value = visiblePoint ? { x: mapX(visiblePoint.x), y: mapY(visiblePoint.y) } : { x: ix, y: iy };
+          Object.defineProperty(hit, 'visiblePoint', { value, enumerable: true, writable: true });
+          return value;
+        },
       });
+      uiHitsPush(app, hit);
     });
+
+    // CHG-20261218-POTSYRUP：糖浆要盖在所有水果上面，表达水果是泡在糖浆里的。
+    // 锅底那层已经铺过一次糖浆面；这里再轻轻盖一层，颜色深了只调 globalAlpha。
+    ctx.save();
+    ctx.globalAlpha = 0.32;
+    const syrupCovered = drawAssetCover(
+      app, 'pot.syrup_surface',
+      cx - radius * 0.91, cy - radius * 0.91, radius * 1.82, radius * 1.82, true,
+    );
+    ctx.restore();
+    if (!syrupCovered) {
+      // 糖浆面图片没加载好或加载失败时，用一层很淡的琥珀色渐变兜底，同样能看出糖浆盖在水果上。
+      const cover = ctx.createRadialGradient(
+        cx - radius * 0.26, cy - radius * 0.3, radius * 0.1,
+        cx, cy, radius * 0.92,
+      );
+      cover.addColorStop(0, 'rgba(255,214,120,0.16)');
+      cover.addColorStop(0.6, 'rgba(224,150,52,0.12)');
+      cover.addColorStop(1, 'rgba(122,68,22,0.18)');
+      ctx.fillStyle = cover;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    }
+
+    // CHG-20261218-POTRIPPLE：捞取点的糖浆波纹画在糖浆表面、所有水果之上。
+    drawPotRipples(app, mapX, mapY, size);
 
     // 最上层只扫过几道很淡的镜面光，不遮挡水果，也不参与任何物理判定。
     ctx.save();

@@ -85,15 +85,62 @@ function isInFrontOf(a, b) {
 function radiusForCount(count, random) {
   // CHG-20261216-SIZE02：原半径约0.032–0.036，72件在锅内又小又扁。
   // 新半径整体放大约1.55倍，并设下限；超出单层容量的部分由Z轴碰撞堆叠。
-  const targetAreaRatio = count > 90 ? 1.72 : (count > 60 ? 1.36 : 1.12);
+  // CHG-20261219-LAYERS：196件深锅再放大一点，让最上层水果能盖住大部分锅面、下面压出4层。
+  const targetAreaRatio = count > 140 ? 3.6 : (count > 90 ? 1.72 : (count > 60 ? 1.36 : 1.12));
   const base = POT.radius * Math.sqrt(targetAreaRatio / Math.max(1, count));
   // 93件时仍保持约0.055的可点半径；更多水果由Z轴堆叠承载，不缩成小点。
   return Math.max(0.054, Math.min(0.075, base)) * (0.96 + random() * 0.08);
 }
 
+// CHG-20261219-LAYERS：抓大鹅式“上简下难”的抛锅分层。
+// 先抛队尾最复杂订单的水果（沉到锅底），再抛中间层，最后抛最前面简单订单的水果（留最上面）。
+// 这样开局看到、点到的都是简单单，越挖越深才遇到复杂混合单。
+const LAYER_WAVES = 4;
+const LAYER_SETTLE_STEPS = 110;
+const LAYER_SETTLE_ITERATIONS = 3;
+const LAYER_FINAL_STEPS = 80;
+// 每层分到的水果比例：最上面那层多一点（30%），才能把下面复杂单的水果盖住。
+const LAYER_SHARES = [0.32, 0.23, 0.23, 0.22];
+
+function assignOrderTiers(pileItems, orderCount) {
+  // 按订单顺序累计水果数，把整锅切成从上到下 4 层：
+  // tier 0 = 最上面（队首简单订单），tier 3 = 锅底（队尾复杂订单）。
+  const orderTier = new Array(Math.max(1, orderCount)).fill(0);
+  if (orderCount < 2) {
+    return orderTier;
+  }
+  const sizes = new Array(orderCount).fill(0);
+  let total = 0;
+  pileItems.forEach(item => {
+    const orderIndex = Number.isInteger(item.orderIndex)
+      ? Math.min(orderCount - 1, Math.max(0, item.orderIndex))
+      : 0;
+    sizes[orderIndex] += 1;
+    total += 1;
+  });
+  const bounds = [];
+  let acc = 0;
+  LAYER_SHARES.forEach(share => {
+    acc += share * total;
+    bounds.push(acc);
+  });
+  let running = 0;
+  for (let orderIndex = 0; orderIndex < orderCount; orderIndex += 1) {
+    const middle = running + sizes[orderIndex] / 2;
+    let tier = 0;
+    while (tier < LAYER_WAVES - 1 && middle > bounds[tier]) {
+      tier += 1;
+    }
+    orderTier[orderIndex] = tier;
+    running += sizes[orderIndex];
+  }
+  return orderTier;
+}
+
 function initPot(game, seed) {
   const random = makeRandom(seed || 20261216);
-  const count = game.items.filter(item => item.status === 'pile').length;
+  const pileItems = game.items.filter(item => item.status === 'pile');
+  const count = pileItems.length;
   game.pot = {
     ...POT,
     seed: seed || 20261216,
@@ -101,48 +148,80 @@ function initPot(game, seed) {
     shakeImpulse: 0,
   };
 
-  game.items.forEach((item, index) => {
+  const orderCount = game.mode && Array.isArray(game.mode.orderQueue) ? game.mode.orderQueue.length : 0;
+  const orderTier = assignOrderTiers(pileItems, orderCount);
+
+  // 第一步：先按总件数给每颗水果定好半径、朝向，并算出它属于哪一层。
+  // tier 0 = 队首的简单订单（最后抛、留在最上面）；tier 越大订单越复杂、压得越深。
+  const prepared = pileItems.map(item => {
     item.revealed = true;
     item.faceDown = false;
     item.shape = 'circle';
     const baseRadius = radiusForCount(count, random);
-    // 整只苹果比其他水果大，但仍受锅壁限制，不能因为放大而卡出盘外。
+    // 整只苹果比其他水果大（potScale 1.55 左右），但仍受锅壁限制，不能因为放大而卡出盘外。
+    // 上限从 0.22 放宽到 0.28，否则苹果放大后会被截断，看不出和山楂的大小差别。
     const typeConfig = theme.itemTypes[item.type];
     const radius = Math.min(
-      POT.radius * 0.22,
+      POT.radius * 0.28,
       baseRadius * (typeConfig && typeConfig.potScale ? typeConfig.potScale : 1),
     );
-    // CHG-20261216-POT04：X/Y 是俯视锅面，不再从屏幕上方往下掉落。
-    // 水果在锅面内随机散开，从靠近镜头的不同 Z 高度向锅底落下；
-    // 初始 X/Y 允许重叠，由三维球体碰撞和预结算自然分层、铺满锅底。
-    const angle = random() * Math.PI * 2;
-    const spread = Math.sqrt(random()) * POT.radius * 0.7;
-    const x = POT.cx + Math.cos(angle) * spread;
-    const y = POT.cy + Math.sin(angle) * spread;
-    const batch = Math.floor(index / 8);
-
-    const body = {
-      x,
-      y,
-      z: -0.16 - (index % 8) * 0.022 - Math.min(0.16, batch * 0.012),
-      vx: (random() - 0.5) * 0.08,
-      vy: (random() - 0.5) * 0.08,
-      vz: 0,
+    const orderIndex = Number.isInteger(item.orderIndex)
+      ? Math.min(orderCount - 1, Math.max(0, item.orderIndex))
+      : 0;
+    return {
+      item,
+      radius,
+      tier: orderTier[orderIndex] || 0,
       angle: (random() - 0.5) * 0.8,
       angularVelocity: (random() - 0.5) * 0.35,
-      radius,
-      // 与刚体同半径：素材透明画布内的主体约占78%，绘制时再按画布补偿，
-      // 最终可见果肉、点击圆和碰撞圆保持一致，不额外放大判定。
-      visualRadius: radius,
-      active: true,
     };
-    item.potBody = body;
-    syncItem(item);
   });
 
-  // 进入界面前完成掉落与堆叠，避免玩家长时间等所有水果落地。
-  // 600步约等于10秒物理时间；只在创建/重开时执行一次，不在每帧重复。
-  for (let i = 0; i < 600; i += 1) step(game, 1 / 60, 5);
+  // 第二步：从最难的一层（tier 最大）往最简单的一层抛，每层落地稳定后再抛下一层。
+  for (let tier = LAYER_WAVES - 1; tier >= 0; tier -= 1) {
+    const wave = prepared.filter(entry => entry.tier === tier);
+    if (!wave.length) continue;
+    let topZ = null;
+    activeBodies(game).forEach(({ body }) => {
+      if (topZ === null || body.z < topZ) topZ = body.z;
+    });
+    wave.forEach((entry, index) => {
+      const { item, radius } = entry;
+      // CHG-20261216-POT04：X/Y 是俯视锅面，不再从屏幕上方往下掉落；
+      // 水果在锅面内随机散开，从这一层最高点的上方一点点往锅底落，
+      // 初始 X/Y 允许重叠，由三维球体碰撞自然铺开。
+      const angle = random() * Math.PI * 2;
+      const spread = Math.sqrt(random()) * POT.radius * 0.7;
+      const x = POT.cx + Math.cos(angle) * spread;
+      const y = POT.cy + Math.sin(angle) * spread;
+      const baseZ = topZ === null ? -0.16 : topZ - 0.12;
+      const body = {
+        x,
+        y,
+        z: baseZ - (index % 10) * 0.022 - Math.floor(index / 10) * 0.008,
+        vx: (random() - 0.5) * 0.08,
+        vy: (random() - 0.5) * 0.08,
+        vz: 0,
+        angle: entry.angle,
+        angularVelocity: entry.angularVelocity,
+        radius,
+        // 与刚体同半径：素材透明画布内的主体约占78%，绘制时再按画布补偿，
+        // 最终可见果肉、点击圆和碰撞圆保持一致，不额外放大判定。
+        visualRadius: radius,
+        active: true,
+      };
+      item.potBody = body;
+      syncItem(item);
+    });
+    for (let stepIndex = 0; stepIndex < LAYER_SETTLE_STEPS; stepIndex += 1) {
+      step(game, 1 / 60, LAYER_SETTLE_ITERATIONS);
+    }
+  }
+
+  // 进入界面前把残余速度也稳下来，避免开局水果自己还在动。
+  for (let i = 0; i < LAYER_FINAL_STEPS; i += 1) {
+    step(game, 1 / 60, 5);
+  }
   return game.pot;
 }
 
@@ -318,6 +397,13 @@ function shake(game, seed) {
 
 function returnItems(game, ids, seed) {
   const random = makeRandom(seed || Date.now());
+  // 深锅堆得很高，放回锅里的水果要落在当前最高的水果上方，不然会被压在锅底看不见。
+  const returningIds = new Set(ids);
+  let topZ = null;
+  activeBodies(game).forEach(({ item, body }) => {
+    if (returningIds.has(item.id)) return;
+    if (topZ === null || body.z < topZ) topZ = body.z;
+  });
   ids.forEach((id, index) => {
     const item = game.items[id];
     if (!item) return;
@@ -326,7 +412,7 @@ function returnItems(game, ids, seed) {
     const distance = random() * 0.18;
     body.x = POT.cx + Math.cos(angle) * distance;
     body.y = POT.cy + Math.sin(angle) * distance;
-    body.z = -0.2 - random() * 0.12;
+    body.z = (topZ === null ? -0.2 : topZ - 0.12) - index * 0.02 - random() * 0.08;
     body.vx = (random() - 0.5) * 0.32;
     body.vy = (random() - 0.5) * 0.32;
     body.vz = 0;

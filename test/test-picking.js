@@ -3,6 +3,7 @@
 const assert = require('assert');
 const core = require('../vendor/sort-core');
 const theme = require('../vendor/sort-core/theme');
+const recipes = require('../vendor/sort-core/core/recipes');
 const { CHANNEL } = require('../src/config');
 
 let checks = 0;
@@ -153,6 +154,7 @@ for (const mode of ['practice', 'challenge']) {
       let steps = 0;
       while (game.phase === 'playing' && steps < game.items.length * 3) {
         const activeTypes = new Set();
+        const nextTypes = new Set();
         game.active[CHANNEL].forEach(id => {
           const container = game.containers[id];
           (container.recipe || [{ type: container.type, count: container.capacity }]).forEach(entry => {
@@ -161,19 +163,20 @@ for (const mode of ['practice', 'challenge']) {
               : 0;
             if (delivered < entry.count) activeTypes.add(entry.type);
           });
+          // 从下往上串：只有最下面那颗该串的水果现在能直接穿上去。
+          const next = recipes.nextRequiredSlot(container, theme.itemTypes);
+          if (next) nextTypes.add(next.type);
         });
         const waitingTypes = new Set(game.slots.map(id => game.items[id].type));
-        const nextSolution = game.solution.find(id => game.items[id].status === 'pile');
         const candidates = [];
         for (const item of game.items) {
           if (item.status !== 'pile') continue;
           const point = core.findVisiblePoint(game, item, { rows: 9, cols: 9 });
           if (!point) continue;
           let score = 4;
-          if (item.id === nextSolution) score = 0;
-          else if (activeTypes.has(item.type) && waitingTypes.has(item.type)) score = 1;
-          else if (activeTypes.has(item.type)) score = 2;
-          else if (waitingTypes.has(item.type)) score = 3;
+          if (nextTypes.has(item.type)) score = 0;
+          else if (activeTypes.has(item.type) && !waitingTypes.has(item.type)) score = 2;
+          else if (activeTypes.has(item.type)) score = 3;
           candidates.push({ item, point, score });
         }
         candidates.sort((a, b) => a.score - b.score || a.item.id - b.item.id);

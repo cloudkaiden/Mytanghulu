@@ -134,7 +134,10 @@ function createTestController(options) {
   const game = core.createGame(theme, 'challenge');
   assert(game.items.every(item => item.revealed && !item.faceDown));
   assert.strictEqual(game.layoutOptions.faceDownRatio, 0);
-  assert.strictEqual(game.items.length, 93);
+  const expectedChallengeCount = theme.modes.challenge.orderQueue.reduce((sum, recipe) => (
+    sum + Object.values(recipe).reduce((orderSum, count) => orderSum + count, 0)
+  ), 0);
+  assert.strictEqual(game.items.length, expectedChallengeCount);
   checks += 1;
 }
 

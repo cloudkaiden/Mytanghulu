@@ -97,7 +97,7 @@ function tapVisibleItem(controller, app, predicate) {
   assert(app.skewerTargets[events[0].containerId || game.active.skewer[0]] || events[0].to);
   assert.strictEqual(game.lastDrain.length, 1);
   assert.strictEqual(game.lastDrain[0].itemId, id);
-  assert.strictEqual(game.lastDrain[0].slotIndex, 0);
+  assert.strictEqual(game.lastDrain[0].slotIndex, 2, '第一颗要从最下面（5号位）往上串');
   clock += 320;
   controller.updateFrame(clock);
   assert(app.skewerAnimations.length >= 1);
@@ -182,7 +182,8 @@ function tapVisibleItem(controller, app, predicate) {
   controller.tap(hit.visiblePoint.x, hit.visiblePoint.y, clock + 300);
   const event = app.lastResult.animationEvents.find(entry => entry.itemId === same[2].id);
   assert(event, '第三颗应有动画');
-  const expected = pointOnSkewer(targetBefore, 2, 3);
+  // 从下往上串：最后补上的第三颗落在最上面（1号位）。
+  const expected = pointOnSkewer(targetBefore, 0, 3);
   assert(Math.abs(event.to.x - expected.x) < 0.001);
   assert(Math.abs(event.to.y - expected.y) < 0.001);
   assert(!game.active.skewer.includes(containerId), '原订单应已完成并移出活动队列');

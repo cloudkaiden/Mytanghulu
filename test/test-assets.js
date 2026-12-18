@@ -20,7 +20,7 @@ let checks = 0;
 const core = manifest.assets.filter(entry => (
   entry.assetId.startsWith('fruit.') || entry.assetId === 'skewer.stick'
 ));
-assert.strictEqual(core.length, 10);
+assert.strictEqual(core.length, 15);
 for (const entry of core) {
   assert(['approved', 'temporary-placeholder'].includes(entry.status), `${entry.assetId} 状态异常：${entry.status}`);
   assert(fs.existsSync(path.join(root, entry.path)), `${entry.assetId} 文件缺失`);
@@ -36,7 +36,7 @@ checks += 1;
 
 // 糖衣是独立的分形状透明层，必须与对应水果同名且尺寸一致。
 const syrup = manifest.assets.filter(entry => entry.assetId.startsWith('syrup.'));
-assert.strictEqual(syrup.length, 9);
+assert.strictEqual(syrup.length, 14);
 for (const entry of syrup) {
   assert(['approved', 'temporary-placeholder'].includes(entry.status));
   assert(fs.existsSync(path.join(root, entry.path)), `${entry.assetId} 糖衣缺失`);

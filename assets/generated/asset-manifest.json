@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-12-18-syrup-shells-and-ripple",
+  "revision": "2026-12-18-new-fruits-3682",
   "coordinatePolicy": "All backgrounds removed at original cropped resolution before LANCZOS downsample; fruit canvases unified 256x256.",
   "assets": [
     {
@@ -125,24 +125,25 @@
       "width": 256,
       "height": 256,
       "source": {
-        "file": "generated-2026-12-17/whole_apple_raw.jpg",
-        "index1Based": 1,
+        "batch": "jimeng-2026-12-18-5596",
+        "file": "jimeng-2026-12-18-8151-生成一颗光秃秃的红苹果素材，纯白背景，正方形画布，主体居中，约占画面72%，四周..._0.png",
         "mode": "single-fruit-white-background",
         "cutAtResolution": [
-          1920,
-          1920
+          2048,
+          2048
         ],
-        "resample": "LANCZOS after full-resolution edge flood-fill and enclosed white-hole removal",
+        "process": "2048全分辨率白底连通域清除（含淡投影）+仅保留最大连通主体；边界2px取最近主体色去白边；crop后LANCZOS降至可见主体最长边200px，居中贴入256画布",
         "alphaBBox": [
-          316,
-          270,
-          1569,
-          1643
+          28,
+          34,
+          228,
+          222
         ]
       },
-      "sha256": "5f90c033ab8898bece57b33db271fe34c47a77ef8d37f1cddfbc109233f698a5",
-      "status": "temporary-placeholder",
-      "replacementPrompt": "docs/art-prompts.md | taskId=fruit-refresh-20261217"
+      "sha256": "12b601b2a80e3a1afb3f631126d3a03556af2c356f78a91b7b35c2aaddbe209c",
+      "status": "approved",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=10",
+      "purpose": "即梦正式水果本体（光秃无果梗无叶）"
     },
     {
       "assetId": "fruit.banana",
@@ -2387,25 +2388,27 @@
       "path": "assets/generated/fruits/fruit_pineapple.png",
       "width": 256,
       "height": 256,
-      "status": "temporary-placeholder",
+      "status": "approved",
       "source": {
-        "file": "generated-2026-12-17/pineapple_slice_raw.jpg",
-        "index1Based": 1,
-        "mode": "single-fruit-white-background",
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-8418-生成一张2列×3行的游戏水果素材矩阵图集，共6个等大正方形单元格，全部使用，无留..._0.png",
+        "cell": "R1C1",
+        "mode": "atlas-fruit-white-background",
         "cutAtResolution": [
-          1920,
-          1920
+          683,
+          683
         ],
-        "resample": "LANCZOS after full-resolution edge flood-fill and enclosed white-hole removal",
+        "process": "图集单格原分辨率白底连通域清除（含淡压缩噪点）+仅保留最大连通主体；边界2px取最近主体色去白边；crop后LANCZOS降至可见主体最长边200px，居中贴入256画布",
         "alphaBBox": [
-          359,
-          372,
-          1621,
-          1590
+          28,
+          47,
+          228,
+          209
         ]
       },
-      "sha256": "47d5119e42bef0e217d66c97bcc797313f848d02e26f34ac065e1c31779c0159",
-      "replacementPrompt": "docs/art-prompts.md | taskId=fruit-refresh-20261217"
+      "sha256": "14250289a77fd98f4e6f9066a674b77b5fa3c96071e910c6f278100797a47de8",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13.2",
+      "purpose": "即梦正式水果本体（去皮90度扇形四分之一菠萝块，花纹加深版）"
     },
     {
       "assetId": "customer.boy",
@@ -2745,14 +2748,13 @@
       "height": 256,
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加",
-      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "98313c0b995372dc350a267dcc69d3b4838f107deeed5e8a1ab2aeb1616b64b6",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=10",
+      "sha256": "d396fad5640080a08b9ad83bde1d20ab04666f008d48fdd6d1cfc771e0ecfedd",
       "source": {
-        "batch": "jimeng-2026-12-18-8610",
-        "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
-        "cell": "R2C2",
+        "batch": "jimeng-2026-12-18-5596",
+        "file": "jimeng-2026-12-18-9152-生成一个空心的冰糖薄壳素材，画面里只有这个壳，没有任何水果。这个壳是一整只光秃红..._0.png",
         "mode": "white-bg-shell-extract-then-fruit-alpha-wrap",
-        "process": "2048九宫格全分辨率切格；白底连通域清除；琥珀度+高光保护提取糖壳；按水果alpha bbox×1.04独立缩放居中；水果轮廓距离场约束+外侧5px金棕边；最后LANCZOS降至256"
+        "process": "2048单图全分辨率白底连通域清除；琥珀度+非白深度联合提取壳alpha并保护白色镜面高光、仅保留有效连通块；按新水果alpha包围盒×1.04缩放居中；水果轮廓距离场约束外侧6px；沿水果轮廓外侧烘焙5px金棕糖边；最后LANCZOS降至256"
       }
     },
     {
@@ -2821,14 +2823,14 @@
       "height": 256,
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加",
-      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "957369d0faa461c3dafc7a6d0b4748dcb0aedc58b24ab8f063f01dc8692589ca",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=10",
+      "sha256": "def1b720a3afc8da8b0fc7450289c7e3b9352bd08b8669c96f8e8a4a08f64946",
       "source": {
-        "batch": "jimeng-2026-12-18-8610",
-        "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
-        "cell": "R3C3",
+        "batch": "jimeng-2026-12-18-5596",
+        "file": "jimeng-2026-12-18-8116-生成一个空心的冰糖薄壳素材，画面里只有这个壳，没有任何水果。这个壳是一块90度扇..._0.png",
         "mode": "white-bg-shell-extract-then-fruit-alpha-wrap",
-        "process": "2048九宫格全分辨率切格；白底连通域清除；琥珀度+高光保护提取糖壳；按水果alpha bbox×1.04独立缩放居中；水果轮廓距离场约束+外侧5px金棕边；最后LANCZOS降至256"
+        "process": "2026-12-18-3682 新菠萝本体入库后，用 5596 批次 8116 糖壳源图按新水果 alpha 重新对齐：白底清除+琥珀度/高光保护提取壳 → 按新轮廓×1.04缩放居中 → 外侧6px衰减 + 烘焙5px金棕糖边 → LANCZOS降到256",
+        "reAlignedTo": "fruit.pineapple@jimeng-2026-12-18-3682"
       }
     },
     {
@@ -2938,6 +2940,246 @@
         "cell": "R2C2",
         "mode": "amber-keyed-ripple-frame",
         "process": "2496×1664图集按3×2切832格取前5帧；固定格中心圆形ROI；琥珀度+深色联合键控剔除白底噪点；LANCZOS降至128"
+      }
+    },
+    {
+      "assetId": "fruit.dragonfruit",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/fruits/fruit_dragonfruit.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-1270-生成一张2列×3行的游戏水果素材矩阵图集，共6个等大正方形单元格，全部使用，无留..._0.png",
+        "cell": "R1C2",
+        "mode": "atlas-fruit-white-background",
+        "cutAtResolution": [
+          683,
+          683
+        ],
+        "process": "图集单格原分辨率白底连通域清除（含淡压缩噪点）+仅保留最大连通主体；边界2px取最近主体色去白边；crop后LANCZOS降至可见主体最长边200px，居中贴入256画布",
+        "alphaBBox": [
+          28,
+          31,
+          228,
+          224
+        ]
+      },
+      "sha256": "117a1c19ca94d2ae9a25d98d6184294fadc350460fc8f5d7cb47f281e6499521",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "purpose": "即梦正式水果本体（火龙果，去皮果肉块无外皮）"
+    },
+    {
+      "assetId": "syrup.dragonfruit",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/syrup/syrup_dragonfruit.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "sha256": "760a380be8b47d02498fb27380f4a737b21804280f74911acbe1ce2acc403889",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
+        "cell": "R1C1",
+        "mode": "atlas-white-bg-shell-extract-then-fruit-alpha-wrap",
+        "process": "图集单格原分辨率白底连通域清除；琥珀度+非白深度联合提取壳alpha并保护白色镜面高光、仅保留有效连通块；按对应水果alpha包围盒×1.04缩放居中；水果轮廓距离场约束外侧6px；沿水果轮廓外侧烘焙5px金棕糖边；最后LANCZOS降至256"
+      }
+    },
+    {
+      "assetId": "fruit.yellow_peach",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/fruits/fruit_yellow_peach.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-1270-生成一张2列×3行的游戏水果素材矩阵图集，共6个等大正方形单元格，全部使用，无留..._0.png",
+        "cell": "R2C1",
+        "mode": "atlas-fruit-white-background",
+        "cutAtResolution": [
+          683,
+          682
+        ],
+        "process": "图集单格原分辨率白底连通域清除（含淡压缩噪点）+仅保留最大连通主体；边界2px取最近主体色去白边；crop后LANCZOS降至可见主体最长边200px，居中贴入256画布",
+        "alphaBBox": [
+          32,
+          28,
+          223,
+          228
+        ]
+      },
+      "sha256": "9aa392175adc703b6c4a753a61fdb9ce2b6168f81d32dc7b28dbe291d3e66c02",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "purpose": "即梦正式水果本体（去皮黄桃）"
+    },
+    {
+      "assetId": "syrup.yellow_peach",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/syrup/syrup_yellow_peach.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "sha256": "cfb49162b7a5e1b5fbc84a31178cc2fdcd2c750f4957a5709ad158dea2f012aa",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
+        "cell": "R1C2",
+        "mode": "atlas-white-bg-shell-extract-then-fruit-alpha-wrap",
+        "process": "图集单格原分辨率白底连通域清除；琥珀度+非白深度联合提取壳alpha并保护白色镜面高光、仅保留有效连通块；按对应水果alpha包围盒×1.04缩放居中；水果轮廓距离场约束外侧6px；沿水果轮廓外侧烘焙5px金棕糖边；最后LANCZOS降至256"
+      }
+    },
+    {
+      "assetId": "fruit.purple_grape",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/fruits/fruit_purple_grape.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-1270-生成一张2列×3行的游戏水果素材矩阵图集，共6个等大正方形单元格，全部使用，无留..._0.png",
+        "cell": "R2C2",
+        "mode": "atlas-fruit-white-background",
+        "cutAtResolution": [
+          683,
+          682
+        ],
+        "process": "图集单格原分辨率白底连通域清除（含淡压缩噪点）+仅保留最大连通主体；边界2px取最近主体色去白边；crop后LANCZOS降至可见主体最长边200px，居中贴入256画布",
+        "alphaBBox": [
+          42,
+          28,
+          213,
+          228
+        ]
+      },
+      "sha256": "596ea8e7681f9bcc9e5950d87a7525fe1635bd9464153c61ddadca0e23d8af8b",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "purpose": "即梦正式水果本体（单颗紫葡萄）"
+    },
+    {
+      "assetId": "syrup.purple_grape",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/syrup/syrup_purple_grape.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "sha256": "ce09428dee26b133b672e4de3026339b4434657255effb7fc54126fcd31178a7",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
+        "cell": "R2C1",
+        "mode": "atlas-white-bg-shell-extract-then-fruit-alpha-wrap",
+        "process": "图集单格原分辨率白底连通域清除；琥珀度+非白深度联合提取壳alpha并保护白色镜面高光、仅保留有效连通块；按对应水果alpha包围盒×1.04缩放居中；水果轮廓距离场约束外侧6px；沿水果轮廓外侧烘焙5px金棕糖边；最后LANCZOS降至256"
+      }
+    },
+    {
+      "assetId": "fruit.pear",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/fruits/fruit_pear.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-8418-生成一张2列×3行的游戏水果素材矩阵图集，共6个等大正方形单元格，全部使用，无留..._0.png",
+        "cell": "R3C1",
+        "mode": "atlas-fruit-white-background",
+        "cutAtResolution": [
+          683,
+          683
+        ],
+        "process": "图集单格原分辨率白底连通域清除（含淡压缩噪点）+仅保留最大连通主体；边界2px取最近主体色去白边；crop后LANCZOS降至可见主体最长边200px，居中贴入256画布",
+        "alphaBBox": [
+          40,
+          28,
+          216,
+          228
+        ]
+      },
+      "sha256": "59e2b54ae253285a27d5c64b88063089e46e1787df8c42fa588694704a500656",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "purpose": "即梦正式水果本体（去皮梨子，大果占2格）"
+    },
+    {
+      "assetId": "syrup.pear",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/syrup/syrup_pear.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "sha256": "94e7dbe100171b408b5b2229103dc57a9fc3a18f331375f83f0a197f9cf3394d",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
+        "cell": "R2C2",
+        "mode": "atlas-white-bg-shell-extract-then-fruit-alpha-wrap",
+        "process": "图集单格原分辨率白底连通域清除；琥珀度+非白深度联合提取壳alpha并保护白色镜面高光、仅保留有效连通块；按对应水果alpha包围盒×1.04缩放居中；水果轮廓距离场约束外侧6px；沿水果轮廓外侧烘焙5px金棕糖边；最后LANCZOS降至256"
+      }
+    },
+    {
+      "assetId": "fruit.cantaloupe",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/fruits/fruit_cantaloupe.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-8418-生成一张2列×3行的游戏水果素材矩阵图集，共6个等大正方形单元格，全部使用，无留..._0.png",
+        "cell": "R3C2",
+        "mode": "atlas-fruit-white-background",
+        "cutAtResolution": [
+          683,
+          683
+        ],
+        "process": "图集单格原分辨率白底连通域清除（含淡压缩噪点）+仅保留最大连通主体；边界2px取最近主体色去白边；crop后LANCZOS降至可见主体最长边200px，居中贴入256画布",
+        "alphaBBox": [
+          28,
+          43,
+          228,
+          212
+        ]
+      },
+      "sha256": "dc7c042b5b252f58d11fa3ac8e35215aebaa6c824646e36ebda256fdbf05060e",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "purpose": "即梦正式水果本体（去皮绿白哈密瓜1/4扇形块）"
+    },
+    {
+      "assetId": "syrup.cantaloupe",
+      "variant": "default",
+      "frame": 0,
+      "path": "assets/generated/syrup/syrup_cantaloupe.png",
+      "width": 256,
+      "height": 256,
+      "status": "approved",
+      "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加",
+      "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
+      "sha256": "ccd95b887dd4164ee4912ab1c30a03e5fdc1b91dc4ebac26b4bf7b0cf65acb9b",
+      "source": {
+        "batch": "jimeng-2026-12-18-3682",
+        "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
+        "cell": "R3C1",
+        "mode": "atlas-white-bg-shell-extract-then-fruit-alpha-wrap",
+        "process": "图集单格原分辨率白底连通域清除；琥珀度+非白深度联合提取壳alpha并保护白色镜面高光、仅保留有效连通块；按对应水果alpha包围盒×1.04缩放居中；水果轮廓距离场约束外侧6px；沿水果轮廓外侧烘焙5px金棕糖边；最后LANCZOS降至256"
       }
     }
   ],

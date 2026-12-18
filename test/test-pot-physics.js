@@ -170,15 +170,36 @@ for (const mode of ['practice', 'challenge']) {
   checks += 1;
 }
 
-// 性能参考：72件水果的单帧物理耗时，不代表真机帧率。
+// CHG-20261219-LAYERS：上简下难——队首简单订单的水果平均深度要高于队尾复杂订单。
+// z 越小离镜头越近（越靠上）；简单单水果要更靠上，复杂单压得更深。
+{
+  const game = makeGame('challenge');
+  const orderCount = theme.modes.challenge.orderQueue.length;
+  const front = [];
+  const back = [];
+  game.items.forEach(item => {
+    const body = item.potBody;
+    if (item.orderIndex < orderCount * 0.2) front.push(body.z);
+    if (item.orderIndex >= orderCount * 0.8) back.push(body.z);
+  });
+  const avg = list => list.reduce((sum, value) => sum + value, 0) / Math.max(1, list.length);
+  assert(front.length > 0 && back.length > 0);
+  assert(
+    avg(front) < avg(back) - 0.1,
+    `简单订单水果应在更上层：front=${avg(front).toFixed(3)} back=${avg(back).toFixed(3)}`,
+  );
+  checks += 1;
+}
+
+// 性能参考：整锅水果的单帧物理耗时，不代表真机帧率。
 {
   const game = makeGame('challenge');
   const start = process.hrtime.bigint();
   for (let i = 0; i < 120; i += 1) core.update(game, 1 / 60);
   const ms = Number(process.hrtime.bigint() - start) / 1e6 / 120;
   assert(ms < 100, `单帧物理解算异常慢：${ms.toFixed(2)}ms`);
-  console.log(`72件水果物理+碰撞平均 ${ms.toFixed(2)}ms/帧（Node参考，非真机性能）`);
+  console.log(`${game.items.length}件水果物理+碰撞平均 ${ms.toFixed(2)}ms/帧（Node参考，非真机性能）`);
   checks += 1;
 }
 
-console.log(`俯视圆锅物理测试通过：${checks} 组检查（+Z重力、X/Y锅壁、三维碰撞、上下遮挡、颠锅、撤销、命中、性能）。`);
+console.log(`俯视圆锅物理测试通过：${checks} 组检查（+Z重力、X/Y锅壁、三维碰撞、上下遮挡、分层梯度、颠锅、撤销、命中、性能）。`);

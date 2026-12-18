@@ -87,13 +87,16 @@ let checks = 0;
   assert.strictEqual(order.filled, 3);
   assert.strictEqual(order.units, 4);
   assert.strictEqual(order.placements.length, 3);
-  assert.deepStrictEqual(order.placements.map(entry => entry.sequenceIndex), [0, 1, 2]);
-  assert.strictEqual(order.placements[0].units, 2);
-  assert.strictEqual(order.placements[0].unitIndex, 0);
+  // 从下往上串：最下面的葡萄(unitIndex 3)最先串，再往上串 unitIndex 2，最后才是顶上的苹果(unitIndex 0)。
+  assert.deepStrictEqual(order.placements.map(entry => entry.sequenceIndex), [2, 1, 0]);
+  assert.strictEqual(order.placements[0].units, 1);
+  assert.strictEqual(order.placements[0].unitIndex, 3);
   assert.strictEqual(order.placements[1].unitIndex, 2);
-  assert.strictEqual(order.placements[2].unitIndex, 3);
+  assert.strictEqual(order.placements[2].unitIndex, 0);
+  assert.strictEqual(order.placements[2].units, 2);
   const slots = recipes.buildSkewerSlots(order, theme.itemTypes);
   assert.deepStrictEqual(slots.map(slot => slot.unitIndex), [0, 2, 3]);
+  assert(slots.every(slot => slot.filled), '四格里三颗水果应全部标成已串好');
   assert(game.slots.includes(grape[2].id), '超出需求的第三颗葡萄应留在托盘');
   assert(game.slots.includes(hawthorn.id), '不需要的山楂不能被消耗');
   checks += 1;
@@ -118,7 +121,7 @@ let checks = 0;
   const grape = game.items.find(item => item.type === 'grape' && item.status === 'pile');
   core.clickItem(game, grape.id);
   assert.strictEqual(game.containers.mixed.delivered.grape, 1);
-  assert.strictEqual(game.containers.mixed.placements[0].sequenceIndex, 1, '第一颗葡萄对应目标串第2个位置');
+  assert.strictEqual(game.containers.mixed.placements[0].sequenceIndex, 2, '第一颗葡萄从最下面串上去，对应目标串最下方那格');
   assert.strictEqual(core.useUndo(game), true);
   assert.strictEqual(game.containers.mixed.filled, 0);
   assert.strictEqual(game.containers.mixed.delivered.grape, 0);
@@ -143,4 +146,85 @@ let checks = 0;
   checks += 1;
 }
 
-console.log(`六格糖葫芦测试通过：${checks} 组检查（1/3/5、连续4–6格、苹果2格、顺序、撤销、通关）。`);
+// 6. 从下往上串：苹果+山楂必须在最下面先串山楂，苹果点早了先留在托盘；
+//    轮到的水果一进托盘，会把托盘里等着的苹果一起自动补上。
+{
+  const game = core.createGame(theme, 'practice');
+  game.active.skewer = ['bottomup'];
+  game.pending.skewer = [];
+  game.slots = [];
+  game.containers.bottomup = {
+    id: 'bottomup',
+    type: 'apple',
+    channel: 'skewer',
+    recipe: [{ type: 'apple', count: 1 }, { type: 'hawthorn', count: 2 }],
+    capacity: 3,
+    units: 4,
+    filled: 0,
+    delivered: { apple: 0, hawthorn: 0 },
+    placements: [],
+  };
+  const apple = game.items.find(item => item.type === 'apple' && item.status === 'pile');
+  const haws = game.items.filter(item => item.type === 'hawthorn' && item.status === 'pile').slice(0, 2);
+
+  core.clickItem(game, apple.id);
+  const order = game.containers.bottomup;
+  assert.strictEqual(order.filled, 0, '苹果还轮不到，不能先串上去');
+  assert(game.slots.includes(apple.id), '苹果应先留在托盘');
+  const blocked = core.describeOrderBlock(game, 'apple');
+  assert(blocked && blocked.nextType === 'hawthorn', '错序时应指出下一步要先串山楂');
+
+  core.clickItem(game, haws[0].id);
+  assert.strictEqual(order.placements[0].type, 'hawthorn');
+  assert.strictEqual(order.placements[0].unitIndex, 3, '第一颗山楂串在最下面（5号位，苹果占两格）');
+  assert(game.slots.includes(apple.id), '只串了一颗山楂，苹果继续留在托盘');
+
+  const result = core.clickItem(game, haws[1].id);
+  assert.strictEqual(result.completed, true, '第二颗山楂串上后应完成订单');
+  // 托盘里的苹果被自动补到最上面（1-2号位），顺序固定为自下而上 3,2,0。
+  assert.deepStrictEqual(order.placements.map(entry => entry.unitIndex), [3, 2, 0]);
+  assert.strictEqual(order.placements[2].type, 'apple');
+  checks += 1;
+}
+
+// 7. 多个客人都要同一种水果：优先串给剩下水果最少的订单，一样多就放左边。
+{
+  const makeOrder = id => ({
+    id,
+    type: 'hawthorn',
+    channel: 'skewer',
+    recipe: [{ type: 'hawthorn', count: 3 }],
+    capacity: 3,
+    units: 3,
+    filled: 1,
+    delivered: { hawthorn: 1 },
+    placements: [{ itemId: null, type: 'hawthorn', units: 1, unitIndex: 2, sequenceIndex: 2 }],
+  });
+  const game = core.createGame(theme, 'practice');
+  game.active.skewer = ['left', 'right'];
+  game.pending.skewer = [];
+  game.slots = [];
+  game.containers.left = makeOrder('left');
+  game.containers.right = makeOrder('right');
+  game.containers.right.filled = 2;
+  game.containers.right.delivered.hawthorn = 2;
+  game.containers.right.placements.push({ itemId: null, type: 'hawthorn', units: 1, unitIndex: 1, sequenceIndex: 1 });
+  const haw = game.items.find(item => item.type === 'hawthorn' && item.status === 'pile');
+  core.clickItem(game, haw.id);
+  assert.strictEqual(game.containers.right.filled, 3, '应优先串给剩下水果最少的右边订单');
+  assert.strictEqual(game.containers.left.filled, 1);
+
+  const game2 = core.createGame(theme, 'practice');
+  game2.active.skewer = ['left', 'right'];
+  game2.pending.skewer = [];
+  game2.slots = [];
+  game2.containers.left = makeOrder('left');
+  game2.containers.right = makeOrder('right');
+  const haw2 = game2.items.find(item => item.type === 'hawthorn' && item.status === 'pile');
+  core.clickItem(game2, haw2.id);
+  assert.strictEqual(game2.containers.left.filled, 2, '两边一样多时应放到左边订单');
+  assert.strictEqual(game2.containers.right.filled, 1);
+  checks += 1;
+}
+
+console.log(`六格糖葫芦测试通过：${checks} 组检查（1/3/5、连续4–6格、苹果2格、从下往上串、多单分配、顺序、撤销、通关）。`);

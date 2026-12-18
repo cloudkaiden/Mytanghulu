@@ -170,7 +170,10 @@ sizes.forEach(size => {
 // 圆锅复杂度来自水果物理堆积与遮挡，不再检查 cluster/暗牌/备用区。
 {
   const game = core.createGame(theme, 'challenge');
-  assert.strictEqual(game.items.length, 93);
+  const expectedChallengeCount = theme.modes.challenge.orderQueue.reduce((sum, recipe) => (
+    sum + Object.values(recipe).reduce((orderSum, count) => orderSum + count, 0)
+  ), 0);
+  assert.strictEqual(game.items.length, expectedChallengeCount);
   assert(game.items.every(item => item.shape === 'circle' && item.potBody));
   assert(game.items.some(item => Math.abs(item.rotation || 0) > 0.01));
   const visible = game.items.filter(item => core.findVisiblePoint(game, item, { rows: 7, cols: 9 }));

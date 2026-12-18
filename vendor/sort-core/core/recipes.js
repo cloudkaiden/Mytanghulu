@@ -100,37 +100,47 @@ function totalRemaining(container) {
   return Math.max(0, container.capacity - container.filled);
 }
 
-// 返回 canonical 顺序下的每一格。已交数量按“该种水果的前几颗”标记，
-// 因此撤销、补单和重绘都不会改变目标串顺序。
+// 返回 canonical 顺序下的每一格。
+// [CHG-20261219-BOTTOMUP] 已串到哪几格改由 placements 的 unitIndex 判定：
+// 因为现在严格从最下面往上串，同一种水果最先串上的其实是靠下的那一格，
+// 不能再按“该种水果已交了几颗”去猜是哪几格。
 function buildSkewerSlots(container, itemTypes) {
   const entries = recipeEntries(container);
   const sequence = recipeSequence(entries, itemTypes);
-  const seen = {};
-  const bySequenceIndex = {};
+  const byUnitIndex = {};
   (container.placements || []).forEach(placement => {
-    if (Number.isInteger(placement.sequenceIndex)) {
-      bySequenceIndex[placement.sequenceIndex] = placement;
+    if (Number.isInteger(placement.unitIndex)) {
+      byUnitIndex[placement.unitIndex] = placement;
     }
   });
 
   let unitIndex = 0;
   return sequence.map((entry, sequenceIndex) => {
-    seen[entry.type] = seen[entry.type] || 0;
-    const delivered = deliveredForType(container, entry.type);
-    const filled = seen[entry.type] < delivered;
-    const placement = bySequenceIndex[sequenceIndex];
+    const placement = byUnitIndex[unitIndex];
     const slot = {
       type: entry.type,
-      itemId: filled && placement ? placement.itemId : null,
+      itemId: placement ? placement.itemId : null,
       sequenceIndex,
       unitIndex,
       units: entry.units,
-      filled,
+      filled: Boolean(placement),
     };
-    seen[entry.type] += 1;
     unitIndex += entry.units;
     return slot;
   });
+}
+
+// 从下往上串：下一颗该串的是最靠下（unitIndex 最大）的那个空槽。
+function nextRequiredSlot(container, itemTypes) {
+  const slots = buildSkewerSlots(container, itemTypes);
+  let next = null;
+  slots.forEach(slot => {
+    if (slot.filled) return;
+    if (!next || slot.unitIndex > next.unitIndex) {
+      next = slot;
+    }
+  });
+  return next;
 }
 
 module.exports = {
@@ -145,4 +155,5 @@ module.exports = {
   remainingForType,
   totalRemaining,
   buildSkewerSlots,
+  nextRequiredSlot,
 };
