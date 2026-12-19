@@ -1,7 +1,7 @@
 'use strict';
 
 const core = require('../vendor/sort-core');
-const { ITEM_TYPES, MODE_ORDER, MODES, CHANNEL } = require('./config');
+const { ITEM_TYPES, MODE_ORDER, MODES, CHANNEL, REVIVE_LIMIT } = require('./config');
 const recipes = require('../vendor/sort-core/core/recipes');
 const { customerForOrder, orderIndex } = require('./customers');
 const { pointOnSkewer } = require('./skewer-animation');
@@ -290,37 +290,48 @@ function createRenderer(ctx) {
     if (mask) {
       const drawSize = size * 1.18;
       ctx.save();
-      ctx.globalAlpha = 0.72;
+      // CHG-20261219-SYRUPGLOSS：糖衣要能看出来是“裹了糖壳”而不是水果串子，但也不能过度发白。
+      // 实测对齐：先正常叠加 over 0.30（保留水果本色，只透出即梦壳的奶油糖膜/金线/高光），
+      // 再补 screen 0.48 提亮成透亮糖壳；相比早期只 screen 0.72 明显，又不会像 over 0.9 那样糊一大片白边。
+      ctx.globalAlpha = 0.3;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(mask, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
+      ctx.globalAlpha = 0.48;
       ctx.globalCompositeOperation = 'screen';
       ctx.drawImage(mask, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
       ctx.restore();
       return;
     }
 
-    // 没有正式糖衣蒙版时，用少量高光和糖壳边缘表现，不把整颗果涂成黄色。
+    // 没有正式糖衣蒙版时，用淡金边+高光表现薄糖壳，不把整颗果涂成黄色。
     const s = size;
     ctx.save();
     ctx.translate(x, y);
-    ctx.globalCompositeOperation = 'screen';
-    ctx.strokeStyle = 'rgba(255,231,164,0.38)';
-    ctx.lineWidth = Math.max(1, s * 0.018);
+    ctx.strokeStyle = 'rgba(176,104,26,0.55)';
+    ctx.lineWidth = Math.max(1.2, s * 0.028);
     ctx.beginPath();
     if (typeId === 'pineapple') {
-      ctx.arc(0, 0, s * 0.31, -0.05, Math.PI * 0.43);
+      ctx.arc(0, 0, s * 0.325, -0.05, Math.PI * 0.43);
     } else if (typeId === 'banana') {
-      ctx.moveTo(-s * 0.11, -s * 0.25);
-      ctx.quadraticCurveTo(-s * 0.19, 0, -s * 0.1, s * 0.23);
+      ctx.moveTo(-s * 0.12, -s * 0.27);
+      ctx.quadraticCurveTo(-s * 0.21, 0, -s * 0.11, s * 0.25);
     } else {
-      ctx.ellipse(-s * 0.08, -s * 0.08, s * 0.23, s * 0.27, -0.35, Math.PI * 1.05, Math.PI * 1.62);
+      ctx.ellipse(0, s * 0.02, s * 0.32, s * 0.34, -0.1, Math.PI * 0.92, Math.PI * 1.98);
     }
     ctx.stroke();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.strokeStyle = 'rgba(255,236,178,0.55)';
+    ctx.lineWidth = Math.max(1, s * 0.02);
     ctx.beginPath();
-    ctx.ellipse(-s * 0.13, -s * 0.17, s * 0.075, s * 0.032, -0.45, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,235,0.62)';
+    ctx.ellipse(-s * 0.06, -s * 0.06, s * 0.24, s * 0.29, -0.35, Math.PI * 1.02, Math.PI * 1.58);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.13, -s * 0.17, s * 0.09, s * 0.036, -0.45, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,240,0.72)';
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(s * 0.15, s * 0.12, Math.max(1.1, s * 0.018), 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,238,177,0.5)';
+    ctx.arc(s * 0.15, s * 0.12, Math.max(1.1, s * 0.02), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,242,196,0.56)';
     ctx.fill();
     ctx.restore();
   }
@@ -534,25 +545,66 @@ function createRenderer(ctx) {
       }
       fillRound(ctx, -s * 0.17, -s * 0.23, s * 0.16, s * 0.06, s * 0.03, 'rgba(255,255,255,0.75)');
     } else if (typeId === 'yellow_peach') {
-      // 黄桃：去皮的黄桃，金黄圆润带尖，中间一道浅缝。
+      // 黄桃：去皮 1/4 球，去掉果核后的中空凹腔（和 batch 8025 正式图一致）。
       ctx.beginPath();
-      ctx.moveTo(0, -s * 0.3);
-      ctx.bezierCurveTo(-s * 0.34, -s * 0.36, -s * 0.4, -s * 0.02, -s * 0.3, s * 0.2);
-      ctx.bezierCurveTo(-s * 0.2, s * 0.38, -s * 0.04, s * 0.4, 0, s * 0.34);
-      ctx.bezierCurveTo(s * 0.04, s * 0.4, s * 0.2, s * 0.38, s * 0.3, s * 0.2);
-      ctx.bezierCurveTo(s * 0.4, -s * 0.02, s * 0.34, -s * 0.36, 0, -s * 0.3);
+      ctx.arc(0, s * 0.02, s * 0.36, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(214,122,26,0.55)';
+      ctx.lineWidth = Math.max(1, s * 0.022);
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.02);
+      ctx.lineTo(s * 0.24, -s * 0.26);
+      ctx.moveTo(0, s * 0.02);
+      ctx.lineTo(-s * 0.12, s * 0.34);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, s * 0.02, s * 0.12, 0, Math.PI * 2);
+      ctx.fillStyle = '#D97A1F';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.16, -s * 0.12, s * 0.08, s * 0.12, -0.4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,244,214,0.55)';
+      ctx.fill();
+    } else if (typeId === 'watermelon') {
+      // 西瓜：去皮三角形 1/4 片，红瓤黑籽。
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.38);
+      ctx.lineTo(s * 0.36, s * 0.28);
+      ctx.quadraticCurveTo(0, s * 0.44, -s * 0.36, s * 0.28);
       ctx.closePath();
       ctx.fillStyle = color;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(176,96,30,0.45)';
-      ctx.lineWidth = Math.max(1, s * 0.02);
       ctx.beginPath();
-      ctx.moveTo(0, -s * 0.28);
-      ctx.quadraticCurveTo(s * 0.06, s * 0.04, 0, s * 0.32);
-      ctx.stroke();
+      ctx.moveTo(-s * 0.04, -s * 0.3);
+      ctx.lineTo(-s * 0.2, s * 0.26);
+      ctx.quadraticCurveTo(-s * 0.24, s * 0.3, -s * 0.12, s * 0.32);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.26)';
+      ctx.fill();
+      ctx.fillStyle = '#4A2620';
+      [[-0.1, 0.08], [0.02, 0.16], [0.13, 0.08], [-0.02, -0.04]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.ellipse(s * dx, s * dy, s * 0.022, s * 0.034, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (typeId === 'red_date') {
+      // 红枣：深红椭圆带纵向褶皱纹。
       ctx.beginPath();
-      ctx.ellipse(-s * 0.14, -s * 0.12, s * 0.08, s * 0.11, -0.4, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,244,214,0.6)';
+      ctx.ellipse(0, s * 0.02, s * 0.26, s * 0.36, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(96,20,18,0.55)';
+      ctx.lineWidth = Math.max(1, s * 0.022);
+      [-0.12, 0, 0.12].forEach(offset => {
+        ctx.beginPath();
+        ctx.moveTo(s * offset, -s * 0.2);
+        ctx.quadraticCurveTo(s * (offset + 0.05), 0, s * offset, s * 0.24);
+        ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.08, -s * 0.11, s * 0.06, s * 0.1, -0.3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,206,190,0.42)';
       ctx.fill();
     } else if (typeId === 'purple_grape') {
       // 紫葡萄：单颗竖椭圆紫果，带果粉柔光。
@@ -625,6 +677,24 @@ function createRenderer(ctx) {
         ctx.lineTo(Math.cos(angle2) * s * 0.3, Math.sin(angle2) * s * 0.3);
         ctx.stroke();
       }
+    } else if (typeId === 'starfruit') {
+      // 杨桃：五角星切片，黄绿色果肉，中心浅色小星芯。
+      ctx.beginPath();
+      for (let i = 0; i < 10; i += 1) {
+        const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+        const radius = i % 2 === 0 ? s * 0.38 : s * 0.17;
+        const px = Math.cos(angle) * radius;
+        const py = Math.sin(angle) * radius + s * 0.02;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, s * 0.02, s * 0.1, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,250,205,0.75)';
+      ctx.fill();
     } else {
       ctx.beginPath();
       ctx.arc(0, s * 0.03, s * 0.31, 0, Math.PI * 2);
@@ -711,19 +781,12 @@ function createRenderer(ctx) {
   }
 
   function skewerFruitRadius(target, totalUnits, units) {
-    if (target.horizontal) {
-      const spacing = (target.endX - target.startX) / (recipes.SKEWER_POSITION_COUNT - 1);
-      const ordinary = Math.max(2.6, Math.min(7, (target.rowHeight || 24) * 0.28, spacing * 0.4));
-      return ordinary * (units > 1 ? 1.34 : 1);
-    }
-    // 签上中心距就是 fruitSpan / (总签位-1)。半径取中心距的0.68，
-    // 相邻果实会轻微重叠，形成原版“大果紧挨着串起来”的轮廓。
-    // 六格签使用固定槽距，不按本单水果件数重新缩放。
-    // 3格单在1/3/5，因此相邻两果之间会空一个位置。
-    // 苹果占2格（units>1），签上也要比普通果明显大一圈。
-    const spacing = target.fruitSpan / (recipes.SKEWER_POSITION_COUNT - 1);
-    const ordinary = Math.max(3.4, spacing * 0.48);
-    return ordinary * (units > 1 ? 1.42 : 1);
+    // [CHG-20261219-UNIFORM] 签上所有普通水果统一按 3 件单（山楂 3 颗）的大小来画：
+    // 3/4/5/6 件只在顶部 3/4 里挤得更紧、彼此压着填满水果段，不再把 6 件单的水果缩得很小，
+    // 也不让水果之间或两端露出竹签。苹果/梨占 2 格，保持比普通果大一圈（1.38 倍）。
+    const span = Math.max(18, Number(target.fruitSpan) || 18);
+    const ordinary = span / 6;
+    return ordinary * (units > 1 ? 1.38 : 1);
   }
 
   function drawTanghulu(x, y, scale, typeId, filled, app) {
@@ -740,7 +803,7 @@ function createRenderer(ctx) {
     drawBackground(W, H, true, app);
     drawLights(W, top);
 
-    text(ctx, '夜市糖葫芦', 20, top + 48, 29, COLORS.cream, 'left', 'bold');
+    text(ctx, '消消糖葫芦', 20, top + 48, 29, COLORS.cream, 'left', 'bold');
     text(ctx, '从果堆里找出订单水果，按单穿成糖葫芦', 21, top + 77, 13, '#D9BDA6');
 
     const footerH = 74;
@@ -791,7 +854,7 @@ function createRenderer(ctx) {
       text(ctx, mode.name, 36, y + (compactCard ? 29 : 35), 22, locked ? '#837665' : COLORS.ink, 'left', 'bold');
       text(
         ctx,
-        practice ? '9种水果 · 16单 · 六格入门' : '9种水果 · 20单 · 六格混合',
+        practice ? '9种水果 · 16单 · 六格入门' : '20种水果 · 70单 · 六层挑战',
         37,
         y + (compactCard ? 54 : 64),
         13,
@@ -877,32 +940,19 @@ function createRenderer(ctx) {
     // 顾客头像已经并入每一行订单，这里不再额外占用一行。
   }
 
-  // [CHG-20261220-SKEWERORI] 成品目标串横着放 = 把上面「制作中」那根竖串整体顺时针转 90°。
-  // 直接复用 drawOrderSkewer 的槽位、1/3/5 空位、苹果占两格、水果半径和竹签长度，
-  // 旋转的只是画布坐标系，不再另写一套横向排布，所以横放和竖放长得一模一样。
-  function drawGoalSkewerHorizontal(app, container, x, y, w, h) {
-    const span = Math.max(18, w - 14); // 和竖串一样是六格签位长度，不按本单件数重新压缩
-    ctx.save();
-    // 原点放在成品串右端（竖串的“签尖”那头），顺时针转 90° 后：
-    // 局部 y 轴向下 = 屏幕上从右往左，局部 x 轴向右 = 屏幕上向下。
-    ctx.translate(x + 8 + span, y + h / 2);
-    ctx.rotate(Math.PI / 2);
-    drawOrderSkewer(app, container, 0, 0, span, '', true);
-    ctx.restore();
-  }
-
   function completeRecipeSlots(container) {
     return recipes.recipeSequence(recipes.recipeEntries(container), ITEM_TYPES)
       .map(entry => ({ ...entry, filled: true }));
   }
 
-  function drawOrderSkewer(app, container, x, top, height, targetKey, completeOnly) {
+  // [CHG-20261219-SKEWER34] 在竖直局部坐标里画一整根糖葫芦：
+  // 竹签固定总长 stickLength，顶部 3/4 排水果、底部 1/4 留手持位；
+  // 不管这一单占 3/4/5/6 格，都在水果段里按占格紧密排满，不再有 1/3/5 那种分散空位。
+  function drawSkewerShape(app, container, x, top, stickLength, completeOnly) {
     const totalUnits = container.units || container.capacity;
-    const target = { x, top, fruitTop: 0, fruitSpan: Math.max(18, height) };
-    if (!completeOnly) {
-      app.skewerTargets[targetKey] = { ...target, totalUnits };
-    }
-    drawBareSkewer(x, top - 6, height + 12, 2, app);
+    const fruitSpan = stickLength * 0.75;
+    const target = { x, top, fruitTop: 0, fruitSpan };
+    drawBareSkewer(x, top - 6, stickLength + 12, 2, app);
     const slots = completeOnly
       ? completeRecipeSlots(container)
       : recipes.buildSkewerSlots(container, ITEM_TYPES);
@@ -916,9 +966,9 @@ function createRenderer(ctx) {
         }
       });
     }
-    let unitIndex = 0;
+    let fallbackUnit = 0;
     slots.forEach(slot => {
-      const slotUnitIndex = slot.unitIndex === undefined ? unitIndex : slot.unitIndex;
+      const slotUnitIndex = slot.unitIndex === undefined ? fallbackUnit : slot.unitIndex;
       const p = pointOnSkewer(target, slotUnitIndex, totalUnits, slot.units);
       const r = skewerFruitRadius(target, totalUnits, slot.units);
       if (slot.filled) {
@@ -926,15 +976,53 @@ function createRenderer(ctx) {
       } else {
         const isNext = !completeOnly && slotUnitIndex === nextUnitIndex;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(1.8, r * (isNext ? 0.38 : 0.25)), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, Math.max(1.8, r * (isNext ? 0.62 : 0.46)), 0, Math.PI * 2);
         ctx.fillStyle = isNext ? 'rgba(243,196,91,0.28)' : 'rgba(139,98,77,0.10)';
         ctx.fill();
         ctx.strokeStyle = isNext ? 'rgba(243,196,91,0.95)' : 'rgba(139,98,77,0.3)';
         ctx.lineWidth = isNext ? 1.4 : 1;
         ctx.stroke();
       }
-      unitIndex += slot.units;
+      fallbackUnit += slot.units;
     });
+  }
+
+  // 竖直签：top 是签尖（水果段起点），length 是整根竹签长度（含底部 1/4 手持位）。
+  function drawOrderSkewer(app, container, x, top, length, targetKey, completeOnly) {
+    const stickLength = Math.max(24, length);
+    const fruitSpan = stickLength * 0.75;
+    drawSkewerShape(app, container, x, top, stickLength, completeOnly);
+    if (!completeOnly) {
+      app.skewerTargets[targetKey] = {
+        x,
+        top,
+        fruitTop: 0,
+        fruitSpan,
+        totalUnits: container.units || container.capacity,
+      };
+    }
+  }
+
+  // 横放签 = 竖串整体顺时针转 90°（签尖在右、签柄在左），只转画布坐标系，排布完全沿用上面。
+  function drawOrderSkewerHorizontal(app, container, x, y, w, h, targetKey, completeOnly) {
+    const stickLength = Math.max(24, w - 16);
+    const fruitSpan = stickLength * 0.75;
+    const tipX = x + w - 8;
+    const axisY = y + h / 2;
+    ctx.save();
+    ctx.translate(tipX, axisY);
+    ctx.rotate(Math.PI / 2);
+    drawSkewerShape(app, container, 0, 0, stickLength, completeOnly);
+    ctx.restore();
+    if (!completeOnly) {
+      app.skewerTargets[targetKey] = {
+        horizontal: true,
+        tipX,
+        axisY,
+        fruitSpan,
+        totalUnits: container.units || container.capacity,
+      };
+    }
   }
 
   function drawOrderPanel(app, geometry) {
@@ -943,6 +1031,7 @@ function createRenderer(ctx) {
     fillRound(ctx, x, y, w, h, 14, 'rgba(255,250,240,0.78)');
     strokeRound(ctx, x, y, w, h, 14, 'rgba(255,244,220,0.48)', 1);
     app.skewerTargets = {};
+    app.orderCards = {};
 
     const activeIds = game.active[CHANNEL] || [];
     const cardGap = geometry.compact ? 5 : 7;
@@ -964,6 +1053,11 @@ function createRenderer(ctx) {
       const firstType = ITEM_TYPES[entries[0].type];
       fillRound(ctx, cx, cardY, cardW, cardH, 10, 'rgba(255,253,247,0.76)');
       strokeRound(ctx, cx, cardY, cardW, cardH, 10, firstType.color, 1.35);
+      // [CHG-20261219-DRAG] 记录每张订单卡的位置，拖拽时用来判定拖到了哪位客人的串子上。
+      app.orderCards[containerId] = { x: cx, y: cardY, w: cardW, h: cardH };
+      if (app.drag && app.drag.targetContainerId === containerId) {
+        strokeRound(ctx, cx - 1, cardY - 1, cardW + 2, cardH + 2, 11, '#F3C45B', 2.6);
+      }
 
       const customer = customerForOrder(orderIndex(containerId));
       const avatarR = geometry.compact ? 14 : 16;
@@ -977,15 +1071,25 @@ function createRenderer(ctx) {
       text(ctx, `${container.filled}/${totalCount}`, infoX, cardY + 17, geometry.compact ? 11 : 12, COLORS.green, 'left', 'bold');
       text(ctx, '制作中', infoX, cardY + 30, 7.5, COLORS.muted, 'left');
 
-      // 右上是实时制作竖串；下方“想要这串”右边横着展示成品糖葫芦，卡片保持原来的紧凑高度。
+      // [CHG-20261219-CARDSWAP] 上方竖着展示“串好了的”成品糖葫芦（顾客要的完成样）；
+      // 下方横着展示离玩家更近的“当前进度”串（等待串起来，已串的果+空位提示）。
       const liveX = cx + cardW - 20;
-      const liveTop = cardY + 25;
-      const liveH = cardH * 0.43;
-      drawOrderSkewer(app, container, liveX, liveTop, liveH, containerId, false);
+      const goalTop = cardY + 14;
+      const goalLength = cardH * 0.44;
+      drawOrderSkewer(app, container, liveX, goalTop, goalLength, `${containerId}.goal`, true);
 
-      const goalY = cardY + cardH * 0.66;
-      text(ctx, '想要这串', cx + 8, goalY - 2, 8, COLORS.muted, 'left', 'bold');
-      drawGoalSkewerHorizontal(app, container, cx + 5, goalY + 2, cardW - 10, cardH * 0.27);
+      const progressY = cardY + cardH * 0.64;
+      text(ctx, '当前进度', cx + 8, progressY - 2, 8, COLORS.muted, 'left', 'bold');
+      drawOrderSkewerHorizontal(
+        app,
+        container,
+        cx + 5,
+        progressY + 2,
+        cardW - 10,
+        cardH * 0.27,
+        containerId,
+        false,
+      );
     }
 
     if (app.celebration && (app.now ? app.now() : Date.now()) < app.celebration.until) {
@@ -1126,6 +1230,9 @@ function createRenderer(ctx) {
     strokeRound(ctx, x, y, w, h, 14, 'rgba(85,48,35,0.22)', 2);
   }
 
+  // CHG-20261219-VISUAL：水果上层糖浆覆盖的不透明度；点击波纹也用同一档，避免波纹比糖浆面更显眼。
+  const POT_SYRUP_ALPHA = 0.32;
+
   // CHG-20261216-POT03：圆锅替代静态果牌；水果图案本身就是点击对象，没有问号和卡牌底。
   function drawPotBoard(app, geometry) {
     const game = app.game;
@@ -1184,7 +1291,13 @@ function createRenderer(ctx) {
     syrupBase.addColorStop(1, 'rgba(111,63,25,0.28)');
     ctx.fillStyle = syrupBase;
     ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-    drawAssetCover(app, 'pot.syrup_surface', cx - radius * 0.91, cy - radius * 0.91, radius * 1.82, radius * 1.82, true);
+    // CHG-20261219-VISUAL：糖浆面图放大到 2.18R 再画——素材最外圈那圈糖浆沿圈刚好落到锅口裁剪线(0.885R)之外，
+    // 锅内不再多出那圈多余的涟漪；锅底层和水果上层覆盖都用这个尺寸。
+    const syrupBox = radius * 2.18;
+    drawAssetCover(
+      app, 'pot.syrup_surface',
+      cx - syrupBox / 2, cy - syrupBox / 2, syrupBox, syrupBox, true,
+    );
 
     const syrupTime = (app.now ? app.now() : Date.now()) / 4200;
     ctx.save();
@@ -1266,11 +1379,12 @@ function createRenderer(ctx) {
 
     // CHG-20261218-POTSYRUP：糖浆要盖在所有水果上面，表达水果是泡在糖浆里的。
     // 锅底那层已经铺过一次糖浆面；这里再轻轻盖一层，颜色深了只调 globalAlpha。
+    // CHG-20261219-VISUAL：同样用放大后的 2.18R 尺寸，外圈涟漪已被锅口裁掉。
     ctx.save();
-    ctx.globalAlpha = 0.32;
+    ctx.globalAlpha = POT_SYRUP_ALPHA;
     const syrupCovered = drawAssetCover(
       app, 'pot.syrup_surface',
-      cx - radius * 0.91, cy - radius * 0.91, radius * 1.82, radius * 1.82, true,
+      cx - syrupBox / 2, cy - syrupBox / 2, syrupBox, syrupBox, true,
     );
     ctx.restore();
     if (!syrupCovered) {
@@ -1342,22 +1456,23 @@ function createRenderer(ctx) {
       const image = app.assets ? app.assets.get(key) : null;
       ctx.save();
       if (image) {
-        ctx.globalAlpha = 0.9 * fade;
+        // CHG-20261219-VISUAL：波纹不透明度与水果上层的糖浆面保持一致（0.32），别再比锅面糖浆更抢眼。
+        ctx.globalAlpha = POT_SYRUP_ALPHA * fade;
         ctx.drawImage(image, x - diameter / 2, y - diameter / 2, diameter, diameter);
         ctx.restore();
         return;
       }
-      // 兜底：两圈黄色波纹慢慢扩开，中间留一个小亮斑。
+      // 兜底：两圈黄色波纹慢慢扩开，中间留一个小亮斑；透明度同样按糖浆面的 0.32 折算。
       ctx.lineWidth = Math.max(1, size * 0.014);
-      ctx.strokeStyle = `rgba(255,214,120,${0.55 * fade})`;
+      ctx.strokeStyle = `rgba(255,214,120,${0.2 * fade})`;
       ctx.beginPath();
       ctx.arc(x, y, diameter * (0.16 + progress * 0.22), 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = `rgba(255,238,177,${0.34 * fade})`;
+      ctx.strokeStyle = `rgba(255,238,177,${0.12 * fade})`;
       ctx.beginPath();
       ctx.arc(x, y, diameter * (0.08 + progress * 0.14), 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = `rgba(255,232,160,${0.5 * fade})`;
+      ctx.fillStyle = `rgba(255,232,160,${0.18 * fade})`;
       ctx.beginPath();
       ctx.arc(x, y, Math.max(1, size * 0.012), 0, Math.PI * 2);
       ctx.fill();
@@ -1510,8 +1625,8 @@ function createRenderer(ctx) {
     const game = app.game;
     const hasShake = game.maxShuffles > 0;
     const tools = [
-      { action: 'hint', label: '提示', sub: '看广告', icon: 'hint', color: COLORS.green },
-      { action: 'undo', label: '撤销', sub: '看广告', icon: 'undo', color: '#8A6848' },
+      { action: 'hint', label: '提示', sub: '高亮可串', icon: 'hint', color: COLORS.green },
+      { action: 'undo', label: '撤销', sub: '回退一步', icon: 'undo', color: '#8A6848' },
     ];
     if (hasShake) {
       tools.push({
@@ -1654,27 +1769,44 @@ function createRenderer(ctx) {
 
   function drawLostModal(app, ui, W, H) {
     drawModalMask(W, H);
+    const game = app.game;
+    const canRevive = game.revivesUsed < REVIVE_LIMIT;
     const w = Math.min(320, W - 40);
-    const h = 244;
+    const h = canRevive ? 244 : 196;
     const x = (W - w) / 2;
     const y = Math.max(70, (H - h) / 2);
+    const gap = 10;
+    const halfW = (w - 48 - gap) / 2;
 
     fillRound(ctx, x, y, w, h, 22, COLORS.cream);
     text(ctx, '托盘放满了', x + w / 2, y + 38, 22, COLORS.ink, 'center', 'bold');
-    text(ctx, '可以看一段模拟广告', x + w / 2, y + 72, 13, COLORS.muted, 'center');
-    text(ctx, '把最前面3件水果放回锅里', x + w / 2, y + 93, 13, COLORS.muted, 'center');
 
-    drawButton(ui, x + 24, y + 114, w - 48, 48, '看广告，退回3件', 'revive', null, {
-      fontSize: 16,
-      buttonSet: 'green',
-    });
-    const gap = 10;
-    const halfW = (w - 48 - gap) / 2;
-    drawButton(ui, x + 24, y + 176, halfW, 44, '重新开始', 'restart', null, {
+    if (canRevive) {
+      // 软著封测版本无广告：复活为每局预设 1 次的游戏内能力，不经过广告流程。
+      text(ctx, `本局可复活 ${REVIVE_LIMIT - game.revivesUsed} 次`, x + w / 2, y + 72, 13, COLORS.muted, 'center');
+      text(ctx, '把最前面3件水果放回锅里', x + w / 2, y + 93, 13, COLORS.muted, 'center');
+
+      drawButton(ui, x + 24, y + 114, w - 48, 48, '复活，退回3件', 'revive', null, {
+        fontSize: 16,
+        buttonSet: 'green',
+      });
+      drawButton(ui, x + 24, y + 176, halfW, 44, '重新开始', 'restart', null, {
+        fontSize: 14,
+        buttonSet: 'secondary',
+      });
+      drawButton(ui, x + 34 + halfW, y + 176, halfW, 44, '返回首页', 'backHome', null, {
+        fontSize: 14,
+        buttonSet: 'secondary',
+      });
+      return;
+    }
+
+    text(ctx, '本局复活次数已用完', x + w / 2, y + 78, 13, COLORS.muted, 'center');
+    drawButton(ui, x + 24, y + 120, halfW, 46, '重新开始', 'restart', null, {
       fontSize: 14,
       buttonSet: 'secondary',
     });
-    drawButton(ui, x + 34 + halfW, y + 176, halfW, 44, '返回首页', 'backHome', null, {
+    drawButton(ui, x + 34 + halfW, y + 120, halfW, 46, '返回首页', 'backHome', null, {
       fontSize: 14,
       buttonSet: 'secondary',
     });
@@ -1783,18 +1915,164 @@ function createRenderer(ctx) {
     });
   }
 
-  function drawAdOverlay(W, H) {
-    ctx.fillStyle = 'rgba(35,25,30,0.76)';
-    ctx.fillRect(0, 0, W, H);
-    const w = Math.min(310, W - 56);
-    const h = 136;
-    const x = (W - w) / 2;
-    const y = (H - h) / 2;
-    fillRound(ctx, x, y, w, h, 20, COLORS.cream);
-    text(ctx, '模拟激励广告', W / 2, y + 38, 20, COLORS.ink, 'center', 'bold');
-    text(ctx, '正在模拟完整观看，稍后自动获得效果', W / 2, y + 73, 12, COLORS.muted, 'center');
-    fillRound(ctx, x + 30, y + 101, w - 60, 6, 3, '#E1D3BE');
-    fillRound(ctx, x + 30, y + 101, (w - 60) * 0.72, 6, 3, COLORS.green);
+  // [CHG-20261219-COMPLETEFX] 完成订单的奖励反馈：在原位置盖一张“完成！”卡，
+  // 给下方横着的成品糖葫芦打金光、撒一圈小星星粒子；停留片刻后整张卡向上滑出画面。
+  const COMPLETION_FX_GLOW_MS = 720;
+  const COMPLETION_FX_SLIDE_MS = 300;
+  const COMPLETION_FX_TOTAL_MS = COMPLETION_FX_GLOW_MS + COMPLETION_FX_SLIDE_MS;
+
+  function drawCompletionFx(app, geometry) {
+    const list = app.completionFx || [];
+    if (!list.length) return;
+    const at = app.now ? app.now() : Date.now();
+    const { x, y, w, h } = geometry.order;
+    const gap = geometry.compact ? 5 : 7;
+    const cardW = (w - gap * 2) / 3;
+    const cardY = y + 6;
+    const cardH = h - 12;
+
+    list.forEach(fx => {
+      const age = at - fx.startedAt;
+      if (age < 0 || age >= COMPLETION_FX_TOTAL_MS) return;
+      const glowT = Math.min(1, age / COMPLETION_FX_GLOW_MS);
+      const slideT = age > COMPLETION_FX_GLOW_MS
+        ? Math.min(1, (age - COMPLETION_FX_GLOW_MS) / COMPLETION_FX_SLIDE_MS)
+        : 0;
+      const ease = 1 - Math.pow(1 - slideT, 3);
+      const fade = Math.max(0, 1 - ease);
+      const cx = x + fx.slotIndex * (cardW + gap);
+      const progressY = cardY + cardH * 0.64;
+      const rowX = cx + 5;
+      const rowY = progressY + 2;
+      const rowW = cardW - 10;
+      const rowH = cardH * 0.27;
+      const rowCX = rowX + rowW / 2;
+      const rowCY = rowY + rowH / 2;
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(0, -ease * (cardH + 28));
+
+      // 盖在原位上的一张完成卡（底下新补位进来的订单先遮住，等它滑走再露出来）
+      fillRound(ctx, cx, cardY, cardW, cardH, 10, 'rgba(255,253,247,0.98)');
+      strokeRound(ctx, cx, cardY, cardW, cardH, 10, '#F3C45B', 2.4);
+
+      // 横签背后的金光晕
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const pulse = 0.6 + 0.4 * Math.sin(glowT * Math.PI);
+      const glow = ctx.createRadialGradient(rowCX, rowCY, 2, rowCX, rowCY, rowW * 0.68);
+      glow.addColorStop(0, `rgba(255,238,170,${0.72 * pulse})`);
+      glow.addColorStop(0.55, `rgba(255,198,86,${0.34 * pulse})`);
+      glow.addColorStop(1, 'rgba(255,198,86,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(cx, cardY, cardW, cardH);
+      ctx.restore();
+
+      text(ctx, '完成！', cx + 8, progressY - 2, 9, COLORS.red, 'left', 'bold');
+
+      // 完成态的横放糖葫芦：沿用同一套 3/4 紧排画法，带一点弹一下的放大
+      const pop = 1 + 0.07 * Math.sin(glowT * Math.PI);
+      ctx.save();
+      ctx.translate(rowCX, rowCY);
+      ctx.scale(pop, pop);
+      ctx.translate(-rowCX, -rowCY);
+      const fxContainer = {
+        type: fx.type,
+        recipe: fx.recipe,
+        capacity: fx.capacity,
+        units: fx.units,
+        filled: fx.capacity,
+      };
+      drawOrderSkewerHorizontal(app, fxContainer, rowX, rowY, rowW, rowH, '', true);
+      ctx.restore();
+
+      // 冒出来的金色小星星粒子：沿横签周围向上飘、边飘边闪
+      for (let i = 0; i < 14; i += 1) {
+        const rand = k => {
+          const v = Math.sin((i + 1) * (12.9898 + k * 4.1414) + fx.seed * 78.233) * 43758.5453;
+          return v - Math.floor(v);
+        };
+        const lifecycle = (age / 640 + rand(3)) % 1;
+        const alpha = Math.sin(lifecycle * Math.PI);
+        if (alpha <= 0.03) continue;
+        const baseX = rowX + rand(1) * rowW;
+        const baseY = rowCY + (rand(2) - 0.5) * rowH * 0.75;
+        const px = baseX + Math.sin((lifecycle + rand(4)) * Math.PI * 2) * 5;
+        const py = baseY - lifecycle * 18;
+        const size = 2.2 + rand(5) * 3.4;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha) * fade;
+        ctx.translate(px, py);
+        ctx.rotate(lifecycle * Math.PI);
+        ctx.fillStyle = i % 3 === 0 ? '#FFF7CC' : '#FFD65E';
+        ctx.beginPath();
+        for (let p = 0; p < 8; p += 1) {
+          const ang = p * Math.PI / 4 - Math.PI / 2;
+          const rad = p % 2 === 0 ? size : size * 0.36;
+          const sx = Math.cos(ang) * rad;
+          const sy = Math.sin(ang) * rad;
+          if (p === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    });
+  }
+
+  // [CHG-20261219-TUTORIAL] 新手关提示条：教玩家先“点击”再“拖动到指定订单串”。
+  function drawTutorialBanner(app, geometry) {
+    const tutorial = app.tutorial;
+    const game = app.game;
+    if (!tutorial || !game || game.modeKey !== 'practice') return;
+    const at = app.now ? app.now() : Date.now();
+    const finished = tutorial.tapDone && tutorial.dragDone;
+    if (finished && at >= (tutorial.finishedUntil || 0)) return;
+    let message;
+    if (app.drag) {
+      message = app.drag.targetContainerId
+        ? '松手就串到这位客人的订单上'
+        : '拖到客人订单卡上指定串；拖出锅外没对准会进托盘';
+    } else if (finished) {
+      message = '点击和拖动都能串啦，按订单继续串糖葫芦吧';
+    } else if (!tutorial.tapDone && !tutorial.dragDone) {
+      message = '点一下亮着的水果，它会自己串到订单上';
+    } else if (!tutorial.tapDone) {
+      message = '再点一下亮着的水果，点一下就能串上去';
+    } else {
+      message = '按住亮着的水果，拖到上方客人的订单卡上试试';
+    }
+    const { x, y, w } = geometry.pot;
+    const barW = Math.min(w - 16, 330);
+    const bx = x + (w - barW) / 2;
+    const by = y + 8;
+    ctx.save();
+    fillRound(ctx, bx, by, barW, 28, 14, 'rgba(255,251,241,0.94)');
+    strokeRound(ctx, bx, by, barW, 28, 14, 'rgba(232,174,74,0.9)', 1.5);
+    text(ctx, message, x + w / 2, by + 14, 10.5, COLORS.ink, 'center', 'bold');
+    ctx.restore();
+  }
+
+  // [CHG-20261219-DRAG] 拖拽时跟着手指走的水果影子。
+  function drawDragGhost(app) {
+    const drag = app.drag;
+    if (!drag || !app.game) return;
+    const item = app.game.items[drag.itemId];
+    const typeId = drag.type || (item && item.type);
+    if (!typeId) return;
+    const hit = (app.ui.hits || []).find(entry => entry.action === 'item' && entry.payload === drag.itemId);
+    const r = hit ? Math.max(18, hit.w * 0.55) : 24;
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.translate(drag.x, drag.y - 6);
+    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 5;
+    drawFruit(typeId, 0, 0, r * 2 / 0.78, app, { syrup: false });
+    ctx.restore();
   }
 
   return function render(app) {
@@ -1815,11 +2093,14 @@ function createRenderer(ctx) {
       drawBackground(W, H, false, app);
       drawGameHud(app, geometry);
       drawOrderPanel(app, geometry);
+      drawCompletionFx(app, geometry);
       drawBoard(app, geometry);
+      drawTutorialBanner(app, geometry);
       drawBossUrge(app, geometry);
       drawSlots(app, geometry);
       drawTools(app, geometry);
       drawSkewerAnimations(app);
+      drawDragGhost(app);
       drawToast(app, geometry);
 
       if (app.confirm) {
@@ -1831,10 +2112,6 @@ function createRenderer(ctx) {
       } else if (app.game.phase === 'won') {
         ui.hits.length = 0;
         drawWinModal(app, ui, W, H);
-      }
-
-      if (app.adPlaying) {
-        drawAdOverlay(W, H);
       }
     }
   };

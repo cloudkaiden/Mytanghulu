@@ -83,8 +83,6 @@ function collectRenderedAssetRequests() {
   app.confirm = { type: 'backHome' };
   render(app); // 二次确认弹窗。
   app.confirm = null;
-  app.adPlaying = true;
-  render(app); // 广告遮罩。
 }
 
 collectRenderedAssetRequests();
@@ -148,7 +146,7 @@ for (const asset of art.assets) {
       evidence = imported.rejectionReason || '未通过素材质量门禁。';
     } else if (registered.has(lk)) {
       status = 'loaded-not-drawn';
-      evidence = `IMAGE_FILES 已登记 '${lk}'，但首页/对局/弹窗/胜负/广告状态均未请求。`;
+      evidence = `IMAGE_FILES 已登记 '${lk}'，但首页/对局/弹窗/胜负状态均未请求。`;
     } else if (fileExists) {
       status = 'imported-not-loaded';
       evidence = `文件存在（${imported.path}），但未登记到 IMAGE_FILES，也没有绘制路径。`;
@@ -227,7 +225,7 @@ const orphanLoaderKeys = [...registered].filter(key => !rows.some(row => row.loa
 const report = {
   schemaVersion: 1,
   date: '2026-12-16',
-  scope: '92项 art-assets 及其 variant/frame；绘制审计覆盖首页、对局、工具禁用、失败、胜利、确认和广告状态。',
+  scope: '92项 art-assets 及其 variant/frame；绘制审计覆盖首页、对局、工具禁用、失败、胜利和确认状态。',
   notes: [
     'used 表示代码在至少一个已审计状态请求该图，不代表所有状态都已人工目视验收。',
     'loaded-not-drawn 不等于文件无用；可能是预加载后供特定状态使用，但当前没有该状态或没有接线。',

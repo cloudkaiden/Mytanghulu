@@ -16,7 +16,6 @@ function makeController() {
     loadSave: () => ({ practiceCompleted: true, best: {} }),
     saveProgress: () => ({ practiceCompleted: true, best: {} }),
     track: name => events.push(name),
-    showRewardedAd: callback => callback(),
   });
   controller.app.layout = { width: 393, height: 852, dpr: 1, safeTop: 53, safeBottom: 8 };
   return { controller, app: controller.app, events };
@@ -160,7 +159,10 @@ function tapVisibleItem(controller, app, predicate) {
   assert(Math.abs(oldEvent.from.x - oldTray.x) < 0.001, '第一颗旧果应从点击前的0号托盘格起飞');
   assert(Math.abs(oldEvent.from.y - oldTray.y) < 0.001);
   assert.strictEqual(events.filter(event => event.type === 'tray-to-skewer').length, 2);
-  assert.notStrictEqual(events[0].to.y, events[1].to.y, '两颗果应落到同一签的不同位置');
+  assert(
+    events[0].to.x !== events[1].to.x || events[0].to.y !== events[1].to.y,
+    '两颗果应落到同一签的不同位置',
+  );
   checks += 1;
 }
 
@@ -187,6 +189,14 @@ function tapVisibleItem(controller, app, predicate) {
   assert(Math.abs(event.to.x - expected.x) < 0.001);
   assert(Math.abs(event.to.y - expected.y) < 0.001);
   assert(!game.active.skewer.includes(containerId), '原订单应已完成并移出活动队列');
+  // [CHG-20261219-COMPLETEFX] 完成后要留一张金光反馈卡在原位置，而不是立刻凭空消失。
+  assert(app.completionFx && app.completionFx.length === 1, '完成后应有一张完成反馈卡');
+  assert.strictEqual(app.completionFx[0].slotIndex, 0);
+  assert.strictEqual(app.completionFx[0].capacity, 3);
+  renderFrame(app); // 金光/粒子/滑出渲染不应报错
+  clock += 1200;
+  controller.updateFrame(clock);
+  assert.strictEqual(app.completionFx.length, 0, '反馈播完应自动清理');
   checks += 1;
 }
 
@@ -201,4 +211,66 @@ function tapVisibleItem(controller, app, predicate) {
   checks += 1;
 }
 
-console.log(`穿串状态机测试通过：${checks} 组检查（阶段计时、锅到签、锅到托盘、旧果到签、订单补位目标、重开清理）。`);
+// [CHG-20261219-DRAG] 拖到指定订单卡上：直接串给这一单，并推进新手教程的“拖动”步骤。
+{
+  const { controller, app, game } = startPractice();
+  assert.strictEqual(app.tutorial.tapDone, false);
+  const containerId = game.active.skewer[1];
+  const container = game.containers[containerId];
+  const wantedType = container.recipe[0].type;
+  const hit = app.ui.hits.slice().reverse().find(entry => (
+    entry.action === 'item'
+    && entry.visiblePoint
+    && game.items[entry.payload].type === wantedType
+  ));
+  assert(hit, '应找到可拖动的目标水果');
+  const card = app.orderCards[containerId];
+  assert(card, '订单卡应登记拖放热区');
+  controller.touchStart(hit.visiblePoint.x, hit.visiblePoint.y, clock + 100);
+  controller.touchMove(hit.visiblePoint.x - 18, hit.visiblePoint.y - 18, clock + 120);
+  controller.touchMove(card.x + card.w / 2, card.y + card.h / 2, clock + 140);
+  assert.strictEqual(app.drag && app.drag.out, true, '拖到订单卡时应已出锅');
+  assert.strictEqual(app.drag.targetContainerId, containerId);
+  controller.touchEnd(card.x + card.w / 2, card.y + card.h / 2, clock + 160);
+  assert.strictEqual(game.items[hit.payload].status, 'done');
+  assert(container.placements.some(entry => entry.itemId === hit.payload), '水果应串进被拖到的订单');
+  const dragEvent = app.lastResult.animationEvents.find(entry => entry.itemId === hit.payload);
+  assert(dragEvent && dragEvent.type === 'pot-to-skewer');
+  assert.strictEqual(app.tutorial.dragDone, true, '拖动成功后教程记为已学会');
+  checks += 1;
+}
+
+// [CHG-20261219-DRAG] 拖出锅外又拖回锅里松手：出锅已锁死，仍按出锅处理；锅内小幅拖动松手=取消。
+{
+  const { controller, app, game } = startPractice();
+  const board = app.boardRect;
+  const cx = board.x + board.w / 2;
+  const cy = board.y + board.h / 2;
+  const outside = cy - board.w * 0.48 * 0.885 - 12;
+  // 选一颗不属于任何活动订单的水果：出锅后只能进托盘。
+  const activeTypes = new Set();
+  game.active.skewer.forEach(id => game.containers[id].recipe.forEach(entry => activeTypes.add(entry.type)));
+  const hit = app.ui.hits.slice().reverse().find(entry => (
+    entry.action === 'item' && entry.visiblePoint && !activeTypes.has(game.items[entry.payload].type)
+  ));
+  assert(hit);
+  controller.touchStart(hit.visiblePoint.x, hit.visiblePoint.y, clock + 10);
+  controller.touchMove(cx, outside, clock + 20);
+  controller.touchMove(cx, cy, clock + 30);
+  controller.touchEnd(cx, cy, clock + 40);
+  assert.strictEqual(game.items[hit.payload].status, 'slot', '出锅后拖回锅里也不能取消，应进托盘');
+
+  // 锅内拖动但没出锅：松手取消，水果留在锅里。
+  const hit2 = app.ui.hits.slice().reverse().find(entry => (
+    entry.action === 'item' && entry.visiblePoint && game.items[entry.payload].status === 'pile'
+  ));
+  const movesBefore = game.moves;
+  controller.touchStart(hit2.visiblePoint.x, hit2.visiblePoint.y, clock + 100);
+  controller.touchMove(hit2.visiblePoint.x + 12, hit2.visiblePoint.y + 4, clock + 120);
+  controller.touchEnd(hit2.visiblePoint.x + 12, hit2.visiblePoint.y + 4, clock + 140);
+  assert.strictEqual(game.items[hit2.payload].status, 'pile');
+  assert.strictEqual(game.moves, movesBefore);
+  checks += 1;
+}
+
+console.log(`穿串状态机测试通过：${checks} 组检查（阶段计时、锅到签、锅到托盘、旧果到签、订单补位目标、拖拽指定订单、出锅锁死、重开清理）。`);

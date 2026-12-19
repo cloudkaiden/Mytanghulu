@@ -89,20 +89,10 @@ function track(eventName, params) {
   }
 }
 
-// 首版没有正式广告位，也不声称已经接通流量主。
-// 所有调用都模拟“完整看完”，正式接入时只替换这个函数。
-function showRewardedAd(onComplete) {
-  track('mock_ad_show');
-  setTimeout(() => {
-    track('mock_ad_complete');
-    onComplete();
-  }, 650);
-}
-
+// V1.0 软著封测版本不包含广告位与激励广告功能，后续上平台时再单独接入。
 module.exports = {
   SAVE_KEY,
   loadSave,
   saveProgress,
   track,
-  showRewardedAd,
 };

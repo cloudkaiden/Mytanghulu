@@ -15,4 +15,6 @@ module.exports = {
   CHANNEL,
   SLOT_COUNT: 7,
   REVIVE_RETURN_COUNT: 3,
+  // 软著封测版本不含广告：复活改为每局预设 1 次的游戏内能力。
+  REVIVE_LIMIT: 1,
 };

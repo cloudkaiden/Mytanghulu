@@ -95,16 +95,20 @@ function radiusForCount(count, random) {
 // CHG-20261219-LAYERS：抓大鹅式“上简下难”的抛锅分层。
 // 先抛队尾最复杂订单的水果（沉到锅底），再抛中间层，最后抛最前面简单订单的水果（留最上面）。
 // 这样开局看到、点到的都是简单单，越挖越深才遇到复杂混合单。
-const LAYER_WAVES = 4;
+// 2026-12-19 改为 6 层非线性递进：顶层最好消、往下逐层变难，越到底层越厚、订单越交错，
+// 最底层是必须靠七格托盘和颠锅周转的 6 格 4-5 种水果极限串。
+const LAYER_WAVES = 6;
 const LAYER_SETTLE_STEPS = 110;
 const LAYER_SETTLE_ITERATIONS = 3;
 const LAYER_FINAL_STEPS = 80;
-// 每层分到的水果比例：最上面那层多一点（30%），才能把下面复杂单的水果盖住。
-const LAYER_SHARES = [0.32, 0.23, 0.23, 0.22];
+// 每层分到的水果比例，与 challenge.orderQueue 的 6 段件数 41/33/41/60/72/75（共322件）对齐：
+// 累计边界 40.99 / 74.0 / 114.99 / 174.97 / 246.97，正好落在各段订单之间，不会把某一单拆到两层；
+// 份额从顶层 12.7% 递增到底层 23.3%，划出“前易后难”的非线性难度曲线。
+const LAYER_SHARES = [0.1273, 0.1025, 0.1273, 0.1863, 0.2236, 0.233];
 
 function assignOrderTiers(pileItems, orderCount) {
-  // 按订单顺序累计水果数，把整锅切成从上到下 4 层：
-  // tier 0 = 最上面（队首简单订单），tier 3 = 锅底（队尾复杂订单）。
+  // 按订单顺序累计水果数，把整锅切成从上到下 6 层：
+  // tier 0 = 最上面（队首简单订单），tier 5 = 锅底（队尾复杂订单）。
   const orderTier = new Array(Math.max(1, orderCount)).fill(0);
   if (orderCount < 2) {
     return orderTier;

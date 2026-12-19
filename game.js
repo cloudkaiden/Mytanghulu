@@ -36,7 +36,6 @@ const controller = createController({
   loadSave: services.loadSave,
   saveProgress: services.saveProgress,
   track: services.track,
-  showRewardedAd: services.showRewardedAd,
 });
 
 // 字体加载是同步的，但失败只回退系统字体，不影响图片和游戏逻辑。
@@ -83,20 +82,52 @@ if (typeof globalThis !== 'undefined') {
 }
 tt.__tanghuluAutomation__ = automation;
 
-function onTouchStart(event) {
-  if (!event.changedTouches || event.changedTouches.length === 0) {
-    return;
+function touchPoint(event) {
+  if (!event || !event.changedTouches || event.changedTouches.length === 0) {
+    return null;
   }
   const touch = event.changedTouches[0];
-  controller.tap(touch.clientX, touch.clientY, Date.now());
+  return { x: touch.clientX, y: touch.clientY };
+}
+
+function onTouchStart(event) {
+  const point = touchPoint(event);
+  if (!point) return;
+  const at = Date.now();
+  if (typeof controller.touchStart === 'function') {
+    controller.touchStart(point.x, point.y, at);
+  } else {
+    controller.tap(point.x, point.y, at);
+  }
+}
+
+// [CHG-20261219-DRAG] 支持按住水果拖到指定订单串子上：移动超过阈值才算拖拽，抬手结算。
+function onTouchMove(event) {
+  const point = touchPoint(event);
+  if (!point || typeof controller.touchMove !== 'function') return;
+  controller.touchMove(point.x, point.y, Date.now());
+}
+
+function onTouchEnd(event) {
+  const point = touchPoint(event);
+  if (!point || typeof controller.touchEnd !== 'function') return;
+  controller.touchEnd(point.x, point.y, Date.now());
+}
+
+function bindTouch(eventName, handler, cacheKey) {
+  if (typeof tt[eventName] !== 'function') return;
+  const offName = eventName.replace('on', 'off');
+  if (tt[cacheKey] && typeof tt[offName] === 'function') {
+    tt[offName](tt[cacheKey]);
+  }
+  tt[cacheKey] = handler;
+  tt[eventName](handler);
 }
 
 // 热重载时避免重复注册触摸监听。
-if (tt.__tanghuluTouchHandler) {
-  tt.offTouchStart(tt.__tanghuluTouchHandler);
-}
-tt.__tanghuluTouchHandler = onTouchStart;
-tt.onTouchStart(onTouchStart);
+bindTouch('onTouchStart', onTouchStart, '__tanghuluTouchHandler');
+bindTouch('onTouchMove', onTouchMove, '__tanghuluTouchMoveHandler');
+bindTouch('onTouchEnd', onTouchEnd, '__tanghuluTouchEndHandler');
 
 function frame() {
   controller.updateFrame(Date.now());

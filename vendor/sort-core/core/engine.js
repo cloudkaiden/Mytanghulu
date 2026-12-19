@@ -449,7 +449,55 @@ function recoverSystemSoftLock(game) {
   return diagnosis;
 }
 
-function clickItem(game, itemId, clickPoint) {
+// [CHG-20261219-DRAG] 玩家把水果拖到指定订单串子上时，只允许直接串给这一单：
+// 必须正好是这单“从下往上下一颗该串”的水果，顺序/种类不对就返回 null，退回普通出锅处理。
+function placeItemInContainer(game, itemId, containerId) {
+  if (game.rule !== 'container' || !containerId) return null;
+  const item = game.items[itemId];
+  if (!item || item.status !== 'slot') return null;
+  const channel = Object.keys(game.active).find(id => game.active[id].includes(containerId));
+  if (!channel) return null;
+  const queue = game.active[channel];
+  const container = game.containers[containerId];
+  if (!container || container.filled >= container.capacity) return null;
+  ensureContainerProgress(game, container);
+  const nextSlot = recipes.nextRequiredSlot(container, game.itemTypes);
+  if (!nextSlot || nextSlot.type !== item.type) return null;
+  const slotIndex = game.slots.indexOf(itemId);
+  if (slotIndex < 0) return null;
+
+  game.slots.splice(slotIndex, 1);
+  item.status = 'done';
+  container.filled += 1;
+  container.delivered[nextSlot.type] = (container.delivered[nextSlot.type] || 0) + 1;
+  container.placements.push({
+    itemId,
+    type: item.type,
+    units: nextSlot.units,
+    unitIndex: nextSlot.unitIndex,
+    sequenceIndex: nextSlot.sequenceIndex,
+  });
+  game.cleared += 1;
+
+  if (container.filled >= container.capacity) {
+    const at = queue.indexOf(container.id);
+    if (at >= 0) {
+      queue.splice(at, 1);
+      if (game.pending[channel].length > 0) queue.push(game.pending[channel].shift());
+    }
+    completeGroup(game);
+  }
+  return {
+    itemId,
+    type: item.type,
+    containerId: container.id,
+    slotIndex: nextSlot.unitIndex,
+    units: nextSlot.units,
+    slotIndexBeforeDrain: slotIndex,
+  };
+}
+
+function clickItem(game, itemId, clickPoint, options) {
   if (game.phase !== 'playing') {
     return { ok: false, reason: 'not_playing' };
   }
@@ -480,6 +528,7 @@ function clickItem(game, itemId, clickPoint) {
     return { ok: false, reason: 'blocked' };
   }
 
+  const opt = options || {};
   saveHistory(game);
   item.status = 'slot';
   game.slots.push(itemId);
@@ -488,23 +537,30 @@ function clickItem(game, itemId, clickPoint) {
 
   const beforeCleared = game.cleared;
   const beforeGroups = game.completedGroups;
+  // [CHG-20261219-DRAG] 拖到指定串子：先尝试穿进玩家指定的那一单；
+  // 不匹配/轮不到就按普通出锅处理（自动分配或进托盘）。
+  const direct = opt.containerId ? placeItemInContainer(game, itemId, opt.containerId) : null;
   drainSlots(game);
+  if (direct) {
+    game.lastDrain = [direct].concat(game.lastDrain || []);
+  }
 
   const sorted = game.cleared > beforeCleared;
   const completed = game.completedGroups > beforeGroups;
-  game.lastAction = { type: sorted ? 'sort' : 'pick', itemId, completed };
+  const targeted = Boolean(direct);
+  game.lastAction = { type: sorted ? 'sort' : 'pick', itemId, completed, targeted };
 
   revealExposedItems(game);
 
   if (checkWin(game)) {
-    return { ok: true, sorted, completed, won: true, lost: false, systemRecovery: null };
+    return { ok: true, sorted, completed, targeted, won: true, lost: false, systemRecovery: null };
   }
 
   // CHG-20261216-02：先判断七格正常失败，再处理系统软锁。
   // 原顺序在“无场上牌、槽位满”时会误触发应急展开，违反“正常失败不自动救场”。
   const lost = checkLose(game);
   const systemRecovery = lost ? null : recoverSystemSoftLock(game);
-  return { ok: true, sorted, completed, won: false, lost, systemRecovery };
+  return { ok: true, sorted, completed, targeted, won: false, lost, systemRecovery };
 }
 
 function useHint(game) {

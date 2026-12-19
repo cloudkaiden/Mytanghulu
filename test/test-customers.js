@@ -45,7 +45,6 @@ let checks = 0;
     loadSave: () => ({ practiceCompleted: true, best: {} }),
     saveProgress: () => ({ practiceCompleted: true, best: {} }),
     track: () => {},
-    showRewardedAd: () => {},
   });
   controller.startMode('practice');
   controller.updateFrame(clock);

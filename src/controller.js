@@ -2,7 +2,8 @@
 
 const core = require('../vendor/sort-core');
 const theme = require('../vendor/sort-core/theme');
-const { CHANNEL, MODES, REVIVE_RETURN_COUNT, ITEM_TYPES } = require('./config');
+const recipes = require('../vendor/sort-core/core/recipes');
+const { CHANNEL, MODES, REVIVE_RETURN_COUNT, REVIVE_LIMIT, ITEM_TYPES } = require('./config');
 const services = require('./services');
 const { createSkewerAnimator, pointOnSkewer } = require('./skewer-animation');
 const { createCustomerShow, customerForOrder, orderIndex } = require('./customers');
@@ -16,11 +17,16 @@ const DUPLICATE_TOUCH_MS = 120;
 // 300ms 窗外会误拿新局水果；放宽到 450ms，只限制切换后的同点近坐标事件。
 const TRANSITION_TOUCH_MS = 450;
 const DUPLICATE_TOUCH_DISTANCE = 6;
+// [CHG-20261219-DRAG] 按下后移动超过这个距离才算拖拽；没超过就当普通点击。
+const DRAG_START_DISTANCE = 8;
+// [CHG-20261219-COMPLETEFX] 完成订单的正反馈总时长：先金光粒子停留，再整张订单卡向上滑出。
+const COMPLETION_FX_GLOW_MS = 720;
+const COMPLETION_FX_SLIDE_MS = 300;
+const COMPLETION_FX_TOTAL_MS = COMPLETION_FX_GLOW_MS + COMPLETION_FX_SLIDE_MS;
 
 function createController(options) {
   const opt = options || {};
   const now = opt.now || Date.now;
-  const showAd = opt.showRewardedAd || services.showRewardedAd;
   const track = opt.track || services.track;
   const loadSave = opt.loadSave || services.loadSave;
   const saveProgress = opt.saveProgress || services.saveProgress;
@@ -32,8 +38,6 @@ function createController(options) {
     game: null,
     startedAt: 0,
     finishedSeconds: 0,
-    adPlaying: false,
-    adsWatched: 0,
     toast: null,
     celebration: null,
     // 只记录最近一次非物品按钮的短暂按压，不改变点击判定和热区。
@@ -49,6 +53,14 @@ function createController(options) {
     skewerAnimations: [],
     // CHG-20261218-POTRIPPLE：捞起水果时留下的糖浆波纹，渲染层按时间播扩散动画。
     potRipples: [],
+    // [CHG-20261219-DRAG] 点击后可拖动水果到指定订单串；drags 相关字段见下方 touch 处理器。
+    dragCandidate: null,
+    drag: null,
+    orderCards: {},
+    // [CHG-20261219-TUTORIAL] 新手关（练习串摊）分两步教点击和拖动两种串法。
+    tutorial: null,
+    // [CHG-20261219-COMPLETEFX] 刚串好的订单先播金光+滑出再退场，不让卡片凭空消失。
+    completionFx: [],
   };
   const animator = createSkewerAnimator({ now });
   const customerShow = createCustomerShow();
@@ -67,6 +79,171 @@ function createController(options) {
 
   function showToast(message, duration) {
     app.toast = { message, until: now() + (duration || 1500) };
+  }
+
+  // [CHG-20261219-TUTORIAL] 新手关提示：找一颗“下一颗就能串上去”且看得清的水果，给提示圈。
+  function tutorialHintItem(game) {
+    if (!game || game.phase !== 'playing') return null;
+    const nextTypes = new Set();
+    Object.keys(game.active).forEach(channel => {
+      (game.active[channel] || []).forEach(id => {
+        const container = game.containers[id];
+        if (!container) return;
+        const next = recipes.nextRequiredSlot(container, game.itemTypes);
+        if (next) nextTypes.add(next.type);
+      });
+    });
+    const candidates = game.items.filter(item => item.status === 'pile' && item.potBody);
+    for (let i = 0; i < candidates.length; i += 1) {
+      const item = candidates[i];
+      if (nextTypes.has(item.type) && core.findVisiblePoint(game, item, { rows: 7, cols: 7 })) {
+        return item.id;
+      }
+    }
+    return null;
+  }
+
+  function syncTutorialHint() {
+    const tutorial = app.tutorial;
+    const game = app.game;
+    if (!tutorial || !game) return;
+    if (tutorial.tapDone && tutorial.dragDone) {
+      if (!tutorial.finishedUntil) tutorial.finishedUntil = now() + 2600;
+      game.hintId = null;
+      return;
+    }
+    game.hintId = tutorialHintItem(game);
+  }
+
+  // [CHG-20261219-DRAG] 拖拽相关：点在水果上先记成候选，移动超过 8px 才真正开始拖。
+  // 出锅的判定 = 拖拽点到达/越过锅口边缘（与锅面裁剪半径一致）；一旦出锅就锁住，不能收回锅里。
+  function findPotItemAt(x, y) {
+    const game = app.game;
+    if (!game || game.phase !== 'playing' || game.picking !== 'pot-physics' || !app.boardRect) return null;
+    const board = app.boardRect;
+    if (x < board.x || x > board.x + board.w || y < board.y || y > board.y + board.h) return null;
+    const point = { x: (x - board.x) / board.w, y: (y - board.y) / board.h };
+    const item = core.hitTest(game, point.x, point.y, { visibleOnly: true });
+    return item ? { item, point } : null;
+  }
+
+  function hasUiButtonAt(x, y) {
+    const hits = app.ui.hits || [];
+    for (let i = hits.length - 1; i >= 0; i -= 1) {
+      const hit = hits[i];
+      if (hit.action === 'item') continue;
+      if (x >= hit.x && x <= hit.x + hit.w && y >= hit.y && y <= hit.y + hit.h) return true;
+    }
+    return false;
+  }
+
+  function updateDrag(x, y) {
+    const drag = app.drag;
+    if (!drag) return;
+    drag.x = x;
+    drag.y = y;
+    const board = app.boardRect;
+    if (board) {
+      const cx = board.x + board.w / 2;
+      const cy = board.y + board.h / 2;
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (!drag.out && dist >= board.w * 0.48 * 0.885) {
+        drag.out = true;
+      }
+    }
+    let target = null;
+    const cards = app.orderCards || {};
+    Object.keys(cards).forEach(id => {
+      const rect = cards[id];
+      if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) {
+        target = id;
+      }
+    });
+    drag.targetContainerId = target;
+  }
+
+  function touchStart(x, y, touchAt) {
+    const at = touchAt || now();
+    const game = app.game;
+    const interactive = game && game.phase === 'playing' && !app.confirm;
+    if (!interactive || hasUiButtonAt(x, y)) {
+      return tap(x, y, at);
+    }
+    const last = app.lastAcceptedTouch;
+    const samePoint = last
+      && Math.abs(last.x - x) <= DUPLICATE_TOUCH_DISTANCE
+      && Math.abs(last.y - y) <= DUPLICATE_TOUCH_DISTANCE;
+    const duplicateWindow = at - app.transitionAt < TRANSITION_TOUCH_MS
+      ? TRANSITION_TOUCH_MS
+      : DUPLICATE_TOUCH_MS;
+    if (samePoint && at - last.at < duplicateWindow) {
+      return null;
+    }
+    const found = findPotItemAt(x, y);
+    if (!found) {
+      return tap(x, y, at);
+    }
+    app.dragCandidate = {
+      itemId: found.item.id,
+      startX: x,
+      startY: y,
+      x,
+      y,
+      point: found.point,
+      at,
+    };
+    app.touchLog.push({ at, x, y, target: `item:${found.item.id}`, drag: 'pending' });
+    if (app.touchLog.length > 30) app.touchLog.shift();
+    return null;
+  }
+
+  function touchMove(x, y) {
+    if (app.dragCandidate && !app.drag) {
+      const dx = x - app.dragCandidate.startX;
+      const dy = y - app.dragCandidate.startY;
+      if (Math.sqrt(dx * dx + dy * dy) >= DRAG_START_DISTANCE) {
+        app.drag = {
+          itemId: app.dragCandidate.itemId,
+          startX: app.dragCandidate.startX,
+          startY: app.dragCandidate.startY,
+          point: app.dragCandidate.point,
+          x,
+          y,
+          out: false,
+          targetContainerId: null,
+        };
+      }
+    }
+    if (app.drag) updateDrag(x, y);
+  }
+
+  function touchEnd(x, y, touchAt) {
+    const at = touchAt || now();
+    if (app.drag) {
+      updateDrag(x, y);
+      const drag = app.drag;
+      app.drag = null;
+      app.dragCandidate = null;
+      if (!drag.out && !drag.targetContainerId) {
+        // 还没拖出锅就松手 = 取消拖拽，水果留在锅里，不扣不罚。
+        return null;
+      }
+      app.lastAcceptedTouch = { at, x: drag.startX, y: drag.startY };
+      const snapshot = capturePickPresentation(drag.itemId, drag.point);
+      snapshot.from = { x: drag.x, y: drag.y };
+      return handleItem(drag.itemId, drag.point, snapshot, {
+        containerId: drag.targetContainerId,
+        fromDrag: true,
+      });
+    }
+    if (app.dragCandidate) {
+      const candidate = app.dragCandidate;
+      app.dragCandidate = null;
+      return tap(candidate.startX, candidate.startY, at);
+    }
+    return null;
   }
 
   function startMode(modeKey) {
@@ -89,6 +266,12 @@ function createController(options) {
     app.lastCompletedRecipe = null;
     app.customerSpeech = null;
     app.confirm = null;
+    app.dragCandidate = null;
+    app.drag = null;
+    app.completionFx = [];
+    app.tutorial = modeKey === 'practice'
+      ? { tapDone: false, dragDone: false, finishedUntil: 0 }
+      : null;
     animator.clear();
     app.skewerAnimations = [];
     app.potRipples = [];
@@ -96,6 +279,9 @@ function createController(options) {
     // CHG-20261216-01：不能清空 lastAcceptedTouch，否则开局按钮的补发事件会绕过防穿透。
     app.transitionAt = now();
     app.lastFrameAt = now();
+    if (app.tutorial) {
+      syncTutorialHint();
+    }
     track('mode_start', { mode: modeKey });
     return true;
   }
@@ -115,6 +301,11 @@ function createController(options) {
     app.celebration = null;
     app.confirm = null;
     app.customerSpeech = null;
+    app.dragCandidate = null;
+    app.drag = null;
+    app.tutorial = null;
+    app.orderCards = {};
+    app.completionFx = [];
     animator.clear();
     app.skewerAnimations = [];
     app.potRipples = [];
@@ -262,10 +453,16 @@ function createController(options) {
     return events;
   }
 
-  function handleItem(itemId, clickPoint, presentation) {
+  function handleItem(itemId, clickPoint, presentation, options) {
     const game = app.game;
+    const opt = options || {};
     const snapshot = presentation || capturePickPresentation(itemId, clickPoint);
-    const result = core.clickItem(game, itemId, clickPoint);
+    const result = core.clickItem(
+      game,
+      itemId,
+      clickPoint,
+      opt.containerId ? { containerId: opt.containerId } : undefined,
+    );
 
     if (!result.ok && result.reason === 'blocked') {
       showToast(game.picking === 'pot-physics' ? '这颗被挡住了，点能看清的部分' : '这里被盖住了，请点能看清的部分');
@@ -300,6 +497,21 @@ function createController(options) {
       }
     }
 
+    // [CHG-20261219-TUTORIAL] 新手关：点击把水果串上去记“点击学会了”；
+    // 拖到指定的订单串子上串成功记“拖动学会了”。两样都学会就收起教程。
+    if (app.tutorial && game.modeKey === 'practice') {
+      const threaded = pickedFruit && pickedFruit.status === 'done';
+      if (opt.fromDrag) {
+        if (opt.containerId && result.targeted) app.tutorial.dragDone = true;
+      } else if (threaded) {
+        app.tutorial.tapDone = true;
+      }
+      syncTutorialHint();
+    }
+    if (opt.fromDrag && opt.containerId && !result.targeted) {
+      showToast('这串现在要的不是它', 1300);
+    }
+
     const events = buildSkewerEvents(snapshot);
     animator.start(events, now());
     app.skewerAnimations = animator.frame(now());
@@ -312,6 +524,34 @@ function createController(options) {
         : app.lastCompletedRecipe;
       app.celebration = { until: now() + 1000, skewers: game.completedContainers };
       showToast('一串收好啦', 850);
+
+      // [CHG-20261219-COMPLETEFX] 记下这次刚完成的订单卡（原来在第几个位置、配方是什么），
+      // 渲染层先在原位播放金光粒子，再把整张卡向上滑出，避免“啪”一下凭空消失。
+      const completedIds = [];
+      events.forEach(event => {
+        if (!event.containerId || completedIds.includes(event.containerId)) return;
+        const container = game.containers[event.containerId];
+        const beforeFilled = snapshot.containersBefore ? (snapshot.containersBefore[event.containerId] || 0) : 0;
+        if (container && container.filled >= container.capacity && beforeFilled < container.capacity) {
+          completedIds.push(event.containerId);
+        }
+      });
+      const fxStart = now();
+      completedIds.forEach((id, index) => {
+        const container = game.containers[id];
+        const slotIndex = snapshot.activeBefore ? snapshot.activeBefore.indexOf(id) : -1;
+        if (!container || slotIndex < 0) return;
+        app.completionFx.push({
+          id,
+          slotIndex,
+          seed: orderIndex(id) + 1 + index * 7,
+          startedAt: fxStart + index * 90,
+          type: container.type,
+          recipe: recipes.recipeEntries(container).map(entry => ({ ...entry })),
+          capacity: container.capacity,
+          units: container.units || container.capacity,
+        });
+      });
     }
 
     if (result.won) {
@@ -322,29 +562,7 @@ function createController(options) {
     return result;
   }
 
-  function watchAdThen(callback) {
-    if (app.adPlaying) {
-      return;
-    }
-    const gameAtStart = app.game;
-    app.adPlaying = true;
-    showAd(() => {
-      // 广告期间不能点其他按钮；这里仍核对对局，避免异步回调串局。
-      if (app.game !== gameAtStart) {
-        app.adPlaying = false;
-        return;
-      }
-      app.adPlaying = false;
-      app.adsWatched += 1;
-      callback();
-    });
-  }
-
   function handleAction(action, payload) {
-    if (app.adPlaying) {
-      return;
-    }
-
     // CHG-20261216-01：确认弹窗打开后，底层所有 action 都不再分发。
     if (app.confirm) {
       if (action === 'confirmAccept') {
@@ -394,24 +612,22 @@ function createController(options) {
     }
 
     if (action === 'hint') {
-      watchAdThen(() => {
-        const id = core.useHint(game);
-        if (id === null) {
-          showToast('现在没有能拿的水果');
-        }
-      });
+      // 软著封测版本无广告：提示点击即生效，不经过广告流程。
+      const id = core.useHint(game);
+      if (id === null) {
+        showToast('现在没有能拿的水果');
+      }
       return;
     }
 
     if (action === 'undo') {
-      watchAdThen(() => {
-        if (!core.useUndo(game)) {
-          showToast('还没有可以撤销的拿取');
-        } else {
-          animator.clear();
-          app.skewerAnimations = [];
-        }
-      });
+      if (!core.useUndo(game)) {
+        showToast('还没有可以撤销的拿取');
+      } else {
+        animator.clear();
+        app.skewerAnimations = [];
+        if (app.tutorial) syncTutorialHint();
+      }
       return;
     }
 
@@ -434,18 +650,21 @@ function createController(options) {
       if (game.phase !== 'lost') {
         return;
       }
-      watchAdThen(() => {
-        if (core.revive(game, REVIVE_RETURN_COUNT)) {
-          animator.clear();
-          app.skewerAnimations = [];
-          track('mode_revive', {
-            mode: game.modeKey,
-            cleared: game.cleared,
-            revives: game.revivesUsed,
-          });
-          showToast(game.picking === 'pot-physics' ? '托盘最前面的3件已放回锅里' : '托盘最前面的3件已放回牌堆');
-        }
-      });
+      // 软著封测版本无广告：复活为每局预设 1 次的游戏内能力。
+      if (game.revivesUsed >= REVIVE_LIMIT) {
+        showToast('本局复活次数已用完');
+        return;
+      }
+      if (core.revive(game, REVIVE_RETURN_COUNT)) {
+        animator.clear();
+        app.skewerAnimations = [];
+        track('mode_revive', {
+          mode: game.modeKey,
+          cleared: game.cleared,
+          revives: game.revivesUsed,
+        });
+        showToast(game.picking === 'pot-physics' ? '托盘最前面的3件已放回锅里' : '托盘最前面的3件已放回牌堆');
+      }
     }
   }
 
@@ -453,18 +672,23 @@ function createController(options) {
     const at = frameNow || now();
     const delta = Math.max(0, at - app.lastFrameAt) / 1000;
     app.lastFrameAt = at;
+    if ((app.drag || app.dragCandidate)
+      && (!app.game || app.game.phase !== 'playing' || app.confirm)) {
+      app.drag = null;
+      app.dragCandidate = null;
+    }
     if (app.pressedButton && at >= app.pressedButton.until) {
       app.pressedButton = null;
     }
     if (app.game) {
-      if (!app.confirm && !app.adPlaying && app.game.phase === 'playing') {
+      if (!app.confirm && app.game.phase === 'playing') {
         core.update(app.game, delta);
       }
       app.skewerAnimations = animator.frame(at);
       customerShow.sync(
         app.game.active[CHANNEL],
         at,
-        !app.confirm && !app.adPlaying && app.game.phase === 'playing',
+        !app.confirm && app.game.phase === 'playing',
       );
       app.customerSpeech = customerShow.getSpeech(at);
     } else {
@@ -473,6 +697,9 @@ function createController(options) {
     // CHG-20261218-POTRIPPLE：波纹超过 700ms 就过期清掉。
     if (app.potRipples.length) {
       app.potRipples = app.potRipples.filter(ripple => at - ripple.startedAt < 700);
+    }
+    if (app.completionFx.length) {
+      app.completionFx = app.completionFx.filter(fx => at - fx.startedAt < COMPLETION_FX_TOTAL_MS);
     }
     return app.game;
   }
@@ -547,7 +774,6 @@ function createController(options) {
       return {
         screen: app.screen,
         save: app.save,
-        adPlaying: app.adPlaying,
         confirm: app.confirm,
         hits: app.ui.hits,
       };
@@ -556,7 +782,7 @@ function createController(options) {
     const game = app.game;
     const channel = CHANNEL;
     const at = now();
-    const customerPlaying = !app.confirm && !app.adPlaying && game.phase === 'playing';
+    const customerPlaying = !app.confirm && game.phase === 'playing';
     const nextId = game.solution.find(id => game.items[id].status === 'pile');
     const nextHit = nextId === undefined ? null : app.ui.hits
       .slice()
@@ -602,7 +828,6 @@ function createController(options) {
       lastPickAnimation: app.lastResult && app.lastResult.animationEvents ? app.lastResult.animationEvents : [],
       hintTap: hintHit ? { ...hintHit.visiblePoint, id: game.hintId } : null,
       deadlockRecoveries: game.deadlockRecoveries,
-      adPlaying: app.adPlaying,
       confirm: app.confirm,
       toast: app.toast && app.toast.message,
       finishedSeconds: app.finishedSeconds,
@@ -622,6 +847,12 @@ function createController(options) {
       } : null,
       touchLog: app.touchLog.slice(-12),
       hits: app.ui.hits,
+      drag: app.drag ? {
+        itemId: app.drag.itemId,
+        out: app.drag.out,
+        targetContainerId: app.drag.targetContainerId,
+      } : null,
+      tutorial: app.tutorial ? { ...app.tutorial } : null,
     };
   }
 
@@ -670,6 +901,9 @@ function createController(options) {
     backHome,
     handleAction,
     tap,
+    touchStart,
+    touchMove,
+    touchEnd,
     getState,
     findSafeItemPoint,
   };

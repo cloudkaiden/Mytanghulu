@@ -8,8 +8,10 @@ const { pointOnSkewer } = require('../src/skewer-animation');
 
 let checks = 0;
 
-// 1. 六格位置是唯一契约：3格=1/3/5，4/5/6格从1连续向下。
+// 1. [CHG-20261219-SKEWER34] 竹签固定长度：水果紧挨着填满顶部 3/4 果位段，
+//    3/4/5/6 格都在同一段长度里按占格均分；苹果/梨占 2 格，落点在两格正中。
 {
+  const close = (a, b) => Math.abs(a - b) < 1e-9;
   assert.deepStrictEqual(recipes.positionNumbers(3), [1, 3, 5]);
   assert.deepStrictEqual(recipes.positionNumbers(4), [1, 2, 3, 4]);
   assert.deepStrictEqual(recipes.positionNumbers(5), [1, 2, 3, 4, 5]);
@@ -22,11 +24,19 @@ let checks = 0;
   const p1 = pointOnSkewer(target, 0, 3, 1);
   const p3 = pointOnSkewer(target, 1, 3, 1);
   const p5 = pointOnSkewer(target, 2, 3, 1);
-  assert(p1.y < p3.y && p3.y < p5.y, '1号在最上，5号在下方');
-  assert.strictEqual(p1.y, 20);
-  assert.strictEqual(p5.y, 60);
+  assert(p1.y < p3.y && p3.y < p5.y, '3格单从上往下紧挨着排');
+  assert(close(p1.y, 20 + 50 / 6), '第一颗中心在第一个格的正中');
+  assert(close(p3.y, 20 + 50 / 2), '第二颗中心在中间');
+  assert(close(p5.y, 20 + 50 * 5 / 6), '第三颗中心在最后格的正中');
+  assert(p5.y < 70, '所有水果都在顶部 3/4 果位段内，下面 1/4 留签柄');
   const p6 = pointOnSkewer(target, 5, 6, 1);
-  assert.strictEqual(p6.y, 70);
+  assert(close(p6.y, 20 + 50 * 5.5 / 6), '6格单也填满同一段 3/4 长度，每格更小');
+  assert(close(p3.y - p1.y, 50 / 3), '3格单相邻中心距 = 果位段 / 3');
+  const sixFirst = pointOnSkewer(target, 0, 6, 1);
+  const sixSecond = pointOnSkewer(target, 1, 6, 1);
+  assert(close(sixSecond.y - sixFirst.y, 50 / 6), '6格单相邻中心距 = 果位段 / 6');
+  const appleCenter = pointOnSkewer(target, 0, 5, 2);
+  assert(close(appleCenter.y, 20 + (0 + 1) * (50 / 5)), '苹果占2格，落点在两格正中');
   checks += 1;
 }
 
@@ -227,4 +237,29 @@ let checks = 0;
   checks += 1;
 }
 
-console.log(`六格糖葫芦测试通过：${checks} 组检查（1/3/5、连续4–6格、苹果2格、从下往上串、多单分配、顺序、撤销、通关）。`);
+// 8. [CHG-20261219-DRAG] 指定订单串子：类型/顺序对得上才直接穿进这一单，否则退回普通出锅处理。
+{
+  const game = core.createGame(theme, 'practice');
+  const containerId = game.active.skewer[0];
+  const container = game.containers[containerId];
+  const wantedType = container.recipe[0].type;
+  const item = game.items.find(entry => entry.type === wantedType && entry.status === 'pile');
+  const result = core.clickItem(game, item.id, undefined, { containerId });
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.targeted, true, '拖到正确串子上应直接串进这一单');
+  assert(container.placements.some(entry => entry.itemId === item.id));
+
+  // 拖到不匹配的另一单：不串给错误订单，按普通出锅自动处理。
+  const otherId = game.active.skewer[1];
+  const otherWanted = game.containers[otherId].recipe[0].type;
+  const wrongItem = game.items.find(entry => entry.type !== otherWanted && entry.status === 'pile' && entry.type === wantedType);
+  if (wrongItem) {
+    const res2 = core.clickItem(game, wrongItem.id, undefined, { containerId: otherId });
+    assert.strictEqual(res2.ok, true);
+    assert.strictEqual(res2.targeted, false, '不匹配的串子不能强塞');
+    assert(!game.containers[otherId].placements.some(entry => entry.itemId === wrongItem.id));
+  }
+  checks += 1;
+}
+
+console.log(`六格糖葫芦测试通过：${checks} 组检查（1/3/5、连续4–6格、苹果2格、从下往上串、多单分配、顺序、撤销、通关、指定订单）。`);

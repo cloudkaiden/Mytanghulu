@@ -83,7 +83,6 @@ sizes.forEach(size => {
       best: { [mode]: { bestSeconds: result.seconds } },
     }),
     track: () => {},
-    showRewardedAd: callback => callback(),
   });
   const app = controller.app;
   app.layout = layout;
@@ -144,9 +143,19 @@ sizes.forEach(size => {
     game.phase = 'lost';
     render(app);
     app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}/${modeKey}失败弹窗`));
+    // 无广告版本：首次失败显示预设复活按钮（每局 1 次），用完后只剩重开与返回首页。
     assert(app.ui.hits.some(hit => hit.action === 'revive'));
     assert(!app.ui.hits.some(hit => hit.action === 'item'), '失败后不能继续点果堆');
     renderCount += 1;
+
+    game.revivesUsed = 1;
+    render(app);
+    app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}/${modeKey}失败弹窗-复活已用完`));
+    assert(!app.ui.hits.some(hit => hit.action === 'revive'), '复活次数用完后不应再出现复活按钮');
+    assert(app.ui.hits.some(hit => hit.action === 'restart'));
+    assert(app.ui.hits.some(hit => hit.action === 'backHome'));
+    renderCount += 1;
+    game.revivesUsed = 0;
 
     game.phase = 'won';
     render(app);

@@ -6,8 +6,6 @@
 // 边界：动画不决定订单、槽位、胜负和撤销；订单在点击时已由共享内核结算。
 // 坐标：所有点均为 Canvas 逻辑像素；由渲染层在点击前采集锅点、托盘格和签位。
 
-const recipes = require('../vendor/sort-core/core/recipes');
-
 const PHASE = Object.freeze({
   LIFT: 'lift',
   FLIGHT: 'flight',
@@ -37,26 +35,23 @@ function easeInOutQuad(value) {
 }
 
 function pointOnSkewer(target, unitIndex, totalUnits, itemUnits) {
-  // 所有签共用1–6号固定槽位，1号在最上方。
-  // unitIndex 是从1号开始数的格数；苹果占相邻两格，落点取两格中心。
+  // [CHG-20261219-SKEWER34] 不管这一单占 3/4/5/6 格，水果都紧挨着填满竹签顶部 3/4 的长度，
+  // 底部 1/4 留给手拿。每格分到的宽度 = fruitSpan / totalUnits；
+  // 苹果/梨占 2 格，落点在两格正中间，大小也是普通果的 2 倍。
   const units = itemUnits || 1;
-  const firstPosition = unitIndex + 1;
-  const positions = recipes.positionNumbers(totalUnits);
-  const first = positions[Math.max(0, Math.min(positions.length - 1, firstPosition - 1))];
-  const second = units > 1
-    ? positions[Math.max(0, Math.min(positions.length - 1, firstPosition))]
-    : first;
-  const visualPosition = (first + second) / 2;
-  const t = (visualPosition - 1) / (recipes.SKEWER_POSITION_COUNT - 1);
+  const span = Math.max(1, Number(target.fruitSpan) || 18);
+  const unitWidth = span / Math.max(1, totalUnits);
+  const along = (unitIndex + units / 2) * unitWidth;
   if (target.horizontal) {
+    // 横放 = 竖串顺时针转 90°：签尖在右（tipX），往下串就是沿屏幕往左走。
     return {
-      x: target.startX + (target.endX - target.startX) * t,
-      y: target.baseY + (target.tipY - target.baseY) * t,
+      x: target.tipX - along,
+      y: target.axisY,
     };
   }
   return {
     x: target.x,
-    y: target.top + target.fruitTop + t * target.fruitSpan,
+    y: target.top + (target.fruitTop || 0) + along,
   };
 }
 

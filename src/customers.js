@@ -45,7 +45,7 @@ function createCustomerShow() {
       return;
     }
 
-    // 弹窗、广告和结算停留的时间全部补回等待起点，恢复后不会突然催单。
+    // 弹窗和结算停留的时间全部补回等待起点，恢复后不会突然催单。
     if (pausedAt !== null) {
       const pausedMs = Math.max(0, at - pausedAt);
       Object.keys(appearedAt).forEach(key => { appearedAt[key] += pausedMs; });

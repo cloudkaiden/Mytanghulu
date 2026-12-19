@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-16",
-  "scope": "92项 art-assets 及其 variant/frame；绘制审计覆盖首页、对局、工具禁用、失败、胜利、确认和广告状态。",
+  "scope": "92项 art-assets 及其 variant/frame；绘制审计覆盖首页、对局、工具禁用、失败、胜利和确认状态。",
   "notes": [
     "used 表示代码在至少一个已审计状态请求该图，不代表所有状态都已人工目视验收。",
     "loaded-not-drawn 不等于文件无用；可能是预加载后供特定状态使用，但当前没有该状态或没有接线。",
@@ -9,12 +9,12 @@
     "app.icon 是工程图标，不计入 Canvas 加载数。"
   ],
   "counts": {
-    "used": 25,
+    "used": 29,
     "runtime-generated": 10,
     "not-generated": 34,
     "rejected": 34,
-    "loaded-not-drawn": 21,
-    "imported-not-loaded": 23,
+    "loaded-not-drawn": 55,
+    "imported-not-loaded": 32,
     "removed-mechanic": 5,
     "platform-used": 1,
     "not-generated-audio": 15
@@ -22,12 +22,12 @@
   "assetCounts": {
     "fully-used": 16,
     "runtime-generated": 10,
-    "unused": 55,
+    "unused": 58,
     "removed-mechanic": 4,
-    "partially-used": 7
+    "partially-used": 4
   },
-  "registeredLoaderEntries": 46,
-  "requestedLoaderEntries": 25,
+  "registeredLoaderEntries": 84,
+  "requestedLoaderEntries": 29,
   "orphanLoaderKeys": [],
   "assets": [
     {
@@ -296,20 +296,20 @@
     },
     {
       "assetId": "ui.button.primary",
-      "status": "partially-used",
-      "used": 2,
+      "status": "unused",
+      "used": 0,
       "total": 3
     },
     {
       "assetId": "ui.button.green",
-      "status": "partially-used",
-      "used": 1,
+      "status": "unused",
+      "used": 0,
       "total": 3
     },
     {
       "assetId": "ui.button.secondary",
-      "status": "partially-used",
-      "used": 2,
+      "status": "unused",
+      "used": 0,
       "total": 3
     },
     {
@@ -801,7 +801,7 @@
       "frame": 0,
       "loaderKey": "order.card.current.empty",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'order.card.current.empty'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'order.card.current.empty'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/orders/order_card_current_empty.png"
     },
     {
@@ -812,7 +812,7 @@
       "frame": 0,
       "loaderKey": "order.card.pending",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'order.card.pending'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'order.card.pending'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/orders/order_card_pending.png"
     },
     {
@@ -889,7 +889,7 @@
       "frame": 0,
       "loaderKey": "board.frame",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'board.frame'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'board.frame'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/table/board_frame.png"
     },
     {
@@ -900,7 +900,7 @@
       "frame": 0,
       "loaderKey": "board.surface",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'board.surface'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'board.surface'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/table/board_surface.png"
     },
     {
@@ -1032,7 +1032,7 @@
       "frame": 0,
       "loaderKey": "stall.signboard",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'stall.signboard'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'stall.signboard'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/scene/stall_signboard.png"
     },
     {
@@ -1109,7 +1109,7 @@
       "frame": 0,
       "loaderKey": "ui.panel.modal",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.panel.modal'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'ui.panel.modal'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/ui/ui_panel_modal.png"
     },
     {
@@ -1185,8 +1185,8 @@
       "variant": "normal",
       "frame": 0,
       "loaderKey": "ui.button.primary.normal",
-      "status": "used",
-      "evidence": "至少一个已审计界面通过 assets.get('ui.button.primary.normal') 请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_primary_normal.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_primary_normal.png"
     },
     {
@@ -1196,8 +1196,8 @@
       "variant": "pressed",
       "frame": 0,
       "loaderKey": "ui.button.primary.pressed",
-      "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.button.primary.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_primary_pressed.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_primary_pressed.png"
     },
     {
@@ -1207,8 +1207,8 @@
       "variant": "disabled",
       "frame": 0,
       "loaderKey": "ui.button.primary.disabled",
-      "status": "used",
-      "evidence": "至少一个已审计界面通过 assets.get('ui.button.primary.disabled') 请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_primary_disabled.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_primary_disabled.png"
     },
     {
@@ -1218,8 +1218,8 @@
       "variant": "normal",
       "frame": 0,
       "loaderKey": "ui.button.green.normal",
-      "status": "used",
-      "evidence": "至少一个已审计界面通过 assets.get('ui.button.green.normal') 请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_green_normal.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_green_normal.png"
     },
     {
@@ -1229,8 +1229,8 @@
       "variant": "pressed",
       "frame": 0,
       "loaderKey": "ui.button.green.pressed",
-      "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.button.green.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_green_pressed.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_green_pressed.png"
     },
     {
@@ -1240,8 +1240,8 @@
       "variant": "disabled",
       "frame": 0,
       "loaderKey": "ui.button.green.disabled",
-      "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.button.green.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_green_disabled.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_green_disabled.png"
     },
     {
@@ -1251,8 +1251,8 @@
       "variant": "normal",
       "frame": 0,
       "loaderKey": "ui.button.secondary.normal",
-      "status": "used",
-      "evidence": "至少一个已审计界面通过 assets.get('ui.button.secondary.normal') 请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_secondary_normal.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_secondary_normal.png"
     },
     {
@@ -1262,8 +1262,8 @@
       "variant": "pressed",
       "frame": 0,
       "loaderKey": "ui.button.secondary.pressed",
-      "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.button.secondary.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_secondary_pressed.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_secondary_pressed.png"
     },
     {
@@ -1273,8 +1273,8 @@
       "variant": "disabled",
       "frame": 0,
       "loaderKey": "ui.button.secondary.disabled",
-      "status": "used",
-      "evidence": "至少一个已审计界面通过 assets.get('ui.button.secondary.disabled') 请求。",
+      "status": "imported-not-loaded",
+      "evidence": "文件存在（assets/generated/ui/ui_button_secondary_disabled.png），但未登记到 IMAGE_FILES，也没有绘制路径。",
       "path": "assets/generated/ui/ui_button_secondary_disabled.png"
     },
     {
@@ -1472,7 +1472,7 @@
       "frame": 0,
       "loaderKey": "ui.icon.sound.on",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.icon.sound.on'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.sound.on'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/ui/ui_icon_sound_on.png"
     },
     {
@@ -1483,7 +1483,7 @@
       "frame": 0,
       "loaderKey": "ui.icon.sound.off",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.icon.sound.off'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.sound.off'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/ui/ui_icon_sound_off.png"
     },
     {
@@ -1494,7 +1494,7 @@
       "frame": 0,
       "loaderKey": "ui.icon.music.on",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.icon.music.on'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.music.on'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/ui/ui_icon_music_on.png"
     },
     {
@@ -1505,7 +1505,7 @@
       "frame": 0,
       "loaderKey": "ui.icon.music.off",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'ui.icon.music.off'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'ui.icon.music.off'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/ui/ui_icon_music_off.png"
     },
     {
@@ -1527,7 +1527,7 @@
       "frame": 0,
       "loaderKey": "tool.hint.pressed",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'tool.hint.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'tool.hint.pressed'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/tools/tool_hint_pressed.png"
     },
     {
@@ -1538,7 +1538,7 @@
       "frame": 0,
       "loaderKey": "tool.hint.disabled",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'tool.hint.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'tool.hint.disabled'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/tools/tool_hint_disabled.png"
     },
     {
@@ -1560,7 +1560,7 @@
       "frame": 0,
       "loaderKey": "tool.undo.pressed",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'tool.undo.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'tool.undo.pressed'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/tools/tool_undo_pressed.png"
     },
     {
@@ -1571,7 +1571,7 @@
       "frame": 0,
       "loaderKey": "tool.undo.disabled",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'tool.undo.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'tool.undo.disabled'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/tools/tool_undo_disabled.png"
     },
     {
@@ -1593,7 +1593,7 @@
       "frame": 0,
       "loaderKey": "tool.shake.pressed",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'tool.shake.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'tool.shake.pressed'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/tools/tool_shake_pressed.png"
     },
     {
@@ -1626,7 +1626,7 @@
       "frame": 0,
       "loaderKey": "tool.restart.pressed",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'tool.restart.pressed'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'tool.restart.pressed'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/tools/tool_restart_pressed.png"
     },
     {
@@ -1637,7 +1637,7 @@
       "frame": 0,
       "loaderKey": "tool.restart.disabled",
       "status": "loaded-not-drawn",
-      "evidence": "IMAGE_FILES 已登记 'tool.restart.disabled'，但首页/对局/弹窗/胜负/广告状态均未请求。",
+      "evidence": "IMAGE_FILES 已登记 'tool.restart.disabled'，但首页/对局/弹窗/胜负状态均未请求。",
       "path": "assets/generated/tools/tool_restart_disabled.png"
     },
     {
@@ -2431,6 +2431,523 @@
       "status": "not-generated-audio",
       "evidence": "只有音频提示词，工程内没有音频文件，也没有音频播放系统。",
       "path": null
+    },
+    {
+      "assetId": "fruit.pineapple",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.pineapple",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.pineapple') 已请求。",
+      "path": "assets/generated/fruits/fruit_pineapple.png"
+    },
+    {
+      "assetId": "customer.boy",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.boy",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.boy') 已请求。",
+      "path": "assets/generated/customers/customer_boy.png"
+    },
+    {
+      "assetId": "customer.girl",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.girl",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.girl') 已请求。",
+      "path": "assets/generated/customers/customer_girl.png"
+    },
+    {
+      "assetId": "customer.man",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.man",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.man') 已请求。",
+      "path": "assets/generated/customers/customer_man.png"
+    },
+    {
+      "assetId": "customer.woman",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.woman",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.woman') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/customers/customer_woman.png"
+    },
+    {
+      "assetId": "customer.grandpa",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.grandpa",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.grandpa') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/customers/customer_grandpa.png"
+    },
+    {
+      "assetId": "customer.grandma",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.grandma",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.grandma') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/customers/customer_grandma.png"
+    },
+    {
+      "assetId": "customer.golden",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.golden",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.golden') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/customers/customer_golden.png"
+    },
+    {
+      "assetId": "customer.malamute",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "customer.malamute",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('customer.malamute') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/customers/customer_malamute.png"
+    },
+    {
+      "assetId": "scene.boss_point",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "scene.boss_point",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('scene.boss_point') 已请求。",
+      "path": "assets/generated/scene/boss_point.png"
+    },
+    {
+      "assetId": "syrup.hawthorn",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.hawthorn",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.hawthorn') 已请求。",
+      "path": "assets/generated/syrup/syrup_hawthorn.png"
+    },
+    {
+      "assetId": "syrup.strawberry",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.strawberry",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.strawberry') 已请求。",
+      "path": "assets/generated/syrup/syrup_strawberry.png"
+    },
+    {
+      "assetId": "syrup.grape",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.grape",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.grape') 已请求。",
+      "path": "assets/generated/syrup/syrup_grape.png"
+    },
+    {
+      "assetId": "syrup.orange",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.orange",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.orange') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_orange.png"
+    },
+    {
+      "assetId": "syrup.apple",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.apple",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.apple') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_apple.png"
+    },
+    {
+      "assetId": "syrup.kiwi",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.kiwi",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.kiwi') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_kiwi.png"
+    },
+    {
+      "assetId": "syrup.banana",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.banana",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.banana') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_banana.png"
+    },
+    {
+      "assetId": "syrup.blueberry",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.blueberry",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.blueberry') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_blueberry.png"
+    },
+    {
+      "assetId": "syrup.pineapple",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.pineapple",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.pineapple') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_pineapple.png"
+    },
+    {
+      "assetId": "pot.syrup_surface",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "pot.syrup_surface",
+      "status": "used",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('pot.syrup_surface') 已请求。",
+      "path": "assets/generated/scene/pot_syrup_surface.png"
+    },
+    {
+      "assetId": "fx.syrup_ripple",
+      "media": "image",
+      "priority": "current",
+      "variant": "one-shot",
+      "frame": 0,
+      "loaderKey": "fx.syrup_ripple.one-shot",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fx.syrup_ripple.one-shot') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/feedback/fx_syrup_ripple_one-shot_00.png"
+    },
+    {
+      "assetId": "fx.syrup_ripple",
+      "media": "image",
+      "priority": "current",
+      "variant": "one-shot",
+      "frame": 1,
+      "loaderKey": "fx.syrup_ripple.one-shot.1",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fx.syrup_ripple.one-shot.1') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/feedback/fx_syrup_ripple_one-shot_01.png"
+    },
+    {
+      "assetId": "fx.syrup_ripple",
+      "media": "image",
+      "priority": "current",
+      "variant": "one-shot",
+      "frame": 2,
+      "loaderKey": "fx.syrup_ripple.one-shot.2",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fx.syrup_ripple.one-shot.2') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/feedback/fx_syrup_ripple_one-shot_02.png"
+    },
+    {
+      "assetId": "fx.syrup_ripple",
+      "media": "image",
+      "priority": "current",
+      "variant": "one-shot",
+      "frame": 3,
+      "loaderKey": "fx.syrup_ripple.one-shot.3",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fx.syrup_ripple.one-shot.3') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/feedback/fx_syrup_ripple_one-shot_03.png"
+    },
+    {
+      "assetId": "fx.syrup_ripple",
+      "media": "image",
+      "priority": "current",
+      "variant": "one-shot",
+      "frame": 4,
+      "loaderKey": "fx.syrup_ripple.one-shot.4",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fx.syrup_ripple.one-shot.4') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/feedback/fx_syrup_ripple_one-shot_04.png"
+    },
+    {
+      "assetId": "fruit.dragonfruit",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.dragonfruit",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.dragonfruit') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_dragonfruit.png"
+    },
+    {
+      "assetId": "syrup.dragonfruit",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.dragonfruit",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.dragonfruit') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_dragonfruit.png"
+    },
+    {
+      "assetId": "fruit.purple_grape",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.purple_grape",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.purple_grape') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_purple_grape.png"
+    },
+    {
+      "assetId": "syrup.purple_grape",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.purple_grape",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.purple_grape') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_purple_grape.png"
+    },
+    {
+      "assetId": "fruit.pear",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.pear",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.pear') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_pear.png"
+    },
+    {
+      "assetId": "syrup.pear",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.pear",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.pear') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_pear.png"
+    },
+    {
+      "assetId": "fruit.cantaloupe",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.cantaloupe",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.cantaloupe') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_cantaloupe.png"
+    },
+    {
+      "assetId": "syrup.cantaloupe",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.cantaloupe",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.cantaloupe') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_cantaloupe.png"
+    },
+    {
+      "assetId": "fruit.cherry_tomato",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.cherry_tomato",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.cherry_tomato') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_cherry_tomato.png"
+    },
+    {
+      "assetId": "syrup.cherry_tomato",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.cherry_tomato",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.cherry_tomato') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_cherry_tomato.png"
+    },
+    {
+      "assetId": "fruit.mango",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.mango",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.mango') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_mango.png"
+    },
+    {
+      "assetId": "syrup.mango",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.mango",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.mango') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_mango.png"
+    },
+    {
+      "assetId": "fruit.starfruit",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.starfruit",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.starfruit') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_starfruit.png"
+    },
+    {
+      "assetId": "syrup.starfruit",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.starfruit",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.starfruit') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_starfruit.png"
+    },
+    {
+      "assetId": "fruit.mulberry",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.mulberry",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.mulberry') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_mulberry.png"
+    },
+    {
+      "assetId": "syrup.mulberry",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.mulberry",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.mulberry') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_mulberry.png"
+    },
+    {
+      "assetId": "fruit.watermelon",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.watermelon",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.watermelon') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_watermelon.png"
+    },
+    {
+      "assetId": "syrup.watermelon",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.watermelon",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.watermelon') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_watermelon.png"
+    },
+    {
+      "assetId": "fruit.red_date",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.red_date",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.red_date') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_red_date.png"
+    },
+    {
+      "assetId": "syrup.red_date",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.red_date",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.red_date') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_red_date.png"
+    },
+    {
+      "assetId": "fruit.yellow_peach",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "fruit.yellow_peach",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('fruit.yellow_peach') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/fruits/fruit_yellow_peach.png"
+    },
+    {
+      "assetId": "syrup.yellow_peach",
+      "media": "image",
+      "priority": "current",
+      "variant": "default",
+      "frame": 0,
+      "loaderKey": "syrup.yellow_peach",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('syrup.yellow_peach') 已登记，当前审计画面未请求。",
+      "path": "assets/generated/syrup/syrup_yellow_peach.png"
     }
   ]
 }

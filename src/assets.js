@@ -18,13 +18,21 @@ const FRUIT_FILES = {
   banana: 'fruits/fruit_banana.png',
   blueberry: 'fruits/fruit_blueberry.png',
   pineapple: 'fruits/fruit_pineapple.png',
-  // CHG-20261221-BATCH3682：深水区新水果正式图入库（圣女果/桑葚/芒果还没有正式图，继续程序回退）。
+  // CHG-20261219-BATCH5520：圣女果/芒果/杨桃/桑葚正式图入库（本体+糖衣）。
   // IMAGE_FILES 会根据 FRUIT_FILES 自动登记 fruit.<type> 与 syrup.<type>。
+  cherry_tomato: 'fruits/fruit_cherry_tomato.png',
+  mango: 'fruits/fruit_mango.png',
+  starfruit: 'fruits/fruit_starfruit.png',
+  mulberry: 'fruits/fruit_mulberry.png',
+  // CHG-20261221-BATCH3682：深水区新水果正式图入库。
   dragonfruit: 'fruits/fruit_dragonfruit.png',
+  // CHG-20261219-BATCH8025：黄桃改为去皮1/4球去核中空（同名覆盖）；新增西瓜、红枣。
   yellow_peach: 'fruits/fruit_yellow_peach.png',
   purple_grape: 'fruits/fruit_purple_grape.png',
   pear: 'fruits/fruit_pear.png',
   cantaloupe: 'fruits/fruit_cantaloupe.png',
+  watermelon: 'fruits/fruit_watermelon.png',
+  red_date: 'fruits/fruit_red_date.png',
 };
 
 const CUSTOMER_FILES = {

@@ -40,7 +40,6 @@ function createFakeStorage() {
 function createTestController(options) {
   const storage = createFakeStorage();
   let clock = 100000;
-  const ads = [];
   const events = [];
   const controller = createController({
     now: () => clock,
@@ -48,9 +47,6 @@ function createTestController(options) {
     loadSave: () => storage.loadSave(),
     saveProgress: (modeKey, result) => storage.saveProgress(modeKey, result),
     track: name => events.push(name),
-    showRewardedAd(callback) {
-      ads.push({ callback, completed: false });
-    },
     ...(options || {}),
   });
 
@@ -58,16 +54,9 @@ function createTestController(options) {
     controller,
     app: controller.app,
     storage,
-    ads,
     events,
     advance(ms) {
       clock += ms;
-    },
-    finishAd(index) {
-      const ad = ads[index || 0];
-      assert(ad, '应该存在一次模拟广告');
-      ad.completed = true;
-      ad.callback();
     },
   };
 }
@@ -186,17 +175,14 @@ function createTestController(options) {
   checks += 1;
 }
 
-// 6. 提示和撤销都先经过模拟广告；提示不自动点击，撤销恢复拿取前状态。
+// 6. 无广告版本：提示和撤销点击即生效；提示不自动点击，撤销恢复拿取前状态。
 {
   const t = createTestController();
   t.controller.startMode('practice');
   const game = t.app.game;
   const firstId = game.solution[0];
+  assert.strictEqual(t.app.adPlaying, undefined, '无广告版本不应存在广告状态');
   t.controller.handleAction('hint');
-  assert.strictEqual(t.app.adPlaying, true);
-  assert.strictEqual(game.hintsUsed, 0, '广告未看完不应发道具');
-  t.finishAd();
-  assert.strictEqual(t.app.adPlaying, false);
   assert.notStrictEqual(game.hintId, null);
   assert(game.hintPoint, '物理锅提示应返回真实可见点');
   assert.strictEqual(game.moves, 0);
@@ -205,7 +191,6 @@ function createTestController(options) {
   t.controller.handleAction('item', firstId);
   assert.strictEqual(game.moves, 1);
   t.controller.handleAction('undo');
-  t.finishAd(1);
   assert.strictEqual(game.moves, 0);
   assert.strictEqual(game.cleared, 0);
   assert.strictEqual(game.slots.length, 0);
@@ -243,7 +228,7 @@ function createTestController(options) {
   checks += 1;
 }
 
-// 8. 七格失败 -> 模拟广告复活 -> 最前3件回到物理锅中。
+// 8. 七格失败 -> 预设复活（每局 1 次，直接可用）-> 最前3件回到物理锅中；次数用完不能再复活。
 ['practice', 'challenge'].forEach(modeKey => {
   const t = createTestController();
   t.app.save.practiceCompleted = true;
@@ -259,8 +244,6 @@ function createTestController(options) {
   game.phase = 'lost';
   const returning = game.slots.slice(0, 3);
   t.controller.handleAction('revive');
-  assert.strictEqual(game.revivesUsed, 0);
-  t.finishAd();
   assert.strictEqual(game.phase, 'playing');
   assert.strictEqual(game.revivesUsed, 1);
   assert.strictEqual(game.slots.length, 4);
@@ -269,6 +252,18 @@ function createTestController(options) {
     assert.strictEqual(game.items[id].status, 'pile');
     assert(game.items[id].potBody, '复活物品必须有物理刚体');
   });
+
+  // 预设复活次已用完：再次放满托盘后不能再复活。
+  while (game.slots.length < 7) {
+    const id = game.items.find(item => item.status === 'pile').id;
+    game.items[id].status = 'slot';
+    game.slots.push(id);
+  }
+  game.phase = 'lost';
+  t.controller.handleAction('revive');
+  assert.strictEqual(game.phase, 'lost');
+  assert.strictEqual(game.revivesUsed, 1);
+  assert(/用完/.test(t.app.toast.message));
   checks += 1;
 });
 
@@ -340,4 +335,4 @@ function createTestController(options) {
   checks += 1;
 }
 
-console.log(`糖葫芦流程测试通过：${checks} 组检查（解锁、队列、无暗牌、提示、撤销、颠锅、复活、存档、确认与防穿透）。`);
+console.log(`糖葫芦流程测试通过：${checks} 组检查（解锁、队列、无暗牌、提示、撤销、颠锅、预设复活、存档、确认与防穿透）。`);
