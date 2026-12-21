@@ -1,6 +1,6 @@
 'use strict';
 
-// [CHG-20261216-SKEWER01 | 2026-12-16 | 单果穿串表现状态机]
+// [2026/12/16] 单果穿串表现状态机
 // 原行为：点击后只更新槽位、filled 和圆点，水果没有从锅/托盘到竹签的过程。
 // 新行为：记录真实规则结果，播放 lift -> flight -> thread -> seated 四段短动画。
 // 边界：动画不决定订单、槽位、胜负和撤销；订单在点击时已由共享内核结算。
@@ -35,7 +35,7 @@ function easeInOutQuad(value) {
 }
 
 function pointOnSkewer(target, unitIndex, totalUnits, itemUnits) {
-  // [CHG-20261219-SKEWER34] 不管这一单占 3/4/5/6 格，水果都紧挨着填满竹签顶部 3/4 的长度，
+  // [2026/12/19] 不管这一单占 3/4/5/6 格，水果都紧挨着填满竹签顶部 3/4 的长度，
   // 底部 1/4 留给手拿。每格分到的宽度 = fruitSpan / totalUnits；
   // 苹果/梨占 2 格，落点在两格正中间，大小也是普通果的 2 倍。
   const units = itemUnits || 1;

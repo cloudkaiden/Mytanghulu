@@ -1,6 +1,6 @@
 'use strict';
 
-// [CHG-20261216-02 | 2026-12-16 | 第二批：可见区域精确拾取]
+// [2026/12/16] 第二批：可见区域精确拾取
 // 原因：糖葫芦采用“看见局部即可找物”，旧的 8% 矩形交集锁定会让大面积可见的牌仍不能点。
 // 边界：本模块只负责几何命中，不改变点击后的槽位、订单、胜负和撤销规则。
 // 坐标：hitTest 使用牌板归一化坐标；hitTestScreenPoint 使用项目层传入的实际牌板矩形。
@@ -71,7 +71,7 @@ function hitTest(game, x, y, options) {
   const opt = options || {};
   const candidates = game.items.filter(item => itemContainsPoint(item, x, y, opt));
   if (game.picking === 'pot-physics') {
-    // CHG-20261216-POT04：俯视锅按 Z 高度判断谁靠近镜头，不再按屏幕 Y 排序。
+    // [2026/12/16] 俯视锅按 Z 高度判断谁靠近镜头，不再按屏幕 Y 排序。
     candidates.sort(pot.compareHitOrder);
   } else {
     candidates.sort((a, b) => b.z - a.z || b.id - a.id);
@@ -123,7 +123,7 @@ function findVisiblePoint(game, item, options) {
   const margin = opt.margin === undefined ? 0.08 : opt.margin;
 
   if (item.shape === 'circle') {
-    // CHG-20261216-SIZE02：大果堆叠后可能只剩边缘月牙可见。
+    // [2026/12/16] 大果堆叠后可能只剩边缘月牙可见。
     // 先查圆心和两圈径向候选，再走网格，避免矩形采样漏掉窄边。
     const cx = item.x + item.w / 2;
     const cy = item.y + item.h / 2;

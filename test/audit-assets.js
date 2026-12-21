@@ -39,7 +39,7 @@ function makeContext() {
 function collectRenderedAssetRequests() {
   const controller = createController({
     now: () => 1000,
-    // CHG-20261216-HANDOFF01：原初始存档误设 practiceCompleted=true，
+    // [2026/12/16] 原初始存档误设 practiceCompleted=true，
     // 与“首页，挑战未解锁也渲染锁定态”的注释不符，漏采锁图标和锁定按钮。
     // 先以未通关存档渲染锁定首页，再解锁渲染一次；不改变游戏流程测试。
     save: { practiceCompleted: false, best: {} },
@@ -297,7 +297,7 @@ if (process.argv.includes('--write')) {
 
 console.log(JSON.stringify({ counts, assetCounts: report.assetCounts, registered: registered.size, requested: requested.size, orphanLoaderKeys }, null, 2));
 if (process.argv.includes('--assert-no-missing-files')) {
-  // [CHG-20261216-HANDOFF01 | 2026-12-16 | 资源审计退出码修复]
+  // [2026/12/16] 资源审计退出码修复
   // 原行为：检查 importReport 中的所有 path，连 status=rejected 的弃用图也要求存在；
   // 34 个已拒绝并隔离的条目因此被误报为“missing files”，审计命令以 1 退出。
   // 本次改动：文件完整性断言只跳过明确 rejected 的记录；approved 或未标拒绝的路径仍必须存在。

@@ -101,7 +101,7 @@ function onTouchStart(event) {
   }
 }
 
-// [CHG-20261219-DRAG] 支持按住水果拖到指定订单串子上：移动超过阈值才算拖拽，抬手结算。
+// [2026/12/19] 支持按住水果拖到指定订单串子上：移动超过阈值才算拖拽，抬手结算。
 function onTouchMove(event) {
   const point = touchPoint(event);
   if (!point || typeof controller.touchMove !== 'function') return;

@@ -1,9 +1,9 @@
 'use strict';
 
-// [CHG-20261216-POT03 | 2026-12-16 | 糖葫芦圆锅物理]
+// [2026/12/16] 糖葫芦圆锅物理
 // 原模型：矩形卡牌按 z 遮挡，带问号暗牌，位置是静态归一化矩形。
 // 新模型：pot-physics 使用圆锅内的水果刚体，重力、锅壁和水果间碰撞决定堆叠。
-// [CHG-20261216-POT04 | 2026-12-16 | 俯视锅重力轴修正]
+// [2026/12/16] 俯视锅重力轴修正
 // 原行为：重力加在屏幕 Y 轴，水果向屏幕下方滚动，呈现侧视锅效果。
 // 改动：X 向右、Y 向屏幕下、Z 向屏幕内；重力只加 +Z。锅底为 z=0，
 //       水果中心在 z<0 的锅内空间下落，z 越小越靠近镜头并决定俯视遮挡。
@@ -46,7 +46,7 @@ function bodyOf(item) {
 }
 
 function viewScale(body) {
-  // CHG-20261216-SIZE02：显示、点击和刚体共用半径。
+  // [2026/12/16] 显示、点击和刚体共用半径。
   // 俯视只通过阴影表现高度，不再在 Z 轴抬起时放大命中圆，避免看到的大小与碰撞体不一致。
   return 1;
 }
@@ -83,16 +83,16 @@ function isInFrontOf(a, b) {
 }
 
 function radiusForCount(count, random) {
-  // CHG-20261216-SIZE02：原半径约0.032–0.036，72件在锅内又小又扁。
+  // [2026/12/16] 原半径约0.032–0.036，72件在锅内又小又扁。
   // 新半径整体放大约1.55倍，并设下限；超出单层容量的部分由Z轴碰撞堆叠。
-  // CHG-20261219-LAYERS：196件深锅再放大一点，让最上层水果能盖住大部分锅面、下面压出4层。
+  // [2026/12/19] 196件深锅再放大一点，让最上层水果能盖住大部分锅面、下面压出4层。
   const targetAreaRatio = count > 140 ? 3.6 : (count > 90 ? 1.72 : (count > 60 ? 1.36 : 1.12));
   const base = POT.radius * Math.sqrt(targetAreaRatio / Math.max(1, count));
   // 93件时仍保持约0.055的可点半径；更多水果由Z轴堆叠承载，不缩成小点。
   return Math.max(0.054, Math.min(0.075, base)) * (0.96 + random() * 0.08);
 }
 
-// CHG-20261219-LAYERS：抓大鹅式“上简下难”的抛锅分层。
+// [2026/12/19] 抓大鹅式“上简下难”的抛锅分层。
 // 先抛队尾最复杂订单的水果（沉到锅底），再抛中间层，最后抛最前面简单订单的水果（留最上面）。
 // 这样开局看到、点到的都是简单单，越挖越深才遇到复杂混合单。
 // 2026-12-19 改为 6 层非线性递进：顶层最好消、往下逐层变难，越到底层越厚、订单越交错，
@@ -191,7 +191,7 @@ function initPot(game, seed) {
     });
     wave.forEach((entry, index) => {
       const { item, radius } = entry;
-      // CHG-20261216-POT04：X/Y 是俯视锅面，不再从屏幕上方往下掉落；
+      // [2026/12/16] X/Y 是俯视锅面，不再从屏幕上方往下掉落；
       // 水果在锅面内随机散开，从这一层最高点的上方一点点往锅底落，
       // 初始 X/Y 允许重叠，由三维球体碰撞自然铺开。
       const angle = random() * Math.PI * 2;
@@ -234,7 +234,7 @@ function activeBodies(game) {
 }
 
 function solvePair(a, b) {
-  // CHG-20261216-POT04：碰撞法向量包含 Z，上方水果可以被下方水果托住。
+  // [2026/12/16] 碰撞法向量包含 Z，上方水果可以被下方水果托住。
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const dz = b.z - a.z;
@@ -387,7 +387,8 @@ function update(game, deltaSeconds) {
 function shake(game, seed) {
   if (!game || !game.pot) return;
   const random = makeRandom(seed || Date.now());
-  activeBodies(game).forEach(({ body }) => {
+  const bodies = activeBodies(game);
+  bodies.forEach(({ body }) => {
     const angle = random() * Math.PI * 2;
     const force = 0.22 + random() * 0.26;
     // 颠锅主要把水果沿 -Z 抛向镜头，同时给少量 X/Y 横向扰动。
@@ -396,6 +397,27 @@ function shake(game, seed) {
     body.vz -= 0.62 + random() * 0.42;
     body.angularVelocity += (random() - 0.5) * 3.2;
   });
+
+  // [2026/12/21] 颠锅除了给冲量，还随机微调最上层几颗水果的 z（最多 6 颗、幅度 ±0.015），
+  // 让重排后深度与遮挡也有变化；微调后仍保证这组水果都在其余水果之上，不影响可解性。
+  const topBodies = bodies
+    .map(entry => entry.body)
+    .sort((a, b) => a.z - b.z)
+    .slice(0, 6);
+  if (topBodies.length > 1) {
+    const selected = new Set(topBodies);
+    let belowZ = null;
+    bodies.forEach(({ body }) => {
+      if (selected.has(body)) return;
+      if (belowZ === null || body.z < belowZ) belowZ = body.z;
+    });
+    topBodies.forEach(body => {
+      const jitter = (random() - 0.5) * 0.03;
+      let nextZ = body.z + jitter;
+      if (belowZ !== null) nextZ = Math.min(nextZ, belowZ - 0.002);
+      body.z = nextZ;
+    });
+  }
   game.pot.shakeImpulse = 1;
 }
 

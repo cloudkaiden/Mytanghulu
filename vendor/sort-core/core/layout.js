@@ -169,7 +169,7 @@ function generateLayout(theme, modeKey, seedOverride) {
   const piles = Array.from({ length: mode.piles }, () => []);
   const items = new Array(total);
 
-  // [CHG-20261219-LAYERS] 记下每颗水果属于队列里的第几单：
+  // [2026/12/19] 记下每颗水果属于队列里的第几单：
   // 后面的订单更复杂，initPot 按这个把复杂单的水果压到锅底、简单单的水果留最上面。
   const orderOfItem = [];
   orderRecipes.forEach((recipe, orderIndex) => {
@@ -248,8 +248,8 @@ function generateLayout(theme, modeKey, seedOverride) {
   };
 }
 
-// 颠锅只重排位置和角度，不改 z，也不改 solution。
-// 因此下一件 solution 物品仍是剩余物品里 z 最高的，重排后依然有解。
+// [2026/12/21] 颠锅重排位置和角度，并随机微调最上层几颗水果的 z。
+// 只动最上面几件、幅度很小且仍高于下面物品；再按新 z 重排 solution 前缀，保证依然有解。
 function shufflePositions(game, seed) {
   const mode = game.mode;
   const random = makeRandom(seed || Date.now());
@@ -268,6 +268,29 @@ function shufflePositions(game, seed) {
     item.rotation = geometry.rotation;
     // 大小和备用区归属保持不变，避免颠锅把备用牌卷进主牌阵。
   });
+
+  const pileIds = game.solution.filter(id => game.items[id] && game.items[id].status === 'pile');
+  const topCount = Math.min(5, pileIds.length);
+  if (topCount > 1) {
+    const topIds = pileIds.slice(0, topCount);
+    const minTopZ = Math.min.apply(null, topIds.map(id => game.items[id].z || 0));
+    const nextZ = pileIds.length > topCount ? (game.items[pileIds[topCount]].z || 0) : minTopZ - 1;
+    const span = Math.max(0.02, minTopZ - nextZ);
+    topIds.forEach(id => {
+      const item = game.items[id];
+      item.z = (item.z || 0) + (random() - 0.5) * span * 0.3;
+    });
+    // 按新 z 从高到低重排这几件在 solution 里的顺序，下一件仍是剩余物品里 z 最高的。
+    const reordered = topIds.slice().sort((a, b) => (game.items[b].z || 0) - (game.items[a].z || 0));
+    const topSet = new Set(topIds);
+    let cursor = 0;
+    game.solution = game.solution.map(id => {
+      if (!topSet.has(id)) return id;
+      const next = reordered[cursor];
+      cursor += 1;
+      return next;
+    });
+  }
 }
 
 module.exports = {

@@ -8,7 +8,7 @@ const { pointOnSkewer } = require('../src/skewer-animation');
 
 let checks = 0;
 
-// 1. [CHG-20261219-SKEWER34] 竹签固定长度：水果紧挨着填满顶部 3/4 果位段，
+// 1. [2026/12/19] 竹签固定长度：水果紧挨着填满顶部 3/4 果位段，
 //    3/4/5/6 格都在同一段长度里按占格均分；苹果/梨占 2 格，落点在两格正中。
 {
   const close = (a, b) => Math.abs(a - b) < 1e-9;
@@ -264,7 +264,7 @@ let checks = 0;
   checks += 1;
 }
 
-// 8. [CHG-20261219-DRAG] 指定订单串子：类型/顺序对得上才直接穿进这一单，否则退回普通出锅处理。
+// 8. [2026/12/19] 指定订单串子：类型/顺序对得上才直接穿进这一单，否则退回普通出锅处理。
 {
   const game = core.createGame(theme, 'practice');
   const containerId = game.active.skewer[0];

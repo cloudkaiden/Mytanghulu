@@ -280,7 +280,7 @@ function createRenderer(ctx) {
 
   // 所有水果都用几何图形绘制，后续有正式素材时只替换这里。
   function drawOrderFruit(typeId, x, y, size, app) {
-    // CHG-20261216-02：水果自身颜色与订单卡底色相同，直接绘制会只剩高光。
+    // [2026/12/16] 水果自身颜色与订单卡底色相同，直接绘制会只剩高光。
     // 浅色圆底保证葡萄/山楂等深色水果在彩色订单卡上仍有清晰轮廓。
     drawFruit(typeId, x, y, size, app);
   }
@@ -290,7 +290,7 @@ function createRenderer(ctx) {
     if (mask) {
       const drawSize = size * 1.18;
       ctx.save();
-      // CHG-20261219-SYRUPGLOSS：糖衣要能看出来是“裹了糖壳”而不是水果串子，但也不能过度发白。
+      // [2026/12/19] 糖衣要能看出来是“裹了糖壳”而不是水果串子，但也不能过度发白。
       // 实测对齐：先正常叠加 over 0.30（保留水果本色，只透出即梦壳的奶油糖膜/金线/高光），
       // 再补 screen 0.48 提亮成透亮糖壳；相比早期只 screen 0.72 明显，又不会像 over 0.9 那样糊一大片白边。
       ctx.globalAlpha = 0.3;
@@ -337,7 +337,7 @@ function createRenderer(ctx) {
   }
 
   function drawFruit(typeId, x, y, size, app, options) {
-    // CHG-20261218-POTSYRUP：锅里泡在糖浆里的水果不叠糖衣（options.syrup === false），
+    // [2026/12/18] 锅里泡在糖浆里的水果不叠糖衣（options.syrup === false），
     // 出锅飞行、托盘、订单和签上仍按默认叠加糖衣层。
     const withSyrup = !options || options.syrup !== false;
     const image = app && app.assets ? app.assets.get(`fruit.${typeId}`) : null;
@@ -358,7 +358,7 @@ function createRenderer(ctx) {
     ctx.save();
     ctx.translate(x, y);
 
-    // CHG-20261216-SKEWER01：所有回退图也遵循“一个可穿签单果”，
+    // [2026/12/16] 所有回退图也遵循“一个可穿签单果”，
     // 不再画多颗果簇、整串葡萄、带皮整果或完整水果加切面。
     if (typeId === 'hawthorn') {
       ctx.beginPath();
@@ -716,7 +716,7 @@ function createRenderer(ctx) {
     }
   }
 
-  // CHG-20261216-SKEWER01：成品不再使用“三颗山楂”的整根静态图，
+  // [2026/12/16] 成品不再使用“三颗山楂”的整根静态图，
   // 而是同一根竹签 + 每个订单真实水果类型的单果逐层合成。
   function drawBareSkewer(x, top, length, width, app) {
     const image = app && app.assets ? app.assets.get('skewer.stick') : null;
@@ -781,7 +781,7 @@ function createRenderer(ctx) {
   }
 
   function skewerFruitRadius(target, totalUnits, units) {
-    // [CHG-20261219-UNIFORM] 签上所有普通水果统一按 3 件单（山楂 3 颗）的大小来画：
+    // [2026/12/19] 签上所有普通水果统一按 3 件单（山楂 3 颗）的大小来画：
     // 3/4/5/6 件只在顶部 3/4 里挤得更紧、彼此压着填满水果段，不再把 6 件单的水果缩得很小，
     // 也不让水果之间或两端露出竹签。苹果/梨占 2 格，保持比普通果大一圈（1.38 倍）。
     const span = Math.max(18, Number(target.fruitSpan) || 18);
@@ -1035,7 +1035,7 @@ function createRenderer(ctx) {
       .map(entry => ({ ...entry, filled: true }));
   }
 
-  // [CHG-20261219-SKEWER34] 在竖直局部坐标里画一整根糖葫芦：
+  // [2026/12/19] 在竖直局部坐标里画一整根糖葫芦：
   // 竹签固定总长 stickLength，顶部 3/4 排水果、底部 1/4 留手持位；
   // 不管这一单占 3/4/5/6 格，都在水果段里按占格紧密排满，不再有 1/3/5 那种分散空位。
   function drawSkewerShape(app, container, x, top, stickLength, completeOnly) {
@@ -1143,7 +1143,7 @@ function createRenderer(ctx) {
       const firstType = ITEM_TYPES[entries[0].type];
       fillRound(ctx, cx, cardY, cardW, cardH, 10, 'rgba(255,253,247,0.76)');
       strokeRound(ctx, cx, cardY, cardW, cardH, 10, firstType.color, 1.35);
-      // [CHG-20261219-DRAG] 记录每张订单卡的位置，拖拽时用来判定拖到了哪位客人的串子上。
+      // [2026/12/19] 记录每张订单卡的位置，拖拽时用来判定拖到了哪位客人的串子上。
       app.orderCards[containerId] = { x: cx, y: cardY, w: cardW, h: cardH };
       if (app.drag && app.drag.targetContainerId === containerId) {
         strokeRound(ctx, cx - 1, cardY - 1, cardW + 2, cardH + 2, 11, '#F3C45B', 2.6);
@@ -1161,7 +1161,7 @@ function createRenderer(ctx) {
       text(ctx, `${container.filled}/${totalCount}`, infoX, cardY + 17, geometry.compact ? 11 : 12, COLORS.green, 'left', 'bold');
       text(ctx, '制作中', infoX, cardY + 30, 7.5, COLORS.muted, 'left');
 
-      // [CHG-20261219-CARDSWAP] 上方竖着展示“串好了的”成品糖葫芦（顾客要的完成样）；
+      // [2026/12/19] 上方竖着展示“串好了的”成品糖葫芦（顾客要的完成样）；
       // 下方横着展示离玩家更近的“当前进度”串（等待串起来，已串的果+空位提示）。
       const liveX = cx + cardW - 20;
       const goalTop = cardY + 14;
@@ -1200,7 +1200,7 @@ function createRenderer(ctx) {
 
     const board = geometry.board;
     const { x, y, w, h } = board;
-    // CHG-20261216-02：控制器把屏幕坐标转成归一化坐标后做旋转可见区域命中。
+    // [2026/12/16] 控制器把屏幕坐标转成归一化坐标后做旋转可见区域命中。
     app.boardRect = { x, y, w, h };
 
     fillRound(ctx, x - 4, y - 4, w + 8, h + 8, 18, COLORS.wood);
@@ -1268,7 +1268,7 @@ function createRenderer(ctx) {
       ctx.restore();
 
       if (hinted) {
-        // CHG-20261216-02：提示圈只标实际可见点，不再把被压住的整张牌框成可拿。
+        // [2026/12/16] 提示圈只标实际可见点，不再把被压住的整张牌框成可拿。
         const hintPoint = core.findVisiblePoint(game, item);
         if (hintPoint) {
           const hx = x + hintPoint.x * w;
@@ -1286,7 +1286,7 @@ function createRenderer(ctx) {
         strokeRound(ctx, itemX, itemY, cardW, cardH, 8, 'rgba(255,248,220,0.8)', 1.5);
       }
 
-      // CHG-20261216-02：保留包围盒供布局测试和调试，但 tap 不再按整张矩形拿牌。
+      // [2026/12/16] 保留包围盒供布局测试和调试，但 tap 不再按整张矩形拿牌。
       // visiblePoint 是该物品真实未被覆盖的点，提示与自动化共用这一坐标。
       const visiblePoint = core.findVisiblePoint(game, item);
       uiHitsPush(app, {
@@ -1320,10 +1320,10 @@ function createRenderer(ctx) {
     strokeRound(ctx, x, y, w, h, 14, 'rgba(85,48,35,0.22)', 2);
   }
 
-  // CHG-20261219-VISUAL：水果上层糖浆覆盖的不透明度；点击波纹也用同一档，避免波纹比糖浆面更显眼。
+  // [2026/12/19] 水果上层糖浆覆盖的不透明度；点击波纹也用同一档，避免波纹比糖浆面更显眼。
   const POT_SYRUP_ALPHA = 0.32;
 
-  // CHG-20261216-POT03：圆锅替代静态果牌；水果图案本身就是点击对象，没有问号和卡牌底。
+  // [2026/12/16] 圆锅替代静态果牌；水果图案本身就是点击对象，没有问号和卡牌底。
   function drawPotBoard(app, geometry) {
     const game = app.game;
     const potRect = geometry.pot;
@@ -1381,7 +1381,7 @@ function createRenderer(ctx) {
     syrupBase.addColorStop(1, 'rgba(111,63,25,0.28)');
     ctx.fillStyle = syrupBase;
     ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-    // CHG-20261219-VISUAL：糖浆面图放大到 2.18R 再画——素材最外圈那圈糖浆沿圈刚好落到锅口裁剪线(0.885R)之外，
+    // [2026/12/19] 糖浆面图放大到 2.18R 再画——素材最外圈那圈糖浆沿圈刚好落到锅口裁剪线(0.885R)之外，
     // 锅内不再多出那圈多余的涟漪；锅底层和水果上层覆盖都用这个尺寸。
     const syrupBox = radius * 2.18;
     drawAssetCover(
@@ -1405,10 +1405,10 @@ function createRenderer(ctx) {
     ctx.restore();
 
     const items = game.items
-      // CHG-20261220-PERF：保留全部层一起画，玩家肉眼能看到下面压着的层，锅才有深度感。
+      // [2026/12/20] 保留全部层一起画，玩家肉眼能看到下面压着的层，锅才有深度感。
       // 卡顿靠后面的“可见点懒计算”解决，不再靠藏层。
       .filter(item => item.status === 'pile' && item.potBody)
-      // CHG-20261216-POT04：俯视相机按 Z 高度绘制，不再让屏幕下方的水果挡住上方。
+      // [2026/12/16] 俯视相机按 Z 高度绘制，不再让屏幕下方的水果挡住上方。
       .sort(core.compareDrawOrder);
 
     items.forEach(item => {
@@ -1426,9 +1426,9 @@ function createRenderer(ctx) {
       ctx.shadowColor = 'rgba(0,0,0,0.30)';
       ctx.shadowBlur = 7 + Math.min(10, lift * 24);
       ctx.shadowOffsetY = 4 + Math.min(6, lift * 14);
-      // CHG-20261216-SIZE02：不再画浅色圆底，避免素材外形成白边。
+      // [2026/12/16] 不再画浅色圆底，避免素材外形成白边。
       // 图片画布主体约78%，除以0.78后可见果肉直径约等于2r（刚体/点击直径）。
-      // CHG-20261218-POTSYRUP：锅里的水果不叠糖衣，统一由下面的上层糖浆盖住。
+      // [2026/12/18] 锅里的水果不叠糖衣，统一由下面的上层糖浆盖住。
       drawFruit(item.type, 0, 0, r * 2 / 0.78, app, { syrup: false });
       ctx.shadowColor = 'transparent';
       ctx.restore();
@@ -1442,7 +1442,7 @@ function createRenderer(ctx) {
         ctx.stroke();
       }
 
-      // CHG-20261220-PERF：整锅 196 件时，原来每帧每颗水果都调一次 findVisiblePoint，
+      // [2026/12/20] 整锅 196 件时，原来每帧每颗水果都调一次 findVisiblePoint，
       // 光这一项就 20ms+/帧（模拟器直接卡死）。改成懒计算：
       // 只有测试、提示和自动化真的去读 visiblePoint 时才找一次，找到后缓存下来。
       const hit = {
@@ -1467,9 +1467,9 @@ function createRenderer(ctx) {
       uiHitsPush(app, hit);
     });
 
-    // CHG-20261218-POTSYRUP：糖浆要盖在所有水果上面，表达水果是泡在糖浆里的。
+    // [2026/12/18] 糖浆要盖在所有水果上面，表达水果是泡在糖浆里的。
     // 锅底那层已经铺过一次糖浆面；这里再轻轻盖一层，颜色深了只调 globalAlpha。
-    // CHG-20261219-VISUAL：同样用放大后的 2.18R 尺寸，外圈涟漪已被锅口裁掉。
+    // [2026/12/19] 同样用放大后的 2.18R 尺寸，外圈涟漪已被锅口裁掉。
     ctx.save();
     ctx.globalAlpha = POT_SYRUP_ALPHA;
     const syrupCovered = drawAssetCover(
@@ -1490,7 +1490,7 @@ function createRenderer(ctx) {
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
     }
 
-    // CHG-20261218-POTRIPPLE：捞取点的糖浆波纹画在糖浆表面、所有水果之上。
+    // [2026/12/18] 捞取点的糖浆波纹画在糖浆表面、所有水果之上。
     drawPotRipples(app, mapX, mapY, size);
 
     // 最上层只扫过几道很淡的镜面光，不遮挡水果，也不参与任何物理判定。
@@ -1522,7 +1522,7 @@ function createRenderer(ctx) {
     text(ctx, `颠锅 ${game.maxShuffles - game.shufflesUsed}/${game.maxShuffles}`, cx, y + size - 8, 10, '#E8CFAB', 'center', 'bold');
   }
 
-  // CHG-20261218-POTRIPPLE：捞取点的糖浆涟漪。
+  // [2026/12/18] 捞取点的糖浆涟漪。
   // 每次成功捞起水果，就在玩家点中的糖浆位置播一圈向外扩散的波纹。
   // 5 帧序列约 460ms 播完，最后 30% 时间淡出；图片没加载好或加载失败时，用两圈程序圆环兜底。
   const SYRUP_RIPPLE_FRAMES = 5;
@@ -1546,7 +1546,7 @@ function createRenderer(ctx) {
       const image = app.assets ? app.assets.get(key) : null;
       ctx.save();
       if (image) {
-        // CHG-20261219-VISUAL：波纹不透明度与水果上层的糖浆面保持一致（0.32），别再比锅面糖浆更抢眼。
+        // [2026/12/19] 波纹不透明度与水果上层的糖浆面保持一致（0.32），别再比锅面糖浆更抢眼。
         ctx.globalAlpha = POT_SYRUP_ALPHA * fade;
         ctx.drawImage(image, x - diameter / 2, y - diameter / 2, diameter, diameter);
         ctx.restore();
@@ -1784,7 +1784,7 @@ function createRenderer(ctx) {
     text(ctx, `已成串 ${game.completedContainers}/${game.completedContainers + game.pending[CHANNEL].length + game.active[CHANNEL].length}`, W - 18, progressY + 15, 10, COLORS.muted, 'right');
   }
 
-  // [CHG-20261221-SPEECH] “做完你的，做你的”催单提示：不画人物、不画遮挡锅面的大气泡，
+  // [2026/12/21] “做完你的，做你的”催单提示：不画人物、不画遮挡锅面的大气泡，
   // 只在顶部信息栏（返回键与右侧计时之间）显示一条小字提示，不占用对局操作区域。
   function drawBossUrge(app, geometry) {
     const at = app.now ? app.now() : Date.now();
@@ -1938,7 +1938,7 @@ function createRenderer(ctx) {
     }
   }
 
-  // CHG-20261216-01：返回首页/重开的放弃确认。打开时由 render 清空底层热区，
+  // [2026/12/16] 返回首页/重开的放弃确认。打开时由 render 清空底层热区，
   // 控制器也拒绝非确认 action，避免只靠“看起来有遮罩”防止误触。
   function drawConfirmModal(app, ui, W, H) {
     const type = app.confirm && app.confirm.type;
@@ -1972,7 +1972,7 @@ function createRenderer(ctx) {
     });
   }
 
-  // [CHG-20261219-COMPLETEFX] 完成订单的奖励反馈：在原位置盖一张“完成！”卡，
+  // [2026/12/19] 完成订单的奖励反馈：在原位置盖一张“完成！”卡，
   // 给下方横着的成品糖葫芦打金光、撒一圈小星星粒子；停留片刻后整张卡向上滑出画面。
   const COMPLETION_FX_GLOW_MS = 720;
   const COMPLETION_FX_SLIDE_MS = 300;
@@ -2080,7 +2080,7 @@ function createRenderer(ctx) {
     });
   }
 
-  // [CHG-20261221-TUTORIAL] 新手关提示条：第一步教“点击串糖葫芦”，点击成功立即切到第二步；
+  // [2026/12/21] 新手关提示条：第一步教“点击串糖葫芦”，点击成功立即切到第二步；
   // 第二步教“拖动到上方订单卡完成串糖葫芦”，拖动成功立即收起，不再停留完成提示。
   function drawTutorialBanner(app, geometry) {
     const tutorial = app.tutorial;
@@ -2097,18 +2097,18 @@ function createRenderer(ctx) {
     } else {
       message = '按住亮着的水果拖动到上方订单卡上，就能串成糖葫芦';
     }
-    const { x, y, w } = geometry.pot;
-    const barW = Math.min(w - 16, 330);
-    const bx = x + (w - barW) / 2;
-    const by = y + 8;
+    const pot = geometry.pot;
+    const barW = Math.min(pot.size - 16, 330);
+    const bx = pot.x + (pot.size - barW) / 2;
+    const by = pot.y + 8;
     ctx.save();
     fillRound(ctx, bx, by, barW, 28, 14, 'rgba(255,251,241,0.94)');
     strokeRound(ctx, bx, by, barW, 28, 14, 'rgba(232,174,74,0.9)', 1.5);
-    text(ctx, message, x + w / 2, by + 14, 10.5, COLORS.ink, 'center', 'bold');
+    text(ctx, message, pot.x + pot.size / 2, by + 14, 10.5, COLORS.ink, 'center', 'bold');
     ctx.restore();
   }
 
-  // [CHG-20261219-DRAG] 拖拽时跟着手指走的水果影子。
+  // [2026/12/19] 拖拽时跟着手指走的水果影子。
   function drawDragGhost(app) {
     const drag = app.drag;
     if (!drag || !app.game) return;

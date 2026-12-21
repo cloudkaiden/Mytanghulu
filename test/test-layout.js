@@ -140,7 +140,7 @@ sizes.forEach(size => {
       nextHit = app.ui.hits.slice().reverse().find(hit => hit.action === 'item' && hit.visiblePoint);
     }
     assert(nextHit, '应找到可点击物品的真实可见点');
-    // CHG-20261216-02：包围盒中心可能被上层覆盖，真实点击必须使用可见点。
+    // [2026/12/16] 包围盒中心可能被上层覆盖，真实点击必须使用可见点。
     assert(nextHit.visiblePoint, `物品${nextId}应有真实可见点`);
     const tapX = nextHit.visiblePoint.x;
     const tapY = nextHit.visiblePoint.y;
@@ -179,7 +179,7 @@ sizes.forEach(size => {
     assert(app.ui.hits.some(hit => hit.action === 'backHome'));
     renderCount += 1;
 
-    // CHG-20261216-01：放弃确认层在四档屏幕上都不能越界，且只保留两个决策按钮。
+    // [2026/12/16] 放弃确认层在四档屏幕上都不能越界，且只保留两个决策按钮。
     game.phase = 'playing';
     game.moves = 1;
     controller.handleAction('backHome');

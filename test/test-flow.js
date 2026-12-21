@@ -127,7 +127,7 @@ function createTestController(options) {
   checks += 1;
 });
 
-// 3-4. CHG-20261216-POT03：问号暗牌已废止；所有水果始终显示真实类型。
+// 3-4. [2026/12/16] 问号暗牌已废止；所有水果始终显示真实类型。
 {
   const game = core.createGame(theme, 'challenge');
   assert(game.items.every(item => item.revealed && !item.faceDown));
@@ -276,7 +276,7 @@ function createTestController(options) {
   checks += 1;
 });
 
-// 9. CHG-20261216-01：进行中重开/返回先确认；弹窗屏蔽底层操作，取消后保留原局。
+// 9. [2026/12/16] 进行中重开/返回先确认；弹窗屏蔽底层操作，取消后保留原局。
 {
   const t = createTestController();
   t.controller.startMode('practice');
@@ -308,8 +308,8 @@ function createTestController(options) {
   checks += 1;
 }
 
-// 10. CHG-20261216-01：开局和结算跳转后的同点补发都不能穿透到新牌局。
-// CHG-20261216-HANDOFF02：抖音模拟器实测“进入挑战/再玩一次”后约 347–366ms
+// 10. [2026/12/16] 开局和结算跳转后的同点补发都不能穿透到新牌局。
+// [2026/12/16] 抖音模拟器实测“进入挑战/再玩一次”后约 347–366ms
 // 仍会收到同坐标事件，旧的 300ms 保护窗外会误拿一颗水果，这里固定覆盖 360ms。
 {
   const t = createTestController();

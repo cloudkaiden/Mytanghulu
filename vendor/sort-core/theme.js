@@ -26,7 +26,7 @@ module.exports = {
     banana: { name: '香蕉', color: '#D8B84E', textColor: '#3D3420', channel: 'skewer' },
     blueberry: { name: '蓝莓', color: '#536FA6', textColor: '#FFFFFF', channel: 'skewer' },
     pineapple: { name: '菠萝块', color: '#E5B93F', textColor: '#4B351B', channel: 'skewer' },
-    // CHG-20261219-LAYERS：深水区新增水果，只在靠后的复杂订单里出现。
+    // [2026/12/19] 深水区新增水果，只在靠后的复杂订单里出现。
     // 正式图均已入库：圣女果/芒果/桑葚/杨桃（batch 5520）+ 火龙果/黄桃/紫葡萄/梨子/哈密瓜（batch 3682）
     // + 西瓜/红枣/黄桃重做（batch 8025）。
     // 2026-12-21 用户定稿：保留圣女果/桑葚/芒果，火龙果改去皮果肉，去掉柠檬/桃子，
@@ -122,7 +122,7 @@ module.exports = {
       maxSkewerUnits: 6,
       activeContainersPerChannel: 3,
       previewPerChannel: 2,
-      // CHG-20261219-LAYERS：正式关“一锅到底、上简下难”的 70 单 / 322 件深锅，按 6 层非线性递进。
+      // [2026/12/19] 正式关“一锅到底、上简下难”的 70 单 / 322 件深锅，按 6 层非线性递进。
       // 队列顺序 = 订单从易到难出现的顺序，initPot 会把队首水果抛在锅最上层、队尾复杂单压到锅底：
       //   L1 顶层·热身（第1-12单，41件）：只有山楂/葡萄/草莓/橘子/香蕉 5 种熟面孔的单种 3-4 件单，
       //      像抓大鹅前几关一样一眼能串、一路顺手清空；

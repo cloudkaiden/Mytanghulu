@@ -189,7 +189,7 @@ function tapVisibleItem(controller, app, predicate) {
   assert(Math.abs(event.to.x - expected.x) < 0.001);
   assert(Math.abs(event.to.y - expected.y) < 0.001);
   assert(!game.active.skewer.includes(containerId), '原订单应已完成并移出活动队列');
-  // [CHG-20261219-COMPLETEFX] 完成后要留一张金光反馈卡在原位置，而不是立刻凭空消失。
+  // [2026/12/19] 完成后要留一张金光反馈卡在原位置，而不是立刻凭空消失。
   assert(app.completionFx && app.completionFx.length === 1, '完成后应有一张完成反馈卡');
   assert.strictEqual(app.completionFx[0].slotIndex, 0);
   assert.strictEqual(app.completionFx[0].capacity, 3);
@@ -211,7 +211,7 @@ function tapVisibleItem(controller, app, predicate) {
   checks += 1;
 }
 
-// [CHG-20261219-DRAG] 拖到指定订单卡上：直接串给这一单，并推进新手教程的“拖动”步骤。
+// [2026/12/19] 拖到指定订单卡上：直接串给这一单，并推进新手教程的“拖动”步骤。
 {
   const { controller, app, game } = startPractice();
   assert.strictEqual(app.tutorial.tapDone, false);
@@ -240,7 +240,7 @@ function tapVisibleItem(controller, app, predicate) {
   checks += 1;
 }
 
-// [CHG-20261219-DRAG] 拖出锅外又拖回锅里松手：出锅已锁死，仍按出锅处理；锅内小幅拖动松手=取消。
+// [2026/12/19] 拖出锅外又拖回锅里松手：出锅已锁死，仍按出锅处理；锅内小幅拖动松手=取消。
 {
   const { controller, app, game } = startPractice();
   const board = app.boardRect;

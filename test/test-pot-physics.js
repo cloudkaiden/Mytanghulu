@@ -110,14 +110,23 @@ for (const mode of ['practice', 'challenge']) {
   checks += 1;
 }
 
-// 颠锅：冲量改变速度，随后位置明显变化；次数限制仍由共享规则处理。
+// 颠锅：冲量改变速度，同时随机微调最上层几颗水果的 z；随后位置明显变化。
 {
   const game = makeGame('practice');
   const body = game.items[0].potBody;
   const before = { x: body.x, y: body.y, vz: body.vz };
+  const topItems = game.items
+    .filter(item => item.status === 'pile' && item.potBody)
+    .sort((a, b) => a.potBody.z - b.potBody.z)
+    .slice(0, 6);
+  const topZBefore = new Map(topItems.map(item => [item.id, item.potBody.z]));
   const result = core.shakeBoard(game, 7788);
   assert.strictEqual(result.ok, true);
   assert(body.vz < before.vz, '颠锅应沿 -Z 把水果抛向镜头');
+  assert(
+    topItems.some(item => Math.abs(item.potBody.z - topZBefore.get(item.id)) > 1e-9),
+    '颠锅应随机改动最上层几颗水果的 z',
+  );
   for (let i = 0; i < 30; i += 1) core.update(game, 1 / 60);
   assert(body.x !== before.x || body.y !== before.y);
   checks += 1;
@@ -170,7 +179,7 @@ for (const mode of ['practice', 'challenge']) {
   checks += 1;
 }
 
-// CHG-20261219-LAYERS：上简下难——队首简单订单的水果平均深度要高于队尾复杂订单。
+// [2026/12/19] 上简下难——队首简单订单的水果平均深度要高于队尾复杂订单。
 // z 越小离镜头越近（越靠上）；简单单水果要更靠上，复杂单压得更深。
 {
   const game = makeGame('challenge');

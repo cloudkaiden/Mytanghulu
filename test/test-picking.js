@@ -59,7 +59,7 @@ function addCard(game, id, x, y, z, rotation) {
   };
 }
 
-// CHG-20261216-02：窄边可见即可拿，但被覆盖的点绝不能选到下面的牌。
+// [2026/12/16] 窄边可见即可拿，但被覆盖的点绝不能选到下面的牌。
 {
   const game = blankGame();
   addCard(game, 0, 0.2, 0.3, 1);
@@ -144,7 +144,7 @@ for (const mode of ['practice', 'challenge']) {
   checks += 1;
 }
 
-// CHG-20261216-02：不能只用无坐标 clickItem 按 solution 通关。
+// [2026/12/16] 不能只用无坐标 clickItem 按 solution 通关。
 // 每个 solution 目标都必须找到当前真实可见点，并通过该坐标完成整局。
 for (const mode of ['practice', 'challenge']) {
   for (const seed of [7919, 20261216, 20261221]) {
@@ -210,7 +210,7 @@ for (const mode of ['practice', 'challenge']) {
   }
 }
 
-// CHG-20261216-02：订单队列异常只能修复数据，不能把已完成订单重新塞回队列。
+// [2026/12/16] 订单队列异常只能修复数据，不能把已完成订单重新塞回队列。
 {
   const game = core.createGame(theme, 'practice', 7919);
   const originalOrder = game.pending[CHANNEL].slice();

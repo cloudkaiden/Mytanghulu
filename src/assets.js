@@ -1,11 +1,11 @@
 'use strict';
 
-// [CHG-20261216-ART04 | 2026-12-16 | 单果与竹签正式资源入库]
+// [2026/12/16] 单果与竹签正式资源入库
 // 原行为：所有水果由 Canvas 几何图形临时绘制。
 // 新行为：按 asset-manifest.json 的稳定 assetId 加载已抠图、统一尺寸的 PNG。
 // 加载失败、未加载完成或 Node 测试环境均返回 null，由 render.js 使用原几何回退。
 // 注意：所有图片均在原始高分辨率格图完成背景分离后，再降采样到统一画布。
-// [CHG-20261216-UI04 | 2026-12-16] 扩大接入：按钮、工具、托盘、订单纸底和场景图；
+// [2026/12/16] 扩大接入：按钮、工具、托盘、订单纸底和场景图；
 // 未通过质量门禁的特效/错误订单图仍不加载，继续使用程序化表现。
 
 const FRUIT_FILES = {
@@ -18,15 +18,15 @@ const FRUIT_FILES = {
   banana: 'fruits/fruit_banana.png',
   blueberry: 'fruits/fruit_blueberry.png',
   pineapple: 'fruits/fruit_pineapple.png',
-  // CHG-20261219-BATCH5520：圣女果/芒果/杨桃/桑葚正式图入库（本体+糖衣）。
+  // [2026/12/19] 圣女果/芒果/杨桃/桑葚正式图入库（本体+糖衣）。
   // IMAGE_FILES 会根据 FRUIT_FILES 自动登记 fruit.<type> 与 syrup.<type>。
   cherry_tomato: 'fruits/fruit_cherry_tomato.png',
   mango: 'fruits/fruit_mango.png',
   starfruit: 'fruits/fruit_starfruit.png',
   mulberry: 'fruits/fruit_mulberry.png',
-  // CHG-20261221-BATCH3682：深水区新水果正式图入库。
+  // [2026/12/21] 深水区新水果正式图入库。
   dragonfruit: 'fruits/fruit_dragonfruit.png',
-  // CHG-20261219-BATCH8025：黄桃改为去皮1/4球去核中空（同名覆盖）；新增西瓜、红枣。
+  // [2026/12/19] 黄桃改为去皮1/4球去核中空（同名覆盖）；新增西瓜、红枣。
   yellow_peach: 'fruits/fruit_yellow_peach.png',
   purple_grape: 'fruits/fruit_purple_grape.png',
   pear: 'fruits/fruit_pear.png',
@@ -57,7 +57,7 @@ const IMAGE_FILES = {
   }, {}),
   'scene.boss_point': 'scene/boss_point.png',
   'pot.syrup_surface': 'scene/pot_syrup_surface.png',
-  // CHG-20261218-POTRIPPLE：捞取点的糖浆涟漪，5 帧扩散序列。
+  // [2026/12/18] 捞取点的糖浆涟漪，5 帧扩散序列。
   // 第 1 帧的键不带帧号，和素材审计脚本的加载键规则保持一致。
   'fx.syrup_ripple.one-shot': 'feedback/fx_syrup_ripple_one-shot_00.png',
   'fx.syrup_ripple.one-shot.1': 'feedback/fx_syrup_ripple_one-shot_01.png',
@@ -73,13 +73,13 @@ const IMAGE_FILES = {
   'background.home': 'backgrounds/background_home.jpg',
   'background.play': 'backgrounds/background_play.jpg',
   'tray.panel': 'tray/tray_panel.png',
-  // CHG-20261216-HANDOFF01：原登记键 order.card.empty 与 art-assets 的
+  // [2026/12/16] 原登记键 order.card.empty 与 art-assets 的
   // order.card.current/empty 不一致，形成孤立加载项；现改为清单稳定键。
   // 当前仍无绘制请求，因此只是修正对账名称，不改变现有游戏画面。
   'order.card.current.empty': 'orders/order_card_current_empty.png',
   'order.card.pending': 'orders/order_card_pending.png',
   'ui.panel.modal': 'ui/ui_panel_modal.png',
-  // CHG-20261216-BUTTON01：三套 AI 按钮底图中央带白勾/星星，且比例不适合直接拉伸。
+  // [2026/12/16] 三套 AI 按钮底图中央带白勾/星星，且比例不适合直接拉伸。
   // 操作按钮改由 render.js 绘制统一的三档立体样式；旧文件保留在 assets/generated，
   // 但不再预加载，避免下载后又被覆盖。工具自身的 normal/pressed/disabled 图标仍使用。
   'ui.icon.lock': 'ui/ui_icon_lock.png',

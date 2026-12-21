@@ -101,7 +101,7 @@ function totalRemaining(container) {
 }
 
 // 返回 canonical 顺序下的每一格。
-// [CHG-20261219-BOTTOMUP] 已串到哪几格改由 placements 的 unitIndex 判定：
+// [2026/12/19] 已串到哪几格改由 placements 的 unitIndex 判定：
 // 因为现在严格从最下面往上串，同一种水果最先串上的其实是靠下的那一格，
 // 不能再按“该种水果已交了几颗”去猜是哪几格。
 function buildSkewerSlots(container, itemTypes) {

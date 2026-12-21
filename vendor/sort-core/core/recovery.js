@@ -1,6 +1,6 @@
 'use strict';
 
-// [CHG-20261216-02 | 2026-12-16 | 第二批：订单一致性与系统软锁恢复]
+// [2026/12/16] 第二批：订单一致性与系统软锁恢复
 // 这里处理“数据损坏/队列断档/没有可点物品”等系统异常，不处理七格被合法占满的失败。
 // 正常容器完成后 filled === capacity 且已离开 active/pending，绝不能重新加入队列。
 function repairOrderQueues(game) {
@@ -78,7 +78,7 @@ function hasAnyVisibleMove(game, pickingApi, isExposed) {
     return true;
   }
   const pileItems = game.items.filter(item => item.status === 'pile');
-  // CHG-20261216-02：没有场上牌不等于“有可拿动作”，但也绝不能按无牌软锁应急展开。
+  // [2026/12/16] 没有场上牌不等于“有可拿动作”，但也绝不能按无牌软锁应急展开。
   // 例如七格已满、剩余物品全在槽内时，应走正常 lost，而不是系统恢复。
   if (pileItems.length === 0) {
     return true;

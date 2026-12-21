@@ -8,18 +8,18 @@ const services = require('./services');
 const { createSkewerAnimator, pointOnSkewer } = require('./skewer-animation');
 const { createCustomerShow, customerForOrder, orderIndex } = require('./customers');
 
-// [CHG-20261216-01 | 2026-12-16 | 第一批：统一触摸防穿透]
+// [2026/12/16] 第一批：统一触摸防穿透
 // 原实现只过滤 30ms 内、2px 内的同点事件。抖音模拟器实测“开始挑战”后约 65ms
 // 又收到同坐标 touchstart，旧规则拦不住。现与花店统一：普通补发 120ms/6px，
 // 界面切换后的前段时间对同点附近事件加强防护；不同位置的快速连点不受影响。
 const DUPLICATE_TOUCH_MS = 120;
-// [CHG-20261216-HANDOFF02] 模拟器实测结算按钮的同点补发最晚约 366ms 才到，
+// [2026/12/16] 模拟器实测结算按钮的同点补发最晚约 366ms 才到，
 // 300ms 窗外会误拿新局水果；放宽到 450ms，只限制切换后的同点近坐标事件。
 const TRANSITION_TOUCH_MS = 450;
 const DUPLICATE_TOUCH_DISTANCE = 6;
-// [CHG-20261219-DRAG] 按下后移动超过这个距离才算拖拽；没超过就当普通点击。
+// [2026/12/19] 按下后移动超过这个距离才算拖拽；没超过就当普通点击。
 const DRAG_START_DISTANCE = 8;
-// [CHG-20261219-COMPLETEFX] 完成订单的正反馈总时长：先金光粒子停留，再整张订单卡向上滑出。
+// [2026/12/19] 完成订单的正反馈总时长：先金光粒子停留，再整张订单卡向上滑出。
 const COMPLETION_FX_GLOW_MS = 720;
 const COMPLETION_FX_SLIDE_MS = 300;
 const COMPLETION_FX_TOTAL_MS = COMPLETION_FX_GLOW_MS + COMPLETION_FX_SLIDE_MS;
@@ -48,20 +48,20 @@ function createController(options) {
     touchLog: [],
     lastAcceptedTouch: null,
     lastResult: null,
-    // CHG-20261216-01：返回首页/重开不再立即执行，先显示独立确认弹窗。
+    // [2026/12/16] 返回首页/重开不再立即执行，先显示独立确认弹窗。
     confirm: null,
     transitionAt: 0,
     lastFrameAt: now(),
     skewerAnimations: [],
-    // CHG-20261218-POTRIPPLE：捞起水果时留下的糖浆波纹，渲染层按时间播扩散动画。
+    // [2026/12/18] 捞起水果时留下的糖浆波纹，渲染层按时间播扩散动画。
     potRipples: [],
-    // [CHG-20261219-DRAG] 点击后可拖动水果到指定订单串；drags 相关字段见下方 touch 处理器。
+    // [2026/12/19] 点击后可拖动水果到指定订单串；drags 相关字段见下方 touch 处理器。
     dragCandidate: null,
     drag: null,
     orderCards: {},
-    // [CHG-20261219-TUTORIAL] 新手关（练习串摊）分两步教点击和拖动两种串法。
+    // [2026/12/19] 新手关（练习串摊）分两步教点击和拖动两种串法。
     tutorial: null,
-    // [CHG-20261219-COMPLETEFX] 刚串好的订单先播金光+滑出再退场，不让卡片凭空消失。
+    // [2026/12/19] 刚串好的订单先播金光+滑出再退场，不让卡片凭空消失。
     completionFx: [],
   };
   const animator = createSkewerAnimator({ now });
@@ -83,7 +83,7 @@ function createController(options) {
     app.toast = { message, until: now() + (duration || 1500) };
   }
 
-  // [CHG-20261219-TUTORIAL] 新手关提示：找一颗“下一颗就能串上去”且看得清的水果，给提示圈。
+  // [2026/12/19] 新手关提示：找一颗“下一颗就能串上去”且看得清的水果，给提示圈。
   function tutorialHintItem(game) {
     if (!game || game.phase !== 'playing') return null;
     const nextTypes = new Set();
@@ -117,7 +117,7 @@ function createController(options) {
     game.hintId = tutorialHintItem(game);
   }
 
-  // [CHG-20261219-DRAG] 拖拽相关：点在水果上先记成候选，移动超过 8px 才真正开始拖。
+  // [2026/12/19] 拖拽相关：点在水果上先记成候选，移动超过 8px 才真正开始拖。
   // 出锅的判定 = 拖拽点到达/越过锅口边缘（与锅面裁剪半径一致）；一旦出锅就锁住，不能收回锅里。
   function findPotItemAt(x, y) {
     const game = app.game;
@@ -278,7 +278,7 @@ function createController(options) {
     app.skewerAnimations = [];
     app.potRipples = [];
     customerShow.reset();
-    // CHG-20261216-01：不能清空 lastAcceptedTouch，否则开局按钮的补发事件会绕过防穿透。
+    // [2026/12/16] 不能清空 lastAcceptedTouch，否则开局按钮的补发事件会绕过防穿透。
     app.transitionAt = now();
     app.lastFrameAt = now();
     if (app.tutorial) {
@@ -316,7 +316,7 @@ function createController(options) {
     app.save = loadSave();
   }
 
-  // CHG-20261216-01：有拿取记录的进行中对局不能因误触立即丢失；
+  // [2026/12/16] 有拿取记录的进行中对局不能因误触立即丢失；
   // 零步对局、失败和胜利结算仍沿用原流程，不额外增加一次确认。
   function requestBackHome() {
     if (app.game && app.game.phase === 'playing' && app.game.moves > 0) {
@@ -474,7 +474,7 @@ function createController(options) {
       return result;
     }
 
-    // CHG-20261218-POTRIPPLE：成功捞起时记下玩家点中的位置，锅内糖浆就在那里泛起一圈波纹。
+    // [2026/12/18] 成功捞起时记下玩家点中的位置，锅内糖浆就在那里泛起一圈波纹。
     // 触摸会带归一化坐标 clickPoint；没有坐标的调用就用这颗水果在锅里的位置。
     const pickedFruit = game.items[itemId];
     const rippleX = clickPoint && Number.isFinite(clickPoint.x)
@@ -489,7 +489,7 @@ function createController(options) {
       app.potRipples.shift();
     }
 
-    // CHG-20261219-BOTTOMUP：糖葫芦要从最下面往上串。点到的水果没被穿走、
+    // [2026/12/19] 糖葫芦要从最下面往上串。点到的水果没被穿走、
     // 又确实有订单在等它时，提醒玩家先串哪一颗，以及乱放会占托盘。
     if (pickedFruit && pickedFruit.status === 'slot') {
       const blocked = core.describeOrderBlock(game, pickedFruit.type);
@@ -499,7 +499,7 @@ function createController(options) {
       }
     }
 
-    // [CHG-20261219-TUTORIAL] 新手关：点击把水果串上去记“点击学会了”；
+    // [2026/12/19] 新手关：点击把水果串上去记“点击学会了”；
     // 拖到指定的订单串子上串成功记“拖动学会了”。两样都学会就收起教程。
     if (app.tutorial && game.modeKey === 'practice') {
       const threaded = pickedFruit && pickedFruit.status === 'done';
@@ -527,7 +527,7 @@ function createController(options) {
       app.celebration = { until: now() + 1000, skewers: game.completedContainers };
       showToast('一串收好啦', 850);
 
-      // [CHG-20261219-COMPLETEFX] 记下这次刚完成的订单卡（原来在第几个位置、配方是什么），
+      // [2026/12/19] 记下这次刚完成的订单卡（原来在第几个位置、配方是什么），
       // 渲染层先在原位播放金光粒子，再把整张卡向上滑出，避免“啪”一下凭空消失。
       const completedIds = [];
       events.forEach(event => {
@@ -588,7 +588,7 @@ function createController(options) {
       return;
     }
 
-    // CHG-20261216-01：确认弹窗打开后，底层所有 action 都不再分发。
+    // [2026/12/16] 确认弹窗打开后，底层所有 action 都不再分发。
     if (app.confirm) {
       if (action === 'confirmAccept') {
         acceptConfirm();
@@ -626,7 +626,7 @@ function createController(options) {
     }
 
     if (action === 'item') {
-      // CHG-20261216-02：payload 可为 { id, point }。真实触摸必须携带归一化坐标，
+      // [2026/12/16] payload 可为 { id, point }。真实触摸必须携带归一化坐标，
       // 不能再用整张未旋转矩形热区中心代替玩家实际点中的可见位置。
       if (payload && typeof payload === 'object') {
         handleItem(payload.id, payload.point);
@@ -719,7 +719,7 @@ function createController(options) {
     } else {
       app.customerSpeech = null;
     }
-    // CHG-20261218-POTRIPPLE：波纹超过 700ms 就过期清掉。
+    // [2026/12/18] 波纹超过 700ms 就过期清掉。
     if (app.potRipples.length) {
       app.potRipples = app.potRipples.filter(ripple => at - ripple.startedAt < 700);
     }
@@ -774,7 +774,7 @@ function createController(options) {
       return hit;
     }
 
-    // CHG-20261216-02：宁可返回 null，也不猜一个附近物品。点空不扣托盘、不计 invalidClicks。
+    // [2026/12/16] 宁可返回 null，也不猜一个附近物品。点空不扣托盘、不计 invalidClicks。
     if (app.game && app.game.phase === 'playing' && (app.game.picking === 'visible-region' || app.game.picking === 'pot-physics') && app.boardRect) {
       const board = app.boardRect;
       if (x >= board.x && x <= board.x + board.w && y >= board.y && y <= board.y + board.h) {

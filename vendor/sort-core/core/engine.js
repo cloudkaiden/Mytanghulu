@@ -27,7 +27,7 @@ function createGame(theme, modeKey, seedOverride) {
     });
   }
 
-  // [CHG-20261216-01 | 2026-12-16 | 第一批：初始暗牌修复]
+  // [2026/12/16] 第一批：初始暗牌修复
   // 原因：原实现在对象字面量后直接 return，后面的 revealExposedItems(game) 永远不执行。
   // 复现：糖葫芦练习种子 7919 的 9 号牌、花店练习同种子的 9/12 号牌，初始已露出却显示背面。
   // 原行为：新项目在 startMode 中各自补翻，旧屋遗漏，导致三个工程初始表现不一致。
@@ -100,7 +100,7 @@ function isExposed(game, itemId) {
   if (!item || item.status !== 'pile') {
     return false;
   }
-  // CHG-20261216-02：isExposed 只表达“几何上已无覆盖”，自动翻牌也依赖它。
+  // [2026/12/16] isExposed 只表达“几何上已无覆盖”，自动翻牌也依赖它。
   // 暗牌能否直接拾取由 clickItem 的 revealed 分支单独判断，不能在这里提前返回，
   // 否则 revealExposedItems 会把已无覆盖的暗牌永远判定为未露出。
   for (let i = 0; i < game.items.length; i += 1) {
@@ -133,7 +133,7 @@ function exposedItems(game) {
   return game.items.filter(item => isExposed(game, item.id));
 }
 
-// [CHG-20261219-BOTTOMUP] 从下往上串：只有“下一颗就该串它”的订单，
+// [2026/12/19] 从下往上串：只有“下一颗就该串它”的订单，
 // 才算现在需要这颗水果；还轮不到的水果先留在托盘里等。
 function findActiveContainerForType(game, type) {
   if (game.rule !== 'container') {
@@ -190,7 +190,7 @@ function saveHistory(game) {
     slots: game.slots.slice(),
     statuses: game.items.map(item => item.status),
     revealed: game.items.map(item => item.revealed !== false),
-    // CHG-20261216-POT03：撤销必须同时恢复刚体位置和速度，否则水果会从撤销前的位置继续运动。
+    // [2026/12/16] 撤销必须同时恢复刚体位置和速度，否则水果会从撤销前的位置继续运动。
     potBodies: game.picking === 'pot-physics' ? pot.snapshot(game) : null,
     filled: Object.keys(game.containers).map(id => game.containers[id].filled),
     delivered: Object.keys(game.containers).map(id => ({ ...(game.containers[id].delivered || {}) })),
@@ -315,13 +315,13 @@ function ensureContainerProgress(game, container) {
 }
 
 // 订单容器：按床面从旧到新的顺序，把同类物品送入当前容器。
-// [CHG-20261219-BOTTOMUP] 串糖葫芦必须从最下面往上串：
+// [2026/12/19] 串糖葫芦必须从最下面往上串：
 //   1. 每个订单只能先串“最下面还没串的那一格”要求的水果，顺序不对的水果留在托盘；
 //   2. 好几个客人都要同一种水果时，优先串给剩下水果最少（最快做完）的那一单，
 //      一样多就往左边一单放。
 function drainContainers(game) {
   let moved = 0;
-  // CHG-20261216-SKEWER01：仅记录本次实际消耗顺序供表现层播放穿串动画。
+  // [2026/12/16] 仅记录本次实际消耗顺序供表现层播放穿串动画。
   // 它不参与规则判定，也不进入撤销历史；itemId/containerId/slotIndex 与真实状态变化一致。
   game.lastDrain = [];
 
@@ -411,7 +411,7 @@ function checkLose(game) {
   return false;
 }
 
-// CHG-20261216-02：仅处理系统软锁。正常七格满仍由 checkLose 判负，不能自动消除。
+// [2026/12/16] 仅处理系统软锁。正常七格满仍由 checkLose 判负，不能自动消除。
 // 应急展开保持 ID、类型、z、solution、槽位和订单不变，只把剩余牌平移到互不重叠的诊断网格。
 function recoverSystemSoftLock(game) {
   if (game.phase !== 'playing') {
@@ -449,7 +449,7 @@ function recoverSystemSoftLock(game) {
   return diagnosis;
 }
 
-// [CHG-20261219-DRAG] 玩家把水果拖到指定订单串子上时，只允许直接串给这一单：
+// [2026/12/19] 玩家把水果拖到指定订单串子上时，只允许直接串给这一单：
 // 必须正好是这单“从下往上下一颗该串”的水果，顺序/种类不对就返回 null，退回普通出锅处理。
 function placeItemInContainer(game, itemId, containerId) {
   if (game.rule !== 'container' || !containerId) return null;
@@ -507,7 +507,7 @@ function clickItem(game, itemId, clickPoint, options) {
     return { ok: false, reason: 'unavailable' };
   }
 
-  // CHG-20261216-02：visible-region 只校验本次真实点击点是否可见；
+  // [2026/12/16] visible-region 只校验本次真实点击点是否可见；
   // 测试和撤销等无坐标调用仍要求 isExposed，保留按 solution 通关的确定性。
   if (game.picking === 'visible-region' && clickPoint) {
     if (item.revealed === false || !picking.itemContainsPoint(item, clickPoint.x, clickPoint.y)) {
@@ -521,7 +521,7 @@ function clickItem(game, itemId, clickPoint, options) {
       return { ok: false, reason: 'blocked', topItemId: hit ? hit.id : null };
     }
   } else if (game.picking !== 'pot-physics' && !isExposed(game, itemId)) {
-    // CHG-20261216-POT03：无坐标调用只供规则回归/内部求解；真实触摸必须走上面的坐标分支。
+    // [2026/12/16] 无坐标调用只供规则回归/内部求解；真实触摸必须走上面的坐标分支。
     // 锅物理的 z 不再代表屏幕前后层级，不能继续用旧矩形 isExposed 阻止内部测试路径。
     game.invalidClicks += 1;
     game.lastAction = { type: 'blocked', itemId };
@@ -537,7 +537,7 @@ function clickItem(game, itemId, clickPoint, options) {
 
   const beforeCleared = game.cleared;
   const beforeGroups = game.completedGroups;
-  // [CHG-20261219-DRAG] 拖到指定串子：先尝试穿进玩家指定的那一单；
+  // [2026/12/19] 拖到指定串子：先尝试穿进玩家指定的那一单；
   // 不匹配/轮不到就按普通出锅处理（自动分配或进托盘）。
   const direct = opt.containerId ? placeItemInContainer(game, itemId, opt.containerId) : null;
   drainSlots(game);
@@ -556,7 +556,7 @@ function clickItem(game, itemId, clickPoint, options) {
     return { ok: true, sorted, completed, targeted, won: true, lost: false, systemRecovery: null };
   }
 
-  // CHG-20261216-02：先判断七格正常失败，再处理系统软锁。
+  // [2026/12/16] 先判断七格正常失败，再处理系统软锁。
   // 原顺序在“无场上牌、槽位满”时会误触发应急展开，违反“正常失败不自动救场”。
   const lost = checkLose(game);
   const systemRecovery = lost ? null : recoverSystemSoftLock(game);
@@ -568,7 +568,7 @@ function useHint(game) {
     return null;
   }
 
-  // CHG-20261216-02：visible-region 的提示必须能找到真实可见坐标。
+  // [2026/12/16] visible-region 的提示必须能找到真实可见坐标。
   // 只完全露出、但采样不到可见点的极端重叠牌不作为提示目标。
   const available = game.items.filter(item => (
     item.status === 'pile'
