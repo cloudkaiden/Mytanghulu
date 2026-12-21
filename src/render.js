@@ -799,6 +799,96 @@ function createRenderer(ctx) {
     });
   }
 
+  // 启动画面：游戏名称、“进入游戏”按钮、健康游戏忠告、适龄提示与隐私指引入口。
+  // 软著补正要求文档能体现游戏健康忠告与完整流程，因此放在首页之前作为首屏。
+  function drawSplash(app, ui, W, H, top, bottom) {
+    drawBackground(W, H, true, app);
+    drawLights(W, top);
+
+    const compact = H < 640;
+    const footerH = compact ? 152 : 162;
+    const footerY = bottom - footerH;
+    const titleSize = compact ? 30 : Math.min(42, Math.round(W * 0.1));
+    const titleY = top + (compact ? 46 : 78);
+    const subtitleY = titleY + (compact ? 26 : 34);
+
+    text(ctx, '消消糖葫芦', W / 2, titleY, titleSize, COLORS.cream, 'center', 'bold');
+    text(ctx, '从果堆里找出订单水果，按单穿成糖葫芦', W / 2, subtitleY, compact ? 12 : 13, '#D9BDA6', 'center');
+
+    const artScale = compact ? 0.86 : Math.min(1.2, W / 330);
+    const artSize = 92 * artScale;
+    const btnW = Math.min(260, W - 64);
+    const btnH = compact ? 50 : 56;
+    const gap = compact ? 14 : 20;
+    const regionTop = subtitleY + (compact ? 16 : 24);
+    const regionBottom = footerY - 12;
+    const contentH = artSize + gap + btnH;
+    const contentTop = Math.max(regionTop, regionTop + (regionBottom - regionTop - contentH) / 2);
+    const artCenterY = contentTop + artSize / 2;
+    const btnY = contentTop + artSize + gap;
+
+    drawTanghulu(W / 2, artCenterY, artScale, 'hawthorn', 3, app);
+
+    drawButton(ui, (W - btnW) / 2, btnY, btnW, btnH, '进入游戏', 'enterGame', null, {
+      buttonSet: 'primary',
+      fontSize: compact ? 18 : 20,
+      radius: 16,
+    });
+
+    fillRound(ctx, 16, footerY, W - 32, footerH, 15, 'rgba(255,247,232,0.09)');
+    text(ctx, '健康游戏忠告', W / 2, footerY + 16, 12, COLORS.gold, 'center', 'bold');
+    const advice = [
+      '抵制不良游戏，拒绝盗版游戏。',
+      '注意自我保护，谨防受骗上当。',
+      '适度游戏益脑，沉迷游戏伤身。',
+      '合理安排时间，享受健康生活。',
+    ];
+    advice.forEach((line, index) => {
+      text(ctx, line, W / 2, footerY + 35 + index * 14, 10.5, '#E7D3BD', 'center');
+    });
+    text(ctx, '适龄提示：本游戏适合 8 周岁及以上用户使用', W / 2, footerY + 94, 10, '#D9BDA6', 'center');
+
+    drawButton(ui, 28, footerY + 106, 112, 40, '隐私指引', 'openPrivacy', null, {
+      buttonSet: 'secondary',
+      fontSize: 13,
+      radius: 11,
+    });
+    text(ctx, '消消糖葫芦游戏软件 V1.0', W - 28, footerY + 126, 10, '#CBB59F', 'right');
+  }
+
+  // 隐私指引弹窗：单机游戏不收集个人信息、本地存档说明与未成年人提示。
+  function drawPrivacyModal(app, ui, W, H) {
+    drawModalMask(W, H);
+    const w = Math.min(336, W - 32);
+    const h = 330;
+    const x = (W - w) / 2;
+    const y = Math.max(44, (H - h) / 2);
+
+    fillRound(ctx, x, y, w, h, 22, COLORS.cream);
+    text(ctx, '隐私指引', x + w / 2, y + 34, 20, COLORS.ink, 'center', 'bold');
+
+    const lines = [
+      '本游戏为单机休闲游戏，',
+      '不收集、不上传任何个人信息。',
+      '仅在设备本地保存游戏进度（练习完成状态、',
+      '各模式最佳成绩），用于记录成绩与解锁模式，',
+      '不会向第三方提供。',
+      '本版本不含广告、第三方数据统计或分享组件。',
+      '本游戏适合 8 周岁及以上用户使用，',
+      '未成年人请在家长监护下适度游戏。',
+      '如对隐私保护有疑问，可通过抖音小游戏平台',
+      '内开发者联系方式反馈。',
+    ];
+    lines.forEach((line, index) => {
+      text(ctx, line, x + 24, y + 64 + index * 18, 11, COLORS.muted, 'left');
+    });
+
+    drawButton(ui, x + 24, y + h - 64, w - 48, 44, '我知道了', 'closePrivacy', null, {
+      buttonSet: 'primary',
+      fontSize: 15,
+    });
+  }
+
   function drawHome(app, ui, W, H, top, bottom) {
     drawBackground(W, H, true, app);
     drawLights(W, top);
@@ -2084,7 +2174,15 @@ function createRenderer(ctx) {
     ctx.setTransform(app.layout.dpr || 1, 0, 0, app.layout.dpr || 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    if (app.screen === 'home' || !app.game) {
+    if (app.screen === 'splash') {
+      const top = app.layout.safeTop;
+      const bottom = H - app.layout.safeBottom;
+      drawSplash(app, ui, W, H, top, bottom);
+      if (app.privacyOpen) {
+        ui.hits.length = 0;
+        drawPrivacyModal(app, ui, W, H);
+      }
+    } else if (app.screen === 'home' || !app.game) {
       const top = app.layout.safeTop;
       const bottom = H - app.layout.safeBottom;
       drawHome(app, ui, W, H, top, bottom);

@@ -58,6 +58,11 @@ function collectRenderedAssetRequests() {
   };
   const render = createRenderer(makeContext());
 
+  render(app); // 启动画面（进入游戏、健康游戏忠告、隐私指引）。
+  controller.handleAction('openPrivacy');
+  render(app); // 隐私指引弹窗。
+  controller.handleAction('closePrivacy');
+  controller.handleAction('enterGame');
   render(app); // 首页，挑战未解锁也渲染锁定态。
   app.save.practiceCompleted = true;
   render(app); // 首页，挑战可开始。
@@ -225,7 +230,7 @@ const orphanLoaderKeys = [...registered].filter(key => !rows.some(row => row.loa
 const report = {
   schemaVersion: 1,
   date: '2026-12-16',
-  scope: '92项 art-assets 及其 variant/frame；绘制审计覆盖首页、对局、工具禁用、失败、胜利和确认状态。',
+  scope: '92项 art-assets 及其 variant/frame；绘制审计覆盖启动画面、隐私指引、首页、对局、工具禁用、失败、胜利和确认状态。',
   notes: [
     'used 表示代码在至少一个已审计状态请求该图，不代表所有状态都已人工目视验收。',
     'loaded-not-drawn 不等于文件无用；可能是预加载后供特定状态使用，但当前没有该状态或没有接线。',

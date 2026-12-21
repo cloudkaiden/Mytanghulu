@@ -40,7 +40,7 @@ let checks = 0;
   checks += 1;
 }
 
-// 2. 订单总量与占格：苹果1件但占2格；3件新手单不放苹果。
+// 2. 订单总量与占格：大果占2格，每张订单只需满足 3~6 格总占位；不再限制每单大果数量。
 {
   for (const modeKey of Object.keys(theme.modes)) {
     const mode = theme.modes[modeKey];
@@ -51,8 +51,7 @@ let checks = 0;
       const summary = recipes.summarizeRecipe(entries, theme.itemTypes);
       assert(summary.units >= 3 && summary.units <= 6, `${modeKey} 第${index + 1}单占格异常`);
       assert(summary.capacity >= 3, '不能少于3件');
-      if (summary.capacity === 3) assert(!raw.apple, '3件新手单不能放苹果');
-      if (raw.apple) assert.strictEqual(raw.apple, 1);
+      if (summary.units === 3) assert(!raw.apple, '3格单不能放苹果');
       distribution[summary.units] = (distribution[summary.units] || 0) + 1;
       total += summary.capacity;
     });
@@ -64,6 +63,34 @@ let checks = 0;
   }
   const practice = core.createGame(theme, 'practice');
   assert.strictEqual(practice.containers.c5.units, 5, '苹果2格 + 山楂3格');
+  checks += 1;
+}
+
+// 2.1 去掉大果每单最多 1 个的限制：同一单可放多个同种/不同种大果，只要不超过 6 格（最多 3 个）。
+{
+  const multiBigMode = {
+    ...theme.modes.practice,
+    piles: 4,
+    orderQueue: [
+      { apple: 2, pear: 1 },
+      { watermelon: 3 },
+      { starfruit: 2, hawthorn: 2 },
+    ],
+  };
+  core.validateMode(theme, 'practice', multiBigMode);
+  assert.throws(() => core.validateMode(theme, 'practice', {
+    ...theme.modes.practice,
+    orderQueue: [{ apple: 3, hawthorn: 1 }],
+  }), /超过上限/, '超过 6 格仍应被校验拒绝');
+
+  const multiTheme = { ...theme, modes: { ...theme.modes, practice: multiBigMode } };
+  const game = core.createGame(multiTheme, 'practice');
+  assert.strictEqual(game.items.filter(item => item.type === 'apple').length, 2, '允许同一单放 2 个苹果');
+  const firstOrder = game.containers[game.active.skewer[0]];
+  assert.strictEqual(firstOrder.units, 6);
+  const threeWatermelon = game.containers[game.active.skewer[1]];
+  assert.strictEqual(threeWatermelon.units, 6);
+  assert.strictEqual(threeWatermelon.capacity, 3);
   checks += 1;
 }
 

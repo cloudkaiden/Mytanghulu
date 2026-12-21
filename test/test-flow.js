@@ -61,9 +61,18 @@ function createTestController(options) {
   };
 }
 
-// 1. 首页锁定挑战；练习通关后解锁并保存用时和拿取次数。
+// 1. 启动画面（隐私指引/进入游戏）-> 首页锁定挑战；练习通关后解锁并保存用时和拿取次数。
 {
   const t = createTestController();
+  assert.strictEqual(t.app.screen, 'splash');
+  assert.strictEqual(t.app.privacyOpen, false);
+  t.controller.handleAction('openPrivacy');
+  assert.strictEqual(t.app.privacyOpen, true);
+  t.controller.handleAction('enterGame');
+  assert.strictEqual(t.app.screen, 'splash', '隐私指引打开时不能进入游戏');
+  t.controller.handleAction('closePrivacy');
+  assert.strictEqual(t.app.privacyOpen, false);
+  t.controller.handleAction('enterGame');
   assert.strictEqual(t.app.screen, 'home');
   assert.strictEqual(t.controller.startMode('challenge'), false);
   assert.strictEqual(t.app.screen, 'home');
@@ -316,6 +325,11 @@ function createTestController(options) {
     },
   }));
   render(t.app);
+  const enter = t.app.ui.hits.find(entry => entry.action === 'enterGame');
+  assert(enter, '启动画面应有进入游戏按钮');
+  t.controller.tap(enter.x + enter.w / 2, enter.y + enter.h / 2, 900);
+  assert.strictEqual(t.app.screen, 'home');
+  render(t.app);
   const start = t.app.ui.hits.find(entry => entry.action === 'startMode' && entry.payload === 'practice');
   const x = start.x + start.w / 2;
   const y = start.y + start.h / 2;
@@ -335,4 +349,4 @@ function createTestController(options) {
   checks += 1;
 }
 
-console.log(`糖葫芦流程测试通过：${checks} 组检查（解锁、队列、无暗牌、提示、撤销、颠锅、预设复活、存档、确认与防穿透）。`);
+console.log(`糖葫芦流程测试通过：${checks} 组检查（启动画面与隐私指引、解锁、队列、无暗牌、提示、撤销、颠锅、预设复活、存档、确认与防穿透）。`);

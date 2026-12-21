@@ -91,8 +91,8 @@ function validateMode(theme, modeKey, mode) {
       if (summary.capacity < 3 || summary.units < 3) {
         fail(`${modeKey}.orderQueue[${orderIndex}] 至少需要3件水果或3个果位`);
       }
-      if (summary.capacity === 3 && recipe.apple) {
-        fail(`${modeKey}.orderQueue[${orderIndex}] 是3件新手单，不能放苹果`);
+      if (summary.units === 3 && recipe.apple) {
+        fail(`${modeKey}.orderQueue[${orderIndex}] 是3格单，不能放苹果`);
       }
       entries.forEach(entry => {
         const item = theme.itemTypes[entry.type];
@@ -101,9 +101,6 @@ function validateMode(theme, modeKey, mode) {
         }
         if (!isPositiveInteger(entry.count)) {
           fail(`${modeKey}.orderQueue[${orderIndex}].${entry.type} 必须是正整数`);
-        }
-        if (item.maxPerOrder && entry.count > item.maxPerOrder) {
-          fail(`${modeKey}.orderQueue[${orderIndex}] 的 ${entry.type} 超过每单上限 ${item.maxPerOrder}`);
         }
         if (item && item.channel && item.channel !== Object.keys(theme.channels)[0]) {
           fail(`${modeKey} 目前只支持同通道混合订单，${entry.type} 通道不一致`);

@@ -98,6 +98,18 @@ const automation = global.__tanghuluAutomation__;
 drawOneFrame();
 assert(ctx.font.includes("'Douyin Test Cute'"), '首屏文字应使用 tt.loadFont 返回的字体');
 let state = automation.getState();
+assert.strictEqual(state.screen, 'splash');
+const enterButton = state.hits.find(hit => hit.action === 'enterGame');
+assert(enterButton, '启动画面应有进入游戏按钮');
+assert(state.hits.some(hit => hit.action === 'openPrivacy'), '启动画面应有隐私指引入口');
+listeners.touchStart({
+  changedTouches: [{
+    clientX: enterButton.x + enterButton.w / 2,
+    clientY: enterButton.y + enterButton.h / 2,
+  }],
+});
+drawOneFrame();
+state = automation.getState();
 assert.strictEqual(state.screen, 'home');
 assert(state.hits.some(hit => hit.action === 'startMode' && hit.payload === 'practice'));
 
@@ -140,4 +152,4 @@ drawOneFrame();
 state = automation.getState();
 assert.strictEqual(state.screen, 'home');
 
-console.log('抖音入口启动冒烟通过：tt 画布、安全区、触摸注册、首页开局、坐标点击和返回确认均正常。');
+console.log('抖音入口启动冒烟通过：tt 画布、安全区、触摸注册、启动画面进入游戏、首页开局、坐标点击和返回确认均正常。');

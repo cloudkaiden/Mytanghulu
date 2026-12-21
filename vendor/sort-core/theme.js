@@ -13,6 +13,7 @@ module.exports = {
     orange: { name: '橘子', color: '#E59A45', textColor: '#3D2B18', channel: 'skewer' },
     // 苹果是整只大果：去掉梗叶后要靠体积和山楂区分开，
     // 锅里直径约 1.55 倍普通果（约两三颗水果的体积），订单仍按1件算；签上占2个普通果位。
+    // 2026-12-21：去掉“每单大果最多 1 个”的上限，一根签 6 格内想放几个大果就放几个（最多 3 个）。
     apple: {
       name: '苹果',
       color: '#D65E45',
@@ -20,7 +21,6 @@ module.exports = {
       channel: 'skewer',
       potScale: 1.55,
       skewerUnits: 2,
-      maxPerOrder: 1,
     },
     kiwi: { name: '猕猴桃', color: '#829B52', textColor: '#FFFFFF', channel: 'skewer' },
     banana: { name: '香蕉', color: '#D8B84E', textColor: '#3D3420', channel: 'skewer' },
@@ -36,7 +36,7 @@ module.exports = {
     mango: { name: '芒果', color: '#F2B33D', textColor: '#4B351B', channel: 'skewer' },
     dragonfruit: { name: '火龙果', color: '#D9436F', textColor: '#FFFFFF', channel: 'skewer' },
     mulberry: { name: '桑葚', color: '#6A408F', textColor: '#FFFFFF', channel: 'skewer' },
-    // 杨桃和苹果/梨子一样是占 2 格的大果：锅里直径约1.55倍，签上占2格，每单最多1个。
+    // 杨桃和苹果/梨子一样是占 2 格的大果：锅里直径约1.55倍，签上占2格。
     starfruit: {
       name: '杨桃',
       color: '#C8C94B',
@@ -44,11 +44,10 @@ module.exports = {
       channel: 'skewer',
       potScale: 1.55,
       skewerUnits: 2,
-      maxPerOrder: 1,
     },
     yellow_peach: { name: '黄桃', color: '#F0A63C', textColor: '#4B351B', channel: 'skewer' },
     purple_grape: { name: '紫葡萄', color: '#8A4FA3', textColor: '#FFFFFF', channel: 'skewer' },
-    // 梨子和苹果一样是整只去皮大果：锅里直径约1.55倍，签上占2格，每单最多1个。
+    // 梨子和苹果一样是整只去皮大果：锅里直径约1.55倍，签上占2格。
     pear: {
       name: '梨子',
       color: '#E3D58A',
@@ -56,10 +55,9 @@ module.exports = {
       channel: 'skewer',
       potScale: 1.55,
       skewerUnits: 2,
-      maxPerOrder: 1,
     },
     cantaloupe: { name: '哈密瓜', color: '#A9CD7A', textColor: '#33401C', channel: 'skewer' },
-    // 西瓜：去皮三角形 1/4 片，和苹果/梨子/杨桃同为占2格大果（每单最多1个）。
+    // 西瓜：去皮三角形 1/4 片，和苹果/梨子/杨桃同为占2格大果。
     watermelon: {
       name: '西瓜',
       color: '#E8504A',
@@ -67,7 +65,6 @@ module.exports = {
       channel: 'skewer',
       potScale: 1.55,
       skewerUnits: 2,
-      maxPerOrder: 1,
     },
     // 红枣：普通1格小果，靠褶皱纹理与山楂区分。
     red_date: { name: '红枣', color: '#8E2A2A', textColor: '#FFFFFF', channel: 'skewer' },

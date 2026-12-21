@@ -33,7 +33,9 @@ function createController(options) {
 
   const app = {
     now,
-    screen: 'home',
+    // 启动画面（健康游戏忠告/适龄提示/隐私指引）在首页之前，点击“进入游戏”后切到 home。
+    screen: 'splash',
+    privacyOpen: false,
     save: opt.save || loadSave(),
     game: null,
     startedAt: 0,
@@ -563,6 +565,29 @@ function createController(options) {
   }
 
   function handleAction(action, payload) {
+    // 启动画面：隐私指引弹窗打开时只响应关闭；点击“进入游戏”切到首页。
+    if (app.privacyOpen) {
+      if (action === 'closePrivacy') {
+        app.privacyOpen = false;
+        app.transitionAt = now();
+      }
+      return;
+    }
+    if (action === 'openPrivacy') {
+      if (app.screen === 'splash') {
+        app.privacyOpen = true;
+        app.transitionAt = now();
+      }
+      return;
+    }
+    if (action === 'enterGame') {
+      if (app.screen === 'splash') {
+        app.screen = 'home';
+        app.transitionAt = now();
+      }
+      return;
+    }
+
     // CHG-20261216-01：确认弹窗打开后，底层所有 action 都不再分发。
     if (app.confirm) {
       if (action === 'confirmAccept') {
@@ -773,6 +798,7 @@ function createController(options) {
     if (!app.game) {
       return {
         screen: app.screen,
+        privacyOpen: app.privacyOpen,
         save: app.save,
         confirm: app.confirm,
         hits: app.ui.hits,
