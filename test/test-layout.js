@@ -89,17 +89,17 @@ sizes.forEach(size => {
   app.now = () => 100000;
 
   render(app);
-  // 启动画面：进入游戏按钮、隐私指引入口都在屏幕内，按钮高度不小于 40。
+  // 启动画面：进入游戏按钮、隐私协议入口都在屏幕内，按钮高度不小于 40。
   assert(app.ui.hits.some(hit => hit.action === 'enterGame'), `${size.width}启动画面应有进入游戏按钮`);
-  assert(app.ui.hits.some(hit => hit.action === 'openPrivacy'), `${size.width}启动画面应有隐私指引入口`);
+  assert(app.ui.hits.some(hit => hit.action === 'openPrivacy'), `${size.width}启动画面应有隐私协议入口`);
   app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}启动画面`));
   renderCount += 1;
 
   controller.handleAction('openPrivacy');
   render(app);
-  assert(app.ui.hits.some(hit => hit.action === 'closePrivacy'), `${size.width}隐私指引应有我知道了按钮`);
-  assert.strictEqual(app.ui.hits.length, 1, `${size.width}隐私指引弹窗只保留关闭按钮`);
-  app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}隐私指引`));
+  assert(app.ui.hits.some(hit => hit.action === 'closePrivacy'), `${size.width}隐私协议应有我知道了按钮`);
+  assert.strictEqual(app.ui.hits.length, 1, `${size.width}隐私协议弹窗只保留关闭按钮`);
+  app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}隐私协议`));
   renderCount += 1;
   controller.handleAction('closePrivacy');
   controller.handleAction('enterGame');

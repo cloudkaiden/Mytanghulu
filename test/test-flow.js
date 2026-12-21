@@ -61,7 +61,7 @@ function createTestController(options) {
   };
 }
 
-// 1. 启动画面（隐私指引/进入游戏）-> 首页锁定挑战；练习通关后解锁并保存用时和拿取次数。
+// 1. 启动画面（隐私协议/进入游戏）-> 首页锁定挑战；练习通关后解锁并保存用时和拿取次数。
 {
   const t = createTestController();
   assert.strictEqual(t.app.screen, 'splash');
@@ -69,7 +69,7 @@ function createTestController(options) {
   t.controller.handleAction('openPrivacy');
   assert.strictEqual(t.app.privacyOpen, true);
   t.controller.handleAction('enterGame');
-  assert.strictEqual(t.app.screen, 'splash', '隐私指引打开时不能进入游戏');
+  assert.strictEqual(t.app.screen, 'splash', '隐私协议打开时不能进入游戏');
   t.controller.handleAction('closePrivacy');
   assert.strictEqual(t.app.privacyOpen, false);
   t.controller.handleAction('enterGame');
@@ -349,4 +349,4 @@ function createTestController(options) {
   checks += 1;
 }
 
-console.log(`糖葫芦流程测试通过：${checks} 组检查（启动画面与隐私指引、解锁、队列、无暗牌、提示、撤销、颠锅、预设复活、存档、确认与防穿透）。`);
+console.log(`糖葫芦流程测试通过：${checks} 组检查（启动画面与隐私协议、解锁、队列、无暗牌、提示、撤销、颠锅、预设复活、存档、确认与防穿透）。`);

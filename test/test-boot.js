@@ -101,7 +101,7 @@ let state = automation.getState();
 assert.strictEqual(state.screen, 'splash');
 const enterButton = state.hits.find(hit => hit.action === 'enterGame');
 assert(enterButton, '启动画面应有进入游戏按钮');
-assert(state.hits.some(hit => hit.action === 'openPrivacy'), '启动画面应有隐私指引入口');
+assert(state.hits.some(hit => hit.action === 'openPrivacy'), '启动画面应有隐私协议入口');
 listeners.touchStart({
   changedTouches: [{
     clientX: enterButton.x + enterButton.w / 2,

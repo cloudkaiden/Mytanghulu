@@ -799,7 +799,7 @@ function createRenderer(ctx) {
     });
   }
 
-  // 启动画面：游戏名称、“进入游戏”按钮、健康游戏忠告、适龄提示与隐私指引入口。
+  // 启动画面：游戏名称、“进入游戏”按钮、健康游戏忠告、适龄提示与隐私协议入口。
   // 软著补正要求文档能体现游戏健康忠告与完整流程，因此放在首页之前作为首屏。
   function drawSplash(app, ui, W, H, top, bottom) {
     drawBackground(W, H, true, app);
@@ -848,7 +848,7 @@ function createRenderer(ctx) {
     });
     text(ctx, '适龄提示：本游戏适合 8 周岁及以上用户使用', W / 2, footerY + 94, 10, '#D9BDA6', 'center');
 
-    drawButton(ui, 28, footerY + 106, 112, 40, '隐私指引', 'openPrivacy', null, {
+    drawButton(ui, 28, footerY + 106, 112, 40, '隐私协议', 'openPrivacy', null, {
       buttonSet: 'secondary',
       fontSize: 13,
       radius: 11,
@@ -856,34 +856,42 @@ function createRenderer(ctx) {
     text(ctx, '消消糖葫芦游戏软件 V1.0', W - 28, footerY + 126, 10, '#CBB59F', 'right');
   }
 
-  // 隐私指引弹窗：单机游戏不收集个人信息、本地存档说明与未成年人提示。
+  // 隐私协议弹窗：按惯例列出信息收集、本地存储、第三方、未成年人、开发者与联系。
   function drawPrivacyModal(app, ui, W, H) {
     drawModalMask(W, H);
     const w = Math.min(336, W - 32);
-    const h = 330;
+    const sections = [
+      { head: '一、信息收集', lines: ['本游戏为单机休闲游戏，不收集个人信息，', '无需注册登录。'] },
+      { head: '二、本地存储', lines: ['仅在设备本地保存游戏进度与最佳成绩，', '用于恢复进度和显示成绩。'] },
+      { head: '三、权限与第三方', lines: ['不申请系统权限，不含广告及第三方统计、', '分享组件，不向第三方提供信息。'] },
+      { head: '四、未成年人保护', lines: ['本游戏适合8周岁及以上用户使用，', '未成年人请在监护人指导下使用。'] },
+      { head: '五、开发者与联系', lines: ['开发者：合肥云皆传数字科技有限公司', '如有疑问，可通过抖音小游戏平台内', '开发者联系方式反馈。'] },
+    ];
+    const lineH = 16;
+    let bodyH = 0;
+    sections.forEach(section => {
+      bodyH += 15 + section.lines.length * lineH + 5;
+    });
+    const h = 92 + bodyH + 60;
     const x = (W - w) / 2;
-    const y = Math.max(44, (H - h) / 2);
+    const y = Math.max(24, (H - h) / 2);
 
     fillRound(ctx, x, y, w, h, 22, COLORS.cream);
-    text(ctx, '隐私指引', x + w / 2, y + 34, 20, COLORS.ink, 'center', 'bold');
+    text(ctx, '隐私协议', x + w / 2, y + 32, 20, COLORS.ink, 'center', 'bold');
+    text(ctx, '更新日期：2026-12-21  生效日期：2026-12-21', x + w / 2, y + 54, 9, '#8B624D', 'center');
 
-    const lines = [
-      '本游戏为单机休闲游戏，',
-      '不收集、不上传任何个人信息。',
-      '仅在设备本地保存游戏进度（练习完成状态、',
-      '各模式最佳成绩），用于记录成绩与解锁模式，',
-      '不会向第三方提供。',
-      '本版本不含广告、第三方数据统计或分享组件。',
-      '本游戏适合 8 周岁及以上用户使用，',
-      '未成年人请在家长监护下适度游戏。',
-      '如对隐私保护有疑问，可通过抖音小游戏平台',
-      '内开发者联系方式反馈。',
-    ];
-    lines.forEach((line, index) => {
-      text(ctx, line, x + 24, y + 64 + index * 18, 11, COLORS.muted, 'left');
+    let cy = y + 74;
+    sections.forEach(section => {
+      text(ctx, section.head, x + 24, cy, 11.5, '#75452F', 'left', 'bold');
+      cy += 15;
+      section.lines.forEach(line => {
+        text(ctx, line, x + 24, cy, 10, COLORS.muted, 'left');
+        cy += lineH;
+      });
+      cy += 5;
     });
 
-    drawButton(ui, x + 24, y + h - 64, w - 48, 44, '我知道了', 'closePrivacy', null, {
+    drawButton(ui, x + 24, y + h - 58, w - 48, 44, '我知道了', 'closePrivacy', null, {
       buttonSet: 'primary',
       fontSize: 15,
     });
