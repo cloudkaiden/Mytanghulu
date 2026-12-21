@@ -9,11 +9,11 @@
     "app.icon 是工程图标，不计入 Canvas 加载数。"
   ],
   "counts": {
-    "used": 29,
+    "used": 28,
     "runtime-generated": 10,
     "not-generated": 34,
     "rejected": 34,
-    "loaded-not-drawn": 55,
+    "loaded-not-drawn": 56,
     "imported-not-loaded": 32,
     "removed-mechanic": 5,
     "platform-used": 1,
@@ -27,7 +27,7 @@
     "partially-used": 4
   },
   "registeredLoaderEntries": 84,
-  "requestedLoaderEntries": 29,
+  "requestedLoaderEntries": 28,
   "orphanLoaderKeys": [],
   "assets": [
     {
@@ -2538,8 +2538,8 @@
       "variant": "default",
       "frame": 0,
       "loaderKey": "scene.boss_point",
-      "status": "used",
-      "evidence": "2026-12-17 新增运行时素材；assets.get('scene.boss_point') 已请求。",
+      "status": "loaded-not-drawn",
+      "evidence": "2026-12-17 新增运行时素材；assets.get('scene.boss_point') 已登记，当前审计画面未请求。",
       "path": "assets/generated/scene/boss_point.png"
     },
     {

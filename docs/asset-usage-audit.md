@@ -2,18 +2,18 @@
 
 日期：2026-12-16。由 `test/audit-assets.js --write` 生成。
 
-审计覆盖 92 个资产条目、215 个 variant/frame。当前 IMAGE_FILES 登记 84 个加载键，状态渲染中请求 29 个键。
+审计覆盖 92 个资产条目、215 个 variant/frame。当前 IMAGE_FILES 登记 84 个加载键，状态渲染中请求 28 个键。
 
 ## 汇总
 
 | 状态 | 变体/帧数量 |
 |---|---:|
-| 已绘制请求 | 29 |
+| 已绘制请求 | 28 |
 | 工程图标使用 | 1 |
 | 运行时合成 | 10 |
 | 玩法已移除 | 5 |
 | 生成后弃用 | 34 |
-| 已加载未绘制 | 55 |
+| 已加载未绘制 | 56 |
 | 已入库未加载 | 32 |
 | 音频未生成 | 15 |
 | 未生成图片 | 34 |
@@ -76,6 +76,7 @@
 | customer.grandma | default/0 | 已加载未绘制 | assets/generated/customers/customer_grandma.png | 2026-12-17 新增运行时素材；assets.get('customer.grandma') 已登记，当前审计画面未请求。 |
 | customer.golden | default/0 | 已加载未绘制 | assets/generated/customers/customer_golden.png | 2026-12-17 新增运行时素材；assets.get('customer.golden') 已登记，当前审计画面未请求。 |
 | customer.malamute | default/0 | 已加载未绘制 | assets/generated/customers/customer_malamute.png | 2026-12-17 新增运行时素材；assets.get('customer.malamute') 已登记，当前审计画面未请求。 |
+| scene.boss_point | default/0 | 已加载未绘制 | assets/generated/scene/boss_point.png | 2026-12-17 新增运行时素材；assets.get('scene.boss_point') 已登记，当前审计画面未请求。 |
 | syrup.orange | default/0 | 已加载未绘制 | assets/generated/syrup/syrup_orange.png | 2026-12-17 新增运行时素材；assets.get('syrup.orange') 已登记，当前审计画面未请求。 |
 | syrup.apple | default/0 | 已加载未绘制 | assets/generated/syrup/syrup_apple.png | 2026-12-17 新增运行时素材；assets.get('syrup.apple') 已登记，当前审计画面未请求。 |
 | syrup.kiwi | default/0 | 已加载未绘制 | assets/generated/syrup/syrup_kiwi.png | 2026-12-17 新增运行时素材；assets.get('syrup.kiwi') 已登记，当前审计画面未请求。 |

@@ -1784,57 +1784,24 @@ function createRenderer(ctx) {
     text(ctx, `已成串 ${game.completedContainers}/${game.completedContainers + game.pending[CHANNEL].length + game.active[CHANNEL].length}`, W - 18, progressY + 15, 10, COLORS.muted, 'right');
   }
 
+  // [CHG-20261221-SPEECH] “做完你的，做你的”催单提示：不画人物、不画遮挡锅面的大气泡，
+  // 只在顶部信息栏（返回键与右侧计时之间）显示一条小字提示，不占用对局操作区域。
   function drawBossUrge(app, geometry) {
     const at = app.now ? app.now() : Date.now();
-    // 控制器通过 state 暴露当前台词；直接读最近一次状态会造成渲染与测试耦合，
-    // 因此这里由 app.customerSpeech 保存同一副本。
     const speech = app.customerSpeech;
     if (!speech || at >= speech.until) return;
     const remain = speech.until - at;
     const alpha = Math.min(1, remain / 350, (at - speech.startedAt) / 180 + 0.25);
-    const board = geometry.board;
-    const size = Math.min(128, Math.max(88, board.h * 0.42));
-    const bx = board.x + board.w - size - 4;
-    const by = board.y + board.h - size + 4;
+    const { W, top } = geometry;
+    const textW = 132;
+    const cx = 84 + (W - 16 - 84) / 2;
+    const cy = top + 33;
 
     ctx.save();
     ctx.globalAlpha = Math.max(0, alpha);
-    const boss = app.assets ? app.assets.get('scene.boss_point') : null;
-    if (boss) {
-      const scale = Math.min(size / boss.width, size / boss.height);
-      const dw = boss.width * scale;
-      const dh = boss.height * scale;
-      ctx.drawImage(boss, bx + (size - dw) / 2, by + (size - dh) / 2, dw, dh);
-    } else {
-      // 图片未加载时，至少保留老板的红围裙和指人动作，不影响台词。
-      ctx.beginPath();
-      ctx.arc(bx + size * 0.45, by + size * 0.26, size * 0.17, 0, Math.PI * 2);
-      ctx.fillStyle = '#E8B58E';
-      ctx.fill();
-      fillRound(ctx, bx + size * 0.22, by + size * 0.42, size * 0.5, size * 0.48, 16, COLORS.redDark);
-      ctx.strokeStyle = '#E8B58E';
-      ctx.lineWidth = Math.max(5, size * 0.07);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(bx + size * 0.35, by + size * 0.53);
-      ctx.lineTo(bx + size * 0.72, by + size * 0.43);
-      ctx.stroke();
-    }
-
-    const bubbleW = Math.min(238, geometry.W - 48);
-    const bubbleH = 46;
-    const bubbleX = Math.max(20, Math.min(geometry.W - bubbleW - 20, bx - bubbleW + 34));
-    const bubbleY = Math.max(geometry.order.y + geometry.order.h + 4, by - 42);
-    fillRound(ctx, bubbleX, bubbleY, bubbleW, bubbleH, 14, '#FFF9EC');
-    strokeRound(ctx, bubbleX, bubbleY, bubbleW, bubbleH, 2, '#B77B50', 1.5);
-    ctx.beginPath();
-    ctx.moveTo(bubbleX + bubbleW - 28, bubbleY + bubbleH - 2);
-    ctx.lineTo(bubbleX + bubbleW - 15, bubbleY + bubbleH + 12);
-    ctx.lineTo(bubbleX + bubbleW - 9, bubbleY + bubbleH - 3);
-    ctx.closePath();
-    ctx.fillStyle = '#FFF9EC';
-    ctx.fill();
-    text(ctx, speech.text, bubbleX + bubbleW / 2, bubbleY + bubbleH / 2, 15, COLORS.ink, 'center', 'bold');
+    fillRound(ctx, cx - textW / 2, cy - 10, textW, 20, 10, 'rgba(255,249,236,0.92)');
+    strokeRound(ctx, cx - textW / 2, cy - 10, textW, 20, 10, 'rgba(183,123,80,0.85)', 1);
+    text(ctx, speech.text, cx, cy, 11, COLORS.ink, 'center', 'bold');
     ctx.restore();
   }
 
@@ -2113,27 +2080,22 @@ function createRenderer(ctx) {
     });
   }
 
-  // [CHG-20261219-TUTORIAL] 新手关提示条：教玩家先“点击”再“拖动到指定订单串”。
+  // [CHG-20261221-TUTORIAL] 新手关提示条：第一步教“点击串糖葫芦”，点击成功立即切到第二步；
+  // 第二步教“拖动到上方订单卡完成串糖葫芦”，拖动成功立即收起，不再停留完成提示。
   function drawTutorialBanner(app, geometry) {
     const tutorial = app.tutorial;
     const game = app.game;
     if (!tutorial || !game || game.modeKey !== 'practice') return;
-    const at = app.now ? app.now() : Date.now();
-    const finished = tutorial.tapDone && tutorial.dragDone;
-    if (finished && at >= (tutorial.finishedUntil || 0)) return;
+    if (tutorial.tapDone && tutorial.dragDone) return;
     let message;
     if (app.drag) {
       message = app.drag.targetContainerId
         ? '松手就串到这位客人的订单上'
         : '拖到客人订单卡上指定串；拖出锅外没对准会进托盘';
-    } else if (finished) {
-      message = '点击和拖动都能串啦，按订单继续串糖葫芦吧';
-    } else if (!tutorial.tapDone && !tutorial.dragDone) {
-      message = '点一下亮着的水果，它会自己串到订单上';
     } else if (!tutorial.tapDone) {
-      message = '再点一下亮着的水果，点一下就能串上去';
+      message = '点一下亮着的水果，点击就能串成糖葫芦';
     } else {
-      message = '按住亮着的水果，拖到上方客人的订单卡上试试';
+      message = '按住亮着的水果拖动到上方订单卡上，就能串成糖葫芦';
     }
     const { x, y, w } = geometry.pot;
     const barW = Math.min(w - 16, 330);
