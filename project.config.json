@@ -10,6 +10,20 @@
         "nativeCompile": true
     },
     "appid": "tt8a50fced1426d61e02",
-    "projectname": "MyTanghulu",
-    "douyinProjectType": "native"
+    "projectname": "消消糖葫芦",
+    "douyinProjectType": "native",
+    "packOptions": {
+        "ignore": [
+            { "type": "folder", "value": "docs" },
+            { "type": "folder", "value": "resources" },
+            { "type": "folder", "value": "test" },
+            { "type": "folder", "value": "log" },
+            { "type": "folder", "value": ".screenshots" },
+            { "type": "folder", "value": ".git" },
+            { "type": "file", "value": "icon.png" },
+            { "type": "file", "value": ".gitignore" },
+            { "type": "file", "value": "{" },
+            { "type": "file", "value": "assets/generated/asset-manifest.json" }
+        ]
+    }
 }

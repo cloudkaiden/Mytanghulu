@@ -49,9 +49,23 @@ function positionNumbers(totalUnits) {
   return Array.from({ length: units }, (_, index) => 1 + index * 5 / Math.max(1, units - 1));
 }
 
-// 按配方轮流排列，例如苹果、山楂、苹果不存在时则山楂、葡萄、菠萝循环。
-// 目标串、实际制作串和动画都使用这一份顺序。
-function recipeSequence(entries, itemTypes) {
+// 按配方排列：目标串、实际制作串和动画都使用这一份顺序。
+// pattern='cycle'（默认）：同种水果轮流交错，例如山楂、葡萄、山楂、葡萄；
+// pattern='blocks'：同种水果成块连续，例如山楂、山楂、葡萄、葡萄，需要连续找到两颗同种水果。
+function recipeSequence(entries, itemTypes, pattern) {
+  if (pattern === 'blocks') {
+    const blocks = [];
+    entries.forEach(entry => {
+      for (let i = 0; i < entry.count; i += 1) {
+        blocks.push({
+          type: entry.type,
+          units: unitsForType(itemTypes, entry.type),
+        });
+      }
+    });
+    return blocks;
+  }
+
   const left = entries.map(entry => ({ ...entry, left: entry.count }));
   const sequence = [];
   let cursor = 0;
@@ -106,7 +120,7 @@ function totalRemaining(container) {
 // 不能再按“该种水果已交了几颗”去猜是哪几格。
 function buildSkewerSlots(container, itemTypes) {
   const entries = recipeEntries(container);
-  const sequence = recipeSequence(entries, itemTypes);
+  const sequence = recipeSequence(entries, itemTypes, container.sequencePattern);
   const byUnitIndex = {};
   (container.placements || []).forEach(placement => {
     if (Number.isInteger(placement.unitIndex)) {

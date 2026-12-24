@@ -144,17 +144,41 @@ for (const mode of ['practice', 'challenge']) {
   checks += 1;
 }
 
+// [2026/12/24] 玩家看见的水果必须能点：露出任意可见点的水果都要能通过同一坐标拾取。
+{
+  const game = core.createGame(theme, 'challenge', 20261216);
+  const visibleItems = game.items.filter(item => item.status === 'pile' && core.findVisiblePoint(game, item));
+  assert(visibleItems.length > 0, '锅里应该有能看见、能点的水果');
+  for (const item of visibleItems.slice(0, 8)) {
+    const point = core.findVisiblePoint(game, item);
+    const hit = core.hitTest(game, point.x, point.y, { visibleOnly: true });
+    assert(hit && hit.id === item.id, `可见水果${item.id}的露出点必须能点中自己`);
+  }
+  checks += 1;
+}
+
 // [2026/12/16] 不能只用无坐标 clickItem 按 solution 通关。
 // 每个 solution 目标都必须找到当前真实可见点，并通过该坐标完成整局。
+// [2026/12/24] 正式关按新难度曲线设计：允许使用复活和颠锅兜底，验证“带道具一定能通关”。
 for (const mode of ['practice', 'challenge']) {
   for (const seed of [7919, 20261216, 20261221]) {
     const game = core.createGame(theme, mode, seed);
     if (game.picking === 'pot-physics') {
       // 俯视 Z 层会改变可点顺序；每一步从当前真实可见水果中选择，而不是套用静态 solution。
+      const allowTools = mode === 'challenge';
+      const tools = { revives: 0, shakes: 0 };
       let steps = 0;
-      while (game.phase === 'playing' && steps < game.items.length * 3) {
+      while (game.phase !== 'won' && steps < game.items.length * 4) {
+        if (game.phase === 'lost') {
+          if (!allowTools) break;
+          assert(tools.revives < 3, `${mode}/${seed} 3次复活后仍失败`);
+          assert.strictEqual(core.revive(game, 3), true);
+          tools.revives += 1;
+          continue;
+        }
         const activeTypes = new Set();
         const nextTypes = new Set();
+        const gapByType = new Map();
         game.active[CHANNEL].forEach(id => {
           const container = game.containers[id];
           (container.recipe || [{ type: container.type, count: container.capacity }]).forEach(entry => {
@@ -166,27 +190,51 @@ for (const mode of ['practice', 'challenge']) {
           // 从下往上串：只有最下面那颗该串的水果现在能直接穿上去。
           const next = recipes.nextRequiredSlot(container, theme.itemTypes);
           if (next) nextTypes.add(next.type);
+          // 记录每种水果离下一颗还有几步，用来在找不到下一颗时挑最有用的。
+          const slots = recipes.buildSkewerSlots(container, theme.itemTypes)
+            .filter(slot => !slot.filled)
+            .sort((a, b) => b.unitIndex - a.unitIndex);
+          slots.forEach((slot, gap) => {
+            if (!gapByType.has(slot.type) || gap < gapByType.get(slot.type)) {
+              gapByType.set(slot.type, gap);
+            }
+          });
         });
-        const waitingTypes = new Set(game.slots.map(id => game.items[id].type));
+        const waitingCounts = {};
+        game.slots.forEach(id => {
+          const type = game.items[id].type;
+          waitingCounts[type] = (waitingCounts[type] || 0) + 1;
+        });
         const candidates = [];
         for (const item of game.items) {
           if (item.status !== 'pile') continue;
           const point = core.findVisiblePoint(game, item, { rows: 9, cols: 9 });
           if (!point) continue;
-          let score = 4;
-          if (nextTypes.has(item.type)) score = 0;
-          else if (activeTypes.has(item.type) && !waitingTypes.has(item.type)) score = 2;
-          else if (activeTypes.has(item.type)) score = 3;
+          let score = 100;
+          if (nextTypes.has(item.type) && !waitingCounts[item.type]) score = 0;
+          else if (gapByType.has(item.type)) {
+            score = 20 + gapByType.get(item.type) * 8 + (waitingCounts[item.type] || 0) * 3;
+          } else {
+            score = 200 + (waitingCounts[item.type] || 0) * 10;
+          }
           candidates.push({ item, point, score });
         }
         candidates.sort((a, b) => a.score - b.score || a.item.id - b.item.id);
+        // 正式关找不到下一颗时先颠锅翻一翻，再考虑拿别的过渡。
+        const hasNext = candidates.some(entry => entry.score === 0);
+        if (allowTools && !hasNext && tools.shakes < game.maxShuffles) {
+          assert.strictEqual(core.shakeBoard(game, 1000 + tools.shakes * 77 + steps).ok, true);
+          tools.shakes += 1;
+          for (let frame = 0; frame < 24; frame += 1) core.update(game, 1 / 60);
+          continue;
+        }
         assert(candidates.length > 0, `${mode}/${seed} 应至少存在一个真实可见水果`);
         const chosen = candidates[0];
         const result = core.clickItem(game, chosen.item.id, chosen.point);
         assert.strictEqual(result.ok, true, `${mode}/${seed} 物品${chosen.item.id}坐标拾取失败：${result.reason}`);
         steps += 1;
       }
-      assert.notStrictEqual(game.phase, 'lost', `${mode}/${seed} 可见求解不应七格失败，托盘=${game.slots.map(id => game.items[id].type).join(',')}`);
+      assert.strictEqual(game.phase, 'won', `${mode}/${seed} 应能通关，当前${game.phase}，托盘=${game.slots.map(id => game.items[id].type).join(',')}`);
     } else {
       for (const id of game.solution) {
         if (game.phase !== 'playing') break;

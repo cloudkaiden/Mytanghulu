@@ -94,6 +94,27 @@ let checks = 0;
   checks += 1;
 }
 
+// 2.2 [2026/12/24] 正式关第17单起切成“同果成块”排列：目标串和实际串法都必须按块连续。
+{
+  const simpleTypes = { a: {}, b: {} };
+  const blocks = recipes.recipeSequence([{ type: 'a', count: 2 }, { type: 'b', count: 2 }], simpleTypes, 'blocks');
+  const cycle = recipes.recipeSequence([{ type: 'a', count: 2 }, { type: 'b', count: 2 }], simpleTypes, 'cycle');
+  assert.deepStrictEqual(blocks.map(entry => entry.type), ['a', 'a', 'b', 'b']);
+  assert.deepStrictEqual(cycle.map(entry => entry.type), ['a', 'b', 'a', 'b']);
+
+  const game = core.createGame(theme, 'challenge');
+  assert.strictEqual(game.containers.c0.sequencePattern, 'cycle', '前16单仍是轮转交错');
+  assert.strictEqual(game.containers.c15.sequencePattern, 'cycle');
+  assert.strictEqual(game.containers.c16.sequencePattern, 'blocks', '第17单开始块状连续');
+  assert.strictEqual(game.containers.c69.sequencePattern, 'blocks');
+  const staged = game.active.skewer[0];
+  assert.strictEqual(game.containers[staged].sequencePattern, 'cycle');
+  assert.strictEqual(theme.modes.challenge.grabRule, undefined, '正式关不能再用遮挡视线的只拿果心规则');
+  assert(theme.modes.challenge.layoutOptions.layerMix.length > 0, '正式关需要靠相邻混层调整水果分布');
+  assert.strictEqual(theme.modes.challenge.layoutOptions.layerShares.length, 6, '正式关需要按 6 层配置水果分布');
+  checks += 1;
+}
+
 // 3. 混合单按canonical顺序记录位置，苹果占相邻两格；超额水果留在托盘。
 {
   const game = core.createGame(theme, 'practice');
@@ -139,7 +160,7 @@ let checks = 0;
   checks += 1;
 }
 
-// 4. 撤销恢复分水果进度和sequenceIndex，重绘不会改变目标顺序。
+// 4. [2026/12/24] sequenceIndex 正确；撤销只撤销托盘里的水果，不回滚已经串上订单的进度。
 {
   const game = core.createGame(theme, 'practice');
   game.active.skewer = ['mixed'];
@@ -159,10 +180,17 @@ let checks = 0;
   core.clickItem(game, grape.id);
   assert.strictEqual(game.containers.mixed.delivered.grape, 1);
   assert.strictEqual(game.containers.mixed.placements[0].sequenceIndex, 2, '第一颗葡萄从最下面串上去，对应目标串最下方那格');
+
+  // 苹果不是当前该串的水果，点它会进托盘；撤销只能把它从托盘拿回来，已经串好的葡萄不能回滚。
+  const apple = game.items.find(item => item.type === 'apple' && item.status === 'pile');
+  core.clickItem(game, apple.id);
+  assert(game.slots.includes(apple.id), '点错的水果应进托盘');
+  assert.strictEqual(game.containers.mixed.filled, 1);
   assert.strictEqual(core.useUndo(game), true);
-  assert.strictEqual(game.containers.mixed.filled, 0);
-  assert.strictEqual(game.containers.mixed.delivered.grape, 0);
-  assert.strictEqual(game.containers.mixed.placements.length, 0);
+  assert.strictEqual(apple.status, 'pile');
+  assert.strictEqual(game.slots.includes(apple.id), false);
+  assert.strictEqual(game.containers.mixed.filled, 1, '撤销托盘不改变已串好的订单进度');
+  assert.strictEqual(game.containers.mixed.delivered.grape, 1);
   checks += 1;
 }
 

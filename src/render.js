@@ -1,7 +1,7 @@
 'use strict';
 
 const core = require('../vendor/sort-core');
-const { ITEM_TYPES, MODE_ORDER, MODES, CHANNEL, REVIVE_LIMIT } = require('./config');
+const { ITEM_TYPES, MODE_ORDER, MODES, CHANNEL, AD_CONFIG } = require('./config');
 const recipes = require('../vendor/sort-core/core/recipes');
 const { customerForOrder, orderIndex } = require('./customers');
 const { pointOnSkewer } = require('./skewer-animation');
@@ -248,6 +248,39 @@ function createRenderer(ctx) {
     ctx.restore();
   }
 
+  // [2026/12/24] 广告符号先画一个小电视机占位：天线 + 圆角机身 + 屏幕 + 小脚。
+  function drawTvIcon(cx, cy, size, color) {
+    const s = size || 18;
+    const w = s;
+    const h = s * 0.72;
+    const x = cx - w / 2;
+    const y = cy - h / 2 + s * 0.05;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.4, s * 0.1);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.16, y + 1);
+    ctx.lineTo(cx - s * 0.3, y - s * 0.2);
+    ctx.moveTo(cx + s * 0.16, y + 1);
+    ctx.lineTo(cx + s * 0.3, y - s * 0.2);
+    ctx.stroke();
+    roundRect(ctx, x, y, w, h, s * 0.16);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.globalAlpha *= 0.24;
+    roundRect(ctx, x + s * 0.14, y + s * 0.14, w - s * 0.28, h - s * 0.28, s * 0.08);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.22, y + h + s * 0.03);
+    ctx.lineTo(cx - s * 0.26, y + h + s * 0.15);
+    ctx.moveTo(cx + s * 0.22, y + h + s * 0.03);
+    ctx.lineTo(cx + s * 0.26, y + h + s * 0.15);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawButton(ui, x, y, w, h, label, action, payload, options) {
     const opt = options || {};
     // locked 只是首页“尚未解锁但仍可点击查看原因”，不能像 disabled 一样移除热区。
@@ -259,17 +292,29 @@ function createRenderer(ctx) {
     const style = unavailable ? BUTTON_STYLES.disabled : BUTTON_STYLES[tone];
     drawProgramButton(x, y, w, h, style, pressed, opt.radius || 13);
 
+    const fontSize = opt.fontSize || 16;
     const textY = y + h / 2 - (opt.subLabel ? 7 : 0) + (pressed ? 1 : 0);
-    text(
-      ctx,
-      label,
-      x + w / 2,
-      textY,
-      opt.fontSize || 16,
-      style.text,
-      'center',
-      'bold',
-    );
+    if (opt.tvIcon) {
+      // 带小电视的按钮 = 看完广告才发奖励。
+      ctx.font = getCanvasFont('bold', fontSize);
+      let labelWidth;
+      try {
+        const measured = typeof ctx.measureText === 'function' ? ctx.measureText(label) : null;
+        labelWidth = measured && Number.isFinite(measured.width)
+          ? measured.width
+          : label.length * fontSize * 0.9;
+      } catch (error) {
+        labelWidth = label.length * fontSize * 0.9;
+      }
+      const iconSize = Math.min(19, h * 0.44);
+      const gap = 6;
+      const totalWidth = iconSize + gap + labelWidth;
+      const startX = x + (w - totalWidth) / 2;
+      drawTvIcon(startX + iconSize / 2, textY, iconSize, style.text);
+      text(ctx, label, startX + iconSize + gap, textY, fontSize, style.text, 'left', 'bold');
+    } else {
+      text(ctx, label, x + w / 2, textY, fontSize, style.text, 'center', 'bold');
+    }
     if (opt.subLabel) {
       text(ctx, opt.subLabel, x + w / 2, y + h / 2 + 12 + (pressed ? 1 : 0), 10, style.text, 'center');
     }
@@ -847,13 +892,16 @@ function createRenderer(ctx) {
       text(ctx, line, W / 2, footerY + 35 + index * 14, 10.5, '#E7D3BD', 'center');
     });
     text(ctx, '适龄提示：本游戏适合 8 周岁及以上用户使用', W / 2, footerY + 94, 10, '#D9BDA6', 'center');
+    // [2026/12/24] 8+ 适龄提示徽标占位；后续有官方图标时替换这里即可。
+    fillRound(ctx, 30, footerY + 82, 26, 22, 5, '#F2C14E');
+    text(ctx, '8+', 43, footerY + 93, 10, '#4B2B21', 'center', 'bold');
 
     drawButton(ui, 28, footerY + 106, 112, 40, '隐私协议', 'openPrivacy', null, {
       buttonSet: 'secondary',
       fontSize: 13,
       radius: 11,
     });
-    text(ctx, '消消糖葫芦游戏软件 V1.0', W - 28, footerY + 126, 10, '#CBB59F', 'right');
+    text(ctx, '消消糖葫芦游戏软件 V1.1', W - 28, footerY + 126, 10, '#CBB59F', 'right');
   }
 
   // 隐私协议弹窗：按惯例列出信息收集、本地存储、第三方、未成年人、开发者与联系。
@@ -863,9 +911,16 @@ function createRenderer(ctx) {
     const sections = [
       { head: '一、信息收集', lines: ['本游戏为单机休闲游戏，不收集个人信息，', '无需注册登录。'] },
       { head: '二、本地存储', lines: ['仅在设备本地保存游戏进度与最佳成绩，', '用于恢复进度和显示成绩。'] },
-      { head: '三、权限与第三方', lines: ['不申请系统权限，不含广告及第三方统计、', '分享组件，不向第三方提供信息。'] },
-      { head: '四、未成年人保护', lines: ['本游戏适合8周岁及以上用户使用，', '未成年人请在监护人指导下使用。'] },
-      { head: '五、开发者与联系', lines: ['开发者：合肥云皆传数字科技有限公司', '如有疑问，可通过抖音小游戏平台内', '开发者联系方式反馈。'] },
+      {
+        head: '三、广告与第三方服务',
+        lines: ['本游戏接入抖音小游戏广告服务（激励视频、', '插屏广告、Banner），由平台提供并展示；', '相关信息处理以平台隐私保护指引为准。'],
+      },
+      { head: '四、权限与信息', lines: ['除广告服务外，不申请其他系统权限，', '不向其他第三方提供个人信息。'] },
+      { head: '五、未成年人保护', lines: ['本游戏适合8周岁及以上用户使用，', '未成年人请在监护人指导下使用。'] },
+      {
+        head: '六、开发者与联系',
+        lines: ['开发者：合肥云皆传数字科技有限公司', '如有疑问，可通过抖音小游戏平台内', '开发者联系方式反馈。'],
+      },
     ];
     const lineH = 16;
     let bodyH = 0;
@@ -878,7 +933,7 @@ function createRenderer(ctx) {
 
     fillRound(ctx, x, y, w, h, 22, COLORS.cream);
     text(ctx, '隐私协议', x + w / 2, y + 32, 20, COLORS.ink, 'center', 'bold');
-    text(ctx, '更新日期：2026-12-21  生效日期：2026-12-21', x + w / 2, y + 54, 9, '#8B624D', 'center');
+    text(ctx, '更新日期：2026-12-24  生效日期：2026-12-24', x + w / 2, y + 54, 9, '#8B624D', 'center');
 
     let cy = y + 74;
     sections.forEach(section => {
@@ -897,6 +952,53 @@ function createRenderer(ctx) {
     });
   }
 
+  // [2026/12/24] 设置弹窗：音效开关、隐私协议常驻入口、清除本地记录。
+  function drawSettingsModal(app, ui, W, H) {
+    drawModalMask(W, H);
+    const w = Math.min(320, W - 32);
+    const h = 318;
+    const x = (W - w) / 2;
+    const y = Math.max(30, (H - h) / 2);
+    fillRound(ctx, x, y, w, h, 22, COLORS.cream);
+    text(ctx, '设置', x + w / 2, y + 34, 21, COLORS.ink, 'center', 'bold');
+    text(ctx, '消消糖葫芦 V1.1', x + w / 2, y + 58, 10, COLORS.muted, 'center');
+
+    const btnX = x + 24;
+    const btnW = w - 48;
+    let cy = y + 80;
+    drawButton(ui, btnX, cy, btnW, 46, `音效：${app.settings && app.settings.soundOn === false ? '关' : '开'}`, 'toggleSound', null, {
+      fontSize: 15,
+      buttonSet: 'secondary',
+    });
+    cy += 54;
+    drawButton(ui, btnX, cy, btnW, 46, '隐私协议', 'openPrivacy', null, {
+      fontSize: 15,
+      buttonSet: 'secondary',
+    });
+    cy += 54;
+    if (app.settingsClearConfirm) {
+      text(ctx, '清除后练习解锁和最佳成绩都会清空', x + w / 2, cy + 6, 10, COLORS.red, 'center');
+      const halfW = (btnW - 10) / 2;
+      drawButton(ui, btnX, cy + 18, halfW, 44, '确认清除', 'clearSave', null, {
+        fontSize: 14,
+        buttonSet: 'primary',
+      });
+      drawButton(ui, btnX + halfW + 10, cy + 18, halfW, 44, '先不清', 'cancelClearSave', null, {
+        fontSize: 14,
+        buttonSet: 'secondary',
+      });
+    } else {
+      drawButton(ui, btnX, cy, btnW, 46, '清除本地记录', 'clearSave', null, {
+        fontSize: 15,
+        buttonSet: 'secondary',
+      });
+    }
+    drawButton(ui, btnX, y + h - 58, btnW, 44, '关闭', 'closeSettings', null, {
+      fontSize: 15,
+      buttonSet: 'primary',
+    });
+  }
+
   function drawHome(app, ui, W, H, top, bottom) {
     drawBackground(W, H, true, app);
     drawLights(W, top);
@@ -904,9 +1006,26 @@ function createRenderer(ctx) {
     text(ctx, '消消糖葫芦', 20, top + 48, 29, COLORS.cream, 'left', 'bold');
     text(ctx, '从果堆里找出订单水果，按单穿成糖葫芦', 21, top + 77, 13, '#D9BDA6');
 
+    // 首页右上角常驻：分享成绩/邀请好友 + 设置（隐私协议、音效、清除记录）。
+    const cornerW = 46;
+    const cornerH = 40;
+    const cornerY = top + 24;
+    drawButton(ui, W - 16 - cornerW, cornerY, cornerW, cornerH, '设置', 'openSettings', null, {
+      buttonSet: 'secondary',
+      fontSize: 11,
+      radius: 11,
+    });
+    drawButton(ui, W - 16 - cornerW * 2 - 6, cornerY, cornerW, cornerH, '分享', 'share', null, {
+      buttonSet: 'secondary',
+      fontSize: 11,
+      radius: 11,
+    });
+
+    const bannerReserve = app.adBannerActive ? AD_CONFIG.bannerReserveHeight : 0;
+    const contentBottom = bottom - bannerReserve;
     const footerH = 74;
     const contentY = top + 98;
-    const footerY = bottom - footerH;
+    const footerY = contentBottom - footerH;
     const available = Math.max(260, footerY - contentY - 14);
     const cardH = Math.min(280, Math.max(136, (available - 12) / 2));
     const compactCard = cardH < 160;
@@ -987,6 +1106,17 @@ function createRenderer(ctx) {
     text(ctx, '点锅里的水果；糖葫芦从下往上串，串对自动穿好，串错进托盘。', 30, footerY + 37, 11, '#E7D3BD');
     text(ctx, '水果会碰撞滚动；看不清就别盲点，其他水果进托盘。', 30, footerY + 56, 11, '#CBB59F');
 
+    // 配置了 Banner 广告位时在底部留出一条广告区；原生广告会盖在上面，
+    // 加载不出来时显示小电视机占位，不挡卡片和玩法说明。
+    if (app.adBannerActive) {
+      const bannerY = contentBottom + 4;
+      const bannerH = Math.max(40, bottom - bannerY - 4);
+      fillRound(ctx, 16, bannerY, W - 32, bannerH, 12, 'rgba(255,247,232,0.10)');
+      strokeRound(ctx, 16, bannerY, W - 32, bannerH, 12, 'rgba(255,247,232,0.16)', 1);
+      drawTvIcon(W / 2 - 24, bannerY + bannerH / 2, 18, '#D9BDA6');
+      text(ctx, '广告', W / 2 + 14, bannerY + bannerH / 2, 11, '#CBB59F', 'center');
+    }
+
     const now = app.now ? app.now() : Date.now();
     if (app.toast && now < app.toast.until) {
       const toastW = Math.min(W - 56, 286);
@@ -1039,7 +1169,7 @@ function createRenderer(ctx) {
   }
 
   function completeRecipeSlots(container) {
-    return recipes.recipeSequence(recipes.recipeEntries(container), ITEM_TYPES)
+    return recipes.recipeSequence(recipes.recipeEntries(container), ITEM_TYPES, container.sequencePattern)
       .map(entry => ({ ...entry, filled: true }));
   }
 
@@ -1467,7 +1597,9 @@ function createRenderer(ctx) {
         enumerable: true,
         get() {
           const visiblePoint = core.findVisiblePoint(game, item, { rows: 9, cols: 9 });
-          const value = visiblePoint ? { x: mapX(visiblePoint.x), y: mapY(visiblePoint.y) } : { x: ix, y: iy };
+          // 完全被压住、找不到任何露出点的水果没有真实可点位置，这里返回 null，
+          // 不再拿包围盒中心冒充可见点，避免测试/自动化点到被压住的水果。
+          const value = visiblePoint ? { x: mapX(visiblePoint.x), y: mapY(visiblePoint.y) } : null;
           Object.defineProperty(hit, 'visiblePoint', { value, enumerable: true, writable: true });
           return value;
         },
@@ -1621,7 +1753,16 @@ function createRenderer(ctx) {
 
     for (let i = 0; i < count; i += 1) {
       const sx = startX + i * (slotW + gap);
-      app.slotRects.push({ x: sx + slotW / 2, y: slotY + slotH * 0.38 });
+      app.slotRects.push({
+        x: sx + slotW / 2,
+        y: slotY + slotH * 0.38,
+        left: sx,
+        top: slotY,
+        w: slotW,
+        h: slotH,
+        index: i,
+        itemId: i < game.slots.length ? game.slots[i] : null,
+      });
       if (i >= game.slots.length) {
         fillRound(ctx, sx, slotY, slotW, slotH, 7, '#F2E9DA');
         strokeRound(ctx, sx, slotY, slotW, slotH, 7, '#DDD0BD', 1);
@@ -1679,15 +1820,15 @@ function createRenderer(ctx) {
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
 
-    if (kind === 'hint') {
+    if (kind === 'complete') {
+      // [2026/12/24] “完成订单”图标：一个小对勾圈，替换原来的提示灯泡。
       ctx.beginPath();
-      ctx.arc(cx, cy - 2, 7, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(cx - 3, cy + 6);
-      ctx.lineTo(cx + 3, cy + 6);
-      ctx.moveTo(cx - 2, cy + 9);
-      ctx.lineTo(cx + 2, cy + 9);
+      ctx.moveTo(cx - 4, cy);
+      ctx.lineTo(cx - 1, cy + 3);
+      ctx.lineTo(cx + 5, cy - 4);
       ctx.stroke();
     } else if (kind === 'undo') {
       ctx.beginPath();
@@ -1721,19 +1862,52 @@ function createRenderer(ctx) {
 
   function drawTools(app, geometry) {
     const game = app.game;
-    const hasShake = game.maxShuffles > 0;
+    const adRewards = app.adRewards || { completes: 0, undos: 0, revives: 0, shakes: 0 };
+    const toolStock = app.toolStock || { completeOrder: 0, undo: 0 };
+    // [2026/12/24] 完成订单/撤销改成“道具栏库存 + 拖动使用”：
+    // 有库存时右上角显示数量徽章，按上去可以拖到对应订单卡/托盘水果上；库存为 0 时看广告补 1 个。
+    const completeStock = Math.max(0, toolStock.completeOrder || 0);
+    const completeAdLeft = Math.max(0, AD_CONFIG.adCompleteLimit - (adRewards.completes || 0));
+    const completeAd = completeStock <= 0 && completeAdLeft > 0;
+    const completeBlocked = completeStock <= 0 && completeAdLeft <= 0;
+    const undoStock = Math.max(0, toolStock.undo || 0);
+    const undoAd = undoStock <= 0;
     const tools = [
-      { action: 'hint', label: '提示', sub: '高亮可串', icon: 'hint', color: COLORS.green },
-      { action: 'undo', label: '撤销', sub: '回退一步', icon: 'undo', color: '#8A6848' },
+      {
+        action: 'completeOrder',
+        label: '完成订单',
+        sub: completeStock > 0 ? '拖到订单' : (completeAd ? '看广告+1' : '本局用尽'),
+        icon: 'complete',
+        color: '#A0622D',
+        ad: completeAd,
+        disabled: completeBlocked,
+        badge: completeStock,
+      },
+      {
+        action: 'undo',
+        label: '撤销',
+        sub: undoStock > 0 ? '拖到托盘' : '看广告+1',
+        icon: 'undo',
+        color: '#8A6848',
+        ad: undoAd,
+        disabled: false,
+        badge: undoStock,
+      },
     ];
+    const hasShake = game.maxShuffles > 0;
     if (hasShake) {
+      const shakeLeft = Math.max(0, game.maxShuffles - game.shufflesUsed);
+      const shakeAdLeft = Math.max(0, AD_CONFIG.adShakeLimit - adRewards.shakes);
+      const shakeAd = shakeLeft <= 0 && shakeAdLeft > 0;
+      const shakeBlocked = shakeLeft <= 0 && shakeAdLeft <= 0;
       tools.push({
         action: 'shake',
         label: '颠锅',
-        sub: `剩余${game.maxShuffles - game.shufflesUsed}次`,
+        sub: shakeLeft > 0 ? `剩${shakeLeft}次` : (shakeAd ? '看广告+1' : '本局用尽'),
         icon: 'shake',
         color: '#536F83',
-        disabled: game.shufflesUsed >= game.maxShuffles,
+        ad: shakeAd,
+        disabled: shakeBlocked,
       });
     }
     tools.push({ action: 'restart', label: '重开', sub: '重新整理', icon: 'restart', color: COLORS.red });
@@ -1745,13 +1919,16 @@ function createRenderer(ctx) {
       const y = geometry.tools.y;
       const h = geometry.tools.h;
       const color = tool.disabled ? '#6F6458' : tool.color;
-      const pressed = !tool.disabled && isButtonPressed(app, tool.action, null);
+      const pressed = !tool.disabled && (
+        isButtonPressed(app, tool.action, null)
+        || Boolean(app.toolDrag && app.toolDrag.kind === tool.action)
+      );
       const variant = tool.disabled ? 'disabled' : (pressed ? 'pressed' : 'normal');
       const style = tool.disabled ? BUTTON_STYLES.disabled : BUTTON_STYLES.paper;
       drawProgramButton(x, y, buttonW, h, style, pressed, 12);
       const iconDy = pressed ? 1 : 0;
       const iconSize = 24;
-      const hasToolArt = drawAssetCover(
+      const hasToolArt = !tool.ad && drawAssetCover(
         app,
         `tool.${tool.icon}.${variant}`,
         x + buttonW / 2 - iconSize / 2,
@@ -1760,9 +1937,30 @@ function createRenderer(ctx) {
         iconSize,
         true,
       );
-      if (!hasToolArt) drawToolIcon(tool.icon, x + buttonW / 2, y + 14 + iconDy, color);
+      if (!hasToolArt) {
+        if (tool.ad) {
+          // 免费次数用完：用一个小电视机占位表示“看广告补一次”。
+          drawTvIcon(x + buttonW / 2, y + 14 + iconDy, 20, color);
+        } else {
+          drawToolIcon(tool.icon, x + buttonW / 2, y + 14 + iconDy, color);
+        }
+      }
       text(ctx, tool.label, x + buttonW / 2, y + h - 20 + iconDy, 12, color, 'center', 'bold');
       text(ctx, tool.sub, x + buttonW / 2, y + h - 10 + iconDy, 9, tool.disabled ? '#665C51' : '#6F5745', 'center');
+
+      // [2026/12/24] 道具栏库存数量徽章：有完成订单/撤销道具时，右上角显示一个数字。
+      if (tool.badge > 0) {
+        const bx = x + buttonW - 8;
+        const by = y + 8;
+        ctx.beginPath();
+        ctx.arc(bx, by, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#D44832';
+        ctx.fill();
+        ctx.strokeStyle = '#FFF7E8';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        text(ctx, tool.badge > 9 ? '9+' : String(tool.badge), bx, by + 0.5, 10, '#FFFFFF', 'center', 'bold');
+      }
 
       if (!tool.disabled) {
         app.ui.hits.push({ x, y, w: buttonW, h, action: tool.action, payload: null });
@@ -1835,7 +2033,11 @@ function createRenderer(ctx) {
   function drawLostModal(app, ui, W, H) {
     drawModalMask(W, H);
     const game = app.game;
-    const canRevive = game.revivesUsed < REVIVE_LIMIT;
+    const adRewards = app.adRewards || { revives: 0 };
+    const freeLeft = Math.max(0, AD_CONFIG.freeRevives - game.revivesUsed);
+    const adLeft = Math.max(0, AD_CONFIG.adReviveLimit - adRewards.revives);
+    const canRevive = freeLeft > 0 || adLeft > 0;
+    const adRevive = freeLeft <= 0 && adLeft > 0;
     const w = Math.min(320, W - 40);
     const h = canRevive ? 244 : 196;
     const x = (W - w) / 2;
@@ -1847,14 +2049,22 @@ function createRenderer(ctx) {
     text(ctx, '托盘放满了', x + w / 2, y + 38, 22, COLORS.ink, 'center', 'bold');
 
     if (canRevive) {
-      // 软著封测版本无广告：复活为每局预设 1 次的游戏内能力，不经过广告流程。
-      text(ctx, `本局可复活 ${REVIVE_LIMIT - game.revivesUsed} 次`, x + w / 2, y + 72, 13, COLORS.muted, 'center');
-      text(ctx, '把最前面3件水果放回锅里', x + w / 2, y + 93, 13, COLORS.muted, 'center');
-
-      drawButton(ui, x + 24, y + 114, w - 48, 48, '复活，退回3件', 'revive', null, {
-        fontSize: 16,
-        buttonSet: 'green',
-      });
+      if (adRevive) {
+        text(ctx, `免费复活用完了，看广告还能复活${adLeft}次`, x + w / 2, y + 72, 12, COLORS.muted, 'center');
+        text(ctx, '把最前面3件水果放回锅里', x + w / 2, y + 93, 13, COLORS.muted, 'center');
+        drawButton(ui, x + 24, y + 114, w - 48, 48, '看广告复活', 'revive', null, {
+          fontSize: 16,
+          buttonSet: 'green',
+          tvIcon: true,
+        });
+      } else {
+        text(ctx, `本局可免费复活 ${freeLeft} 次`, x + w / 2, y + 72, 13, COLORS.muted, 'center');
+        text(ctx, '把最前面3件水果放回锅里', x + w / 2, y + 93, 13, COLORS.muted, 'center');
+        drawButton(ui, x + 24, y + 114, w - 48, 48, '复活，退回3件', 'revive', null, {
+          fontSize: 16,
+          buttonSet: 'green',
+        });
+      }
       drawButton(ui, x + 24, y + 176, halfW, 44, '重新开始', 'restart', null, {
         fontSize: 14,
         buttonSet: 'secondary',
@@ -2116,6 +2326,55 @@ function createRenderer(ctx) {
     ctx.restore();
   }
 
+  // [2026/12/24] 拖动完成订单/撤销道具时的画面：
+  // 1) 高亮手指下面的订单卡或托盘水果；2) 上方主界面正中提示拖到对应位置；
+  // 3) 手指旁边画出正拖着的道具小浮标，避免玩家不知道道具在哪。
+  function drawToolDrag(app, geometry) {
+    const drag = app.toolDrag;
+    if (!drag) return;
+    const W = geometry.W;
+    if (drag.target) {
+      if (drag.target.type === 'order') {
+        const rect = (app.orderCards && app.orderCards[drag.target.id]) || drag.target.rect;
+        if (rect) {
+          fillRound(ctx, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, 12, 'rgba(243,196,91,0.18)');
+          strokeRound(ctx, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, 12, '#F3C45B', 3);
+        }
+      } else if (drag.target.type === 'slot') {
+        const rect = drag.target.rect;
+        if (rect) {
+          fillRound(ctx, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, 9, 'rgba(243,196,91,0.22)');
+          strokeRound(ctx, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, 9, '#F3C45B', 3);
+        }
+      }
+    }
+
+    const isComplete = drag.kind === 'completeOrder';
+    const promptText = isComplete
+      ? (drag.target ? '松开手，完成这张订单' : '拖到想完成的订单卡上松手')
+      : (drag.target ? '松开手，撤销这颗水果' : '拖到想撤销的托盘水果上松手');
+    const promptW = Math.min(W - 40, Math.max(176, promptText.length * 13 + 28));
+    const promptX = (W - promptW) / 2;
+    const promptY = geometry.top + geometry.header.h + 4;
+    fillRound(ctx, promptX, promptY, promptW, 28, 14, 'rgba(65,38,29,0.94)');
+    strokeRound(ctx, promptX, promptY, promptW, 28, 14, '#F3C45B', 1.5);
+    text(ctx, promptText, W / 2, promptY + 14, 12, '#FFF8E9', 'center', 'bold');
+
+    const label = isComplete ? '完成订单' : '撤销';
+    const color = isComplete ? '#A0622D' : '#8A6848';
+    const chipW = isComplete ? 92 : 70;
+    const chipH = 30;
+    const cx = Math.max(8 + chipW / 2, Math.min(W - 8 - chipW / 2, drag.x));
+    const cy = Math.max(geometry.top + 62, drag.y - 28);
+    ctx.save();
+    ctx.globalAlpha = 0.96;
+    fillRound(ctx, cx - chipW / 2, cy - chipH / 2, chipW, chipH, 15, 'rgba(255,249,236,0.97)');
+    strokeRound(ctx, cx - chipW / 2, cy - chipH / 2, chipW, chipH, 15, drag.target ? '#5E8C58' : color, drag.target ? 2.5 : 1.5);
+    drawToolIcon(isComplete ? 'complete' : 'undo', cx - chipW / 2 + 18, cy, color);
+    text(ctx, label, cx - chipW / 2 + 32, cy, 12, COLORS.ink, 'left', 'bold');
+    ctx.restore();
+  }
+
   // [2026/12/19] 拖拽时跟着手指走的水果影子。
   function drawDragGhost(app) {
     const drag = app.drag;
@@ -2156,6 +2415,13 @@ function createRenderer(ctx) {
       const top = app.layout.safeTop;
       const bottom = H - app.layout.safeBottom;
       drawHome(app, ui, W, H, top, bottom);
+      if (app.privacyOpen) {
+        ui.hits.length = 0;
+        drawPrivacyModal(app, ui, W, H);
+      } else if (app.settingsOpen) {
+        ui.hits.length = 0;
+        drawSettingsModal(app, ui, W, H);
+      }
     } else {
       const geometry = computeGameLayout(app);
       drawBackground(W, H, false, app);
@@ -2169,6 +2435,7 @@ function createRenderer(ctx) {
       drawTools(app, geometry);
       drawSkewerAnimations(app);
       drawDragGhost(app);
+      drawToolDrag(app, geometry);
       drawToast(app, geometry);
 
       if (app.confirm) {

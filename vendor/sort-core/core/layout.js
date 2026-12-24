@@ -49,6 +49,20 @@ function makeLayoutOptions(mode) {
   };
 }
 
+// [2026/12/24] 按订单在队列里的位置决定糖葫芦串法：热身用交错，后面换成块状。
+function sequencePatternForOrder(mode, orderIndex) {
+  let pattern = mode.sequencePattern || 'cycle';
+  if (Array.isArray(mode.sequenceStages)) {
+    mode.sequenceStages.forEach(stage => {
+      const from = stage && Number(stage.fromOrder) >= 0 ? Number(stage.fromOrder) : 0;
+      if (orderIndex >= from) {
+        pattern = stage.pattern || pattern;
+      }
+    });
+  }
+  return pattern;
+}
+
 function positionForItem(random, mode, options, id, total, pileCount) {
   const w = options.cardWidth;
   const h = options.cardHeight;
@@ -223,6 +237,8 @@ function generateLayout(theme, modeKey, seedOverride) {
         channel,
         capacity: summary.capacity,
         units: summary.units,
+        // [2026/12/24] 目标预览、实际串签和下一颗判定共用这个排列方式。
+        sequencePattern: sequencePatternForOrder(mode, index),
         filled: 0,
         delivered,
         placements: [],

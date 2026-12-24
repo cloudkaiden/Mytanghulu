@@ -3,7 +3,7 @@
 const core = require('../vendor/sort-core');
 const theme = require('../vendor/sort-core/theme');
 const recipes = require('../vendor/sort-core/core/recipes');
-const { CHANNEL, MODES, REVIVE_RETURN_COUNT, REVIVE_LIMIT, ITEM_TYPES } = require('./config');
+const { CHANNEL, MODES, REVIVE_RETURN_COUNT, ITEM_TYPES, AD_CONFIG } = require('./config');
 const services = require('./services');
 const { createSkewerAnimator, pointOnSkewer } = require('./skewer-animation');
 const { createCustomerShow, customerForOrder, orderIndex } = require('./customers');
@@ -30,12 +30,29 @@ function createController(options) {
   const track = opt.track || services.track;
   const loadSave = opt.loadSave || services.loadSave;
   const saveProgress = opt.saveProgress || services.saveProgress;
+  const saveSettings = opt.saveSettings || services.saveSettings;
+  const clearSave = opt.clearSave || services.clearSave;
+  const markGameEnded = opt.markGameEnded || null;
+  const markChallengeHintSeen = opt.markChallengeHintSeen || null;
+  const ads = opt.ads || null;
+  const audio = opt.audio || null;
+  const share = opt.share;
 
   const app = {
     now,
     // 启动画面（健康游戏忠告/适龄提示/隐私协议）在首页之前，点击“进入游戏”后切到 home。
     screen: 'splash',
     privacyOpen: false,
+    settingsOpen: false,
+    settingsClearConfirm: false,
+    settings: { soundOn: true },
+    // [2026/12/24] 广告状态：广告播放中屏蔽点击；adRewards 记录本局看广告补了几次道具/复活。
+    adPlaying: false,
+    adRewards: { completes: 0, undos: 0, revives: 0, shakes: 0 },
+    adBannerActive: Boolean(ads && typeof ads.isBannerEnabled === 'function' && ads.isBannerEnabled()),
+    // 切后台后暂停计时和物理，回前台再恢复；已经结算的对局不恢复。
+    paused: false,
+    pausedAt: 0,
     save: opt.save || loadSave(),
     game: null,
     startedAt: 0,
@@ -63,9 +80,26 @@ function createController(options) {
     tutorial: null,
     // [2026/12/19] 刚串好的订单先播金光+滑出再退场，不让卡片凭空消失。
     completionFx: [],
+    // [2026/12/24] 完成订单/撤销改成“道具栏库存 + 拖动使用”：
+    // toolStock 记录道具栏里还剩几个（含免费和看广告获得的），toolDrag 记录当前正拖着的道具。
+    toolStock: { completeOrder: 0, undo: 0 },
+    toolDrag: null,
   };
   const animator = createSkewerAnimator({ now });
   const customerShow = createCustomerShow();
+  app.settings = Object.assign({ soundOn: true }, app.save && app.save.settings ? app.save.settings : {});
+
+  // [2026/12/24] 正式关每局换一次抛锅种子：订单难度曲线不变，锅面铺排略有变化，
+  // 这样“不靠道具刚好过”会成为少数幸运局，而不是固定套路。
+  let challengeSerial = 0;
+  function nextChallengeSeed() {
+    challengeSerial += 1;
+    // 用 32 位异或混合时间、序号和随机数，避免大数相乘丢精度。
+    const timePart = Date.now() % 2147483647;
+    let seed = (timePart ^ Math.imul(challengeSerial, 2654435761)) >>> 0;
+    seed = (seed ^ Math.floor(Math.random() * 4294967296)) >>> 0;
+    return seed % 2147483647 || 1;
+  }
 
   function elapsedSeconds() {
     if (!app.game) {
@@ -74,6 +108,9 @@ function createController(options) {
     if (app.game.phase === 'won' && app.finishedSeconds) {
       return app.finishedSeconds;
     }
+    if (app.paused && app.game.phase === 'playing') {
+      return Math.max(0, (app.pausedAt - app.startedAt) / 1000);
+    }
     return Math.max(0, (now() - app.startedAt) / 1000);
   }
 
@@ -81,6 +118,111 @@ function createController(options) {
 
   function showToast(message, duration) {
     app.toast = { message, until: now() + (duration || 1500) };
+  }
+
+  function playSfx(name) {
+    if (audio && typeof audio.play === 'function') {
+      audio.play(name);
+    }
+  }
+
+  // 首页常驻 Banner；启动页、对局和弹窗里隐藏，避免挡住操作和关键信息。
+  function syncBanner() {
+    if (!ads) return;
+    const show = app.screen === 'home' && !app.privacyOpen && !app.settingsOpen;
+    if (show) {
+      if (typeof ads.showBanner === 'function') ads.showBanner();
+    } else if (typeof ads.hideBanner === 'function') {
+      ads.hideBanner();
+    }
+  }
+
+  // 激励视频统一入口：只有完整看完才执行 onReward；广告不可用/拉取失败直接放行。
+  function requestRewardedAd(kind, onReward) {
+    if (app.adPlaying) return false;
+    if (!ads || typeof ads.showRewarded !== 'function') {
+      showToast('广告暂时不可用，请稍后再试');
+      return false;
+    }
+    app.adPlaying = true;
+    let started;
+    try {
+      started = ads.showRewarded({
+        kind,
+        onReward(info) {
+          app.adPlaying = false;
+          if (typeof onReward === 'function') onReward(info || {});
+        },
+        onCancel() {
+          app.adPlaying = false;
+          showToast('完整看完广告才能领取奖励', 1500);
+        },
+      });
+    } catch (error) {
+      app.adPlaying = false;
+      showToast('广告暂时不可用，请稍后再试');
+      return false;
+    }
+    if (started === false) {
+      app.adPlaying = false;
+      showToast('广告正在加载，请稍后再试');
+    }
+    return started !== false;
+  }
+
+  function maybeShowInterstitial(trigger) {
+    if (!ads || typeof ads.showInterstitial !== 'function') return;
+    const finished = Math.max(0, Number(app.save && app.save.gamesFinished) || 0);
+    // 新手前几局不弹插屏，避免刚上手就被广告打断。
+    if (finished < AD_CONFIG.interstitialNewbieGames) return;
+    ads.showInterstitial({ trigger });
+  }
+
+  // [2026/12/24] 切后台时取消拖拽；回来时水果还在锅里，不会误串到订单上。
+  function cancelDrag() {
+    app.drag = null;
+    app.dragCandidate = null;
+    app.toolDrag = null;
+  }
+
+  function pause(at) {
+    if (app.paused) return;
+    const time = at || now();
+    app.paused = true;
+    app.pausedAt = time;
+    cancelDrag();
+    app.pressedButton = null;
+    // 切后台时放弃还没结算的激励视频，回来重新点一次即可。
+    if (app.adPlaying) {
+      app.adPlaying = false;
+      if (ads && typeof ads.cancelPendingReward === 'function') ads.cancelPendingReward();
+    }
+    if (app.game && app.game.phase === 'playing') {
+      customerShow.sync(app.game.active[CHANNEL], time, false);
+    }
+  }
+
+  function resume(at) {
+    if (!app.paused) return;
+    const time = at || now();
+    const pausedMs = Math.max(0, time - app.pausedAt);
+    app.paused = false;
+    app.pausedAt = 0;
+    app.lastFrameAt = time;
+    const game = app.game;
+    if (game && game.phase === 'playing') {
+      // 只恢复还在进行的对局：把暂停时间补回准备/计时/波纹/动画起点。
+      app.startedAt += pausedMs;
+      if (app.toast) app.toast.until += pausedMs;
+      app.potRipples.forEach(ripple => { ripple.startedAt += pausedMs; });
+      app.completionFx.forEach(fx => { fx.startedAt += pausedMs; });
+      if (app.celebration) app.celebration.until += pausedMs;
+      if (typeof animator.shift === 'function') animator.shift(pausedMs);
+      app.skewerAnimations = animator.frame(time);
+      customerShow.sync(game.active[CHANNEL], time, true);
+      app.customerSpeech = customerShow.getSpeech(time);
+    }
+    syncBanner();
   }
 
   // [2026/12/19] 新手关提示：找一颗“下一颗就能串上去”且看得清的水果，给提示圈。
@@ -166,10 +308,96 @@ function createController(options) {
     drag.targetContainerId = target;
   }
 
+  // [2026/12/24] 工具按钮拖动：完成订单拖到订单卡，撤销拖到托盘里指定的水果。
+  function findDraggableToolHit(x, y) {
+    const hits = app.ui.hits || [];
+    for (let i = hits.length - 1; i >= 0; i -= 1) {
+      const hit = hits[i];
+      if (hit.action !== 'completeOrder' && hit.action !== 'undo') continue;
+      if (x >= hit.x && x <= hit.x + hit.w && y >= hit.y && y <= hit.y + hit.h) {
+        return hit;
+      }
+    }
+    return null;
+  }
+
+  function findToolDropTarget(kind, x, y) {
+    const game = app.game;
+    if (!game) return null;
+    if (kind === 'completeOrder') {
+      const cards = app.orderCards || {};
+      const activeIds = game.active[CHANNEL] || [];
+      for (let i = 0; i < activeIds.length; i += 1) {
+        const rect = cards[activeIds[i]];
+        if (!rect) continue;
+        if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) {
+          return { type: 'order', id: activeIds[i], rect };
+        }
+      }
+      return null;
+    }
+    if (kind === 'undo') {
+      const rects = app.slotRects || [];
+      const slots = game.slots || [];
+      for (let i = 0; i < slots.length; i += 1) {
+        const rect = rects[i];
+        if (!rect) continue;
+        const left = Number.isFinite(rect.left) ? rect.left : rect.x - 22;
+        const top = Number.isFinite(rect.top) ? rect.top : rect.y - 18;
+        const w = Number.isFinite(rect.w) ? rect.w : 44;
+        const h = Number.isFinite(rect.h) ? rect.h : 36;
+        if (x >= left - 4 && x <= left + w + 4 && y >= top - 4 && y <= top + h + 4) {
+          return {
+            type: 'slot',
+            index: i,
+            itemId: slots[i],
+            rect: { x: left, y: top, w, h },
+          };
+        }
+      }
+      return null;
+    }
+    return null;
+  }
+
+  function beginToolDrag(hit, x, y, at) {
+    app.toolDrag = {
+      kind: hit.action,
+      x,
+      y,
+      startX: x,
+      startY: y,
+      target: findToolDropTarget(hit.action, x, y),
+    };
+    app.pressedButton = { action: hit.action, payload: null, until: at + 160 };
+    playSfx('tap');
+    app.touchLog.push({ at, x, y, target: `drag:${hit.action}`, drag: 'tool' });
+    if (app.touchLog.length > 30) app.touchLog.shift();
+  }
+
   function touchStart(x, y, touchAt) {
+    if (app.paused || app.adPlaying) return null;
     const at = touchAt || now();
     const game = app.game;
     const interactive = game && game.phase === 'playing' && !app.confirm;
+    // 有道具库存时，按在完成订单/撤销按钮上先开始拖动，而不是直接消耗道具。
+    if (interactive) {
+      const toolHit = findDraggableToolHit(x, y);
+      if (toolHit && (app.toolStock[toolHit.action] || 0) > 0) {
+        const last = app.lastAcceptedTouch;
+        const samePoint = last
+          && Math.abs(last.x - x) <= DUPLICATE_TOUCH_DISTANCE
+          && Math.abs(last.y - y) <= DUPLICATE_TOUCH_DISTANCE;
+        const duplicateWindow = at - app.transitionAt < TRANSITION_TOUCH_MS
+          ? TRANSITION_TOUCH_MS
+          : DUPLICATE_TOUCH_MS;
+        if (samePoint && at - last.at < duplicateWindow) {
+          return null;
+        }
+        beginToolDrag(toolHit, x, y, at);
+        return null;
+      }
+    }
     if (!interactive || hasUiButtonAt(x, y)) {
       return tap(x, y, at);
     }
@@ -202,6 +430,13 @@ function createController(options) {
   }
 
   function touchMove(x, y) {
+    if (app.paused || app.adPlaying) return;
+    if (app.toolDrag) {
+      app.toolDrag.x = x;
+      app.toolDrag.y = y;
+      app.toolDrag.target = findToolDropTarget(app.toolDrag.kind, x, y);
+      return;
+    }
     if (app.dragCandidate && !app.drag) {
       const dx = x - app.dragCandidate.startX;
       const dy = y - app.dragCandidate.startY;
@@ -222,7 +457,33 @@ function createController(options) {
   }
 
   function touchEnd(x, y, touchAt) {
+    if (app.paused || app.adPlaying) return null;
     const at = touchAt || now();
+    if (app.toolDrag) {
+      const drag = app.toolDrag;
+      drag.x = x;
+      drag.y = y;
+      const target = findToolDropTarget(drag.kind, x, y);
+      app.toolDrag = null;
+      app.pressedButton = null;
+      app.lastAcceptedTouch = { at, x, y };
+      if (!target) {
+        showToast(drag.kind === 'completeOrder'
+          ? '拖到想完成的订单卡上再松手'
+          : '拖到想撤销的托盘水果上再松手');
+        return null;
+      }
+      if ((app.toolStock[drag.kind] || 0) <= 0) {
+        showToast('这个道具已经用完了');
+        return null;
+      }
+      app.toolStock[drag.kind] -= 1;
+      track('tool_used', { tool: drag.kind, via: 'drag', stock: app.toolStock[drag.kind] });
+      if (drag.kind === 'completeOrder') {
+        return useCompleteOrderNow(target.id);
+      }
+      return useUndoNow(target.itemId);
+    }
     if (app.drag) {
       updateDrag(x, y);
       const drag = app.drag;
@@ -257,7 +518,10 @@ function createController(options) {
       return false;
     }
 
-    app.game = core.createGame(theme, modeKey);
+    const runSeed = modeKey === 'challenge'
+      ? (Number.isInteger(opt.challengeSeed) ? opt.challengeSeed : nextChallengeSeed())
+      : undefined;
+    app.game = core.createGame(theme, modeKey, runSeed);
     app.screen = 'game';
     app.startedAt = now();
     app.finishedSeconds = 0;
@@ -271,6 +535,15 @@ function createController(options) {
     app.dragCandidate = null;
     app.drag = null;
     app.completionFx = [];
+    app.privacyOpen = false;
+    app.settingsOpen = false;
+    app.settingsClearConfirm = false;
+    app.adRewards = { completes: 0, undos: 0, revives: 0, shakes: 0 };
+    // [2026/12/24] 每局开局把免费的完成订单/撤销发到道具栏，之后看广告也在对应位置加数量。
+    app.toolStock = { completeOrder: AD_CONFIG.freeCompletes, undo: AD_CONFIG.freeUndos };
+    app.toolDrag = null;
+    app.paused = false;
+    app.pausedAt = 0;
     app.tutorial = modeKey === 'practice'
       ? { tapDone: false, dragDone: false }
       : null;
@@ -284,11 +557,27 @@ function createController(options) {
     if (app.tutorial) {
       syncTutorialHint();
     }
+    // [2026/12/24] 挑战模式第一次进入时提示一句可拖动指定订单，只显示一次。
+    if (modeKey === 'challenge' && !app.save.challengeHintSeen) {
+      showToast('按住水果拖到订单卡可指定串，串错会进托盘', 2400);
+      track('challenge_hint_shown', {});
+      if (typeof markChallengeHintSeen === 'function') {
+        try {
+          app.save = markChallengeHintSeen() || app.save;
+        } catch (error) {
+          app.save.challengeHintSeen = true;
+        }
+      } else if (app.save) {
+        app.save.challengeHintSeen = true;
+      }
+    }
+    syncBanner();
     track('mode_start', { mode: modeKey });
     return true;
   }
 
   function backHome() {
+    const finishedRun = Boolean(app.game && (app.game.phase === 'won' || app.game.phase === 'lost'));
     if (app.game && app.game.phase === 'playing' && app.game.moves > 0) {
       track('mode_quit', {
         mode: app.game.modeKey,
@@ -305,15 +594,27 @@ function createController(options) {
     app.customerSpeech = null;
     app.dragCandidate = null;
     app.drag = null;
+    app.toolDrag = null;
+    app.toolStock = { completeOrder: 0, undo: 0 };
     app.tutorial = null;
     app.orderCards = {};
     app.completionFx = [];
+    app.privacyOpen = false;
+    app.settingsOpen = false;
+    app.settingsClearConfirm = false;
+    app.paused = false;
+    app.pausedAt = 0;
     animator.clear();
     app.skewerAnimations = [];
     app.potRipples = [];
     customerShow.reset();
     app.transitionAt = now();
     app.save = loadSave();
+    syncBanner();
+    // 只有刚打完一局回到首页才尝试插屏；中途主动退出不打扰。
+    if (finishedRun) {
+      maybeShowInterstitial('result_home');
+    }
   }
 
   // [2026/12/16] 有拿取记录的进行中对局不能因误触立即丢失；
@@ -366,14 +667,24 @@ function createController(options) {
       seconds: Math.floor(app.finishedSeconds),
       moves: game.moves,
       skewers: game.completedContainers,
-      hints: game.hintsUsed,
+      completes: game.completesUsed || 0,
       undos: game.undosUsed,
       revives: game.revivesUsed,
+      adRevives: app.adRewards.revives,
     });
   }
 
   function failMode() {
     const game = app.game;
+    playSfx('fail');
+    if (typeof markGameEnded === 'function') {
+      try {
+        const updated = markGameEnded();
+        if (updated) app.save = updated;
+      } catch (error) {
+        // 失败计数写不进去也不影响结算界面。
+      }
+    }
     track('mode_fail', {
       mode: game.modeKey,
       cleared: game.cleared,
@@ -473,6 +784,7 @@ function createController(options) {
     if (!result.ok) {
       return result;
     }
+    playSfx('pick');
 
     // [2026/12/18] 成功捞起时记下玩家点中的位置，锅内糖浆就在那里泛起一圈波纹。
     // 触摸会带归一化坐标 clickPoint；没有坐标的调用就用这颗水果在锅里的位置。
@@ -502,6 +814,7 @@ function createController(options) {
     // [2026/12/19] 新手关：点击把水果串上去记“点击学会了”；
     // 拖到指定的订单串子上串成功记“拖动学会了”。两样都学会就收起教程。
     if (app.tutorial && game.modeKey === 'practice') {
+      const wasDone = app.tutorial.tapDone && app.tutorial.dragDone;
       const threaded = pickedFruit && pickedFruit.status === 'done';
       if (opt.fromDrag) {
         if (opt.containerId && result.targeted) app.tutorial.dragDone = true;
@@ -509,6 +822,9 @@ function createController(options) {
         app.tutorial.tapDone = true;
       }
       syncTutorialHint();
+      if (!wasDone && app.tutorial.tapDone && app.tutorial.dragDone) {
+        track('tutorial_done', { mode: game.modeKey });
+      }
     }
     if (opt.fromDrag && opt.containerId && !result.targeted) {
       showToast('这串现在要的不是它', 1300);
@@ -556,6 +872,11 @@ function createController(options) {
       });
     }
 
+    if (result.completed) {
+      playSfx('complete');
+    } else if (game.lastDrain && game.lastDrain.length) {
+      playSfx('thread');
+    }
     if (result.won) {
       completeMode();
     } else if (result.lost) {
@@ -564,19 +885,186 @@ function createController(options) {
     return result;
   }
 
+  // [2026/12/24] 提示道具已去掉，原位置改成“完成订单”：直接完成一个当前进行中的订单。
+  function useCompleteOrderNow(containerId) {
+    const game = app.game;
+    const activeBefore = game.active[CHANNEL] ? game.active[CHANNEL].slice() : [];
+    const containersBefore = {};
+    activeBefore.forEach(id => {
+      containersBefore[id] = game.containers[id] ? game.containers[id].filled : 0;
+    });
+    const result = core.completeOrder(game, containerId);
+    if (!result.ok) {
+      showToast('现在没有可完成的订单');
+      return false;
+    }
+    animator.clear();
+    app.skewerAnimations = [];
+    // 强制完成主订单后，自动补串可能顺手再完成别的订单；这里把所有刚完成的卡都记下来做滑出特效。
+    const completedNow = activeBefore.filter(id => !(game.active[CHANNEL] || []).includes(id));
+    const fxStart = now();
+    completedNow.forEach((id, index) => {
+      const container = game.containers[id];
+      const slotIndex = activeBefore.indexOf(id);
+      if (!container || slotIndex < 0) return;
+      if (index === 0 || id === result.containerId) {
+        app.lastCompletedType = container.type;
+        app.lastCompletedRecipe = container.placements.map(entry => ({ ...entry }));
+      }
+      app.completionFx.push({
+        id,
+        slotIndex,
+        seed: orderIndex(id) + 3 + index * 7,
+        startedAt: fxStart + index * 90,
+        type: container.type,
+        recipe: recipes.recipeEntries(container).map(entry => ({ ...entry })),
+        capacity: container.capacity,
+        units: container.units || container.capacity,
+      });
+    });
+    app.celebration = { until: now() + 1000, skewers: game.completedContainers };
+    playSfx('complete');
+    showToast('已完成 1 个订单');
+    track('mode_complete_order', {
+      mode: game.modeKey,
+      used: game.completesUsed || 0,
+      cleared: game.cleared,
+      stock: app.toolStock.completeOrder || 0,
+    });
+    if (app.tutorial) syncTutorialHint();
+    if (result.won) {
+      completeMode();
+    }
+    return true;
+  }
+
+  function useUndoNow(itemId) {
+    const game = app.game;
+    if (!core.useUndo(game, itemId)) {
+      showToast('托盘里没有可撤销的水果');
+      return false;
+    }
+    animator.clear();
+    app.skewerAnimations = [];
+    playSfx('tap');
+    showToast('已把选中的水果放回锅里');
+    if (app.tutorial) syncTutorialHint();
+    track('mode_undo', {
+      mode: game.modeKey,
+      used: game.undosUsed,
+      stock: app.toolStock.undo || 0,
+    });
+    return true;
+  }
+
+  function shakeNow() {
+    const game = app.game;
+    const result = core.shakeBoard(game, now() + game.moves * 97);
+    if (!result.ok) {
+      showToast('本局颠锅次数用完了');
+      return false;
+    }
+    track('mode_shake', {
+      mode: game.modeKey,
+      used: result.used,
+      cleared: game.cleared,
+    });
+    showToast(`颠锅完成，还剩${result.remaining}次`);
+    return true;
+  }
+
+  function reviveNow() {
+    const game = app.game;
+    if (!core.revive(game, REVIVE_RETURN_COUNT)) {
+      return false;
+    }
+    animator.clear();
+    app.skewerAnimations = [];
+    playSfx('thread');
+    track('mode_revive', {
+      mode: game.modeKey,
+      cleared: game.cleared,
+      revives: game.revivesUsed,
+    });
+    showToast(game.picking === 'pot-physics' ? '托盘最前面的3件已放回锅里' : '托盘最前面的3件已放回牌堆');
+    return true;
+  }
+
   function handleAction(action, payload) {
-    // 启动画面：隐私协议弹窗打开时只响应关闭；点击“进入游戏”切到首页。
+    // 广告播放期间不响应任何操作，避免重复触发和误触底层按钮。
+    if (app.adPlaying) return;
+    // 启动画面/首页：隐私协议弹窗打开时只响应关闭。
     if (app.privacyOpen) {
       if (action === 'closePrivacy') {
         app.privacyOpen = false;
         app.transitionAt = now();
+        syncBanner();
       }
       return;
     }
     if (action === 'openPrivacy') {
-      if (app.screen === 'splash') {
+      if (app.screen === 'splash' || app.screen === 'home') {
         app.privacyOpen = true;
         app.transitionAt = now();
+        syncBanner();
+      }
+      return;
+    }
+    if (app.settingsOpen) {
+      if (action === 'closeSettings') {
+        app.settingsOpen = false;
+        app.settingsClearConfirm = false;
+        app.transitionAt = now();
+        syncBanner();
+        return;
+      }
+      if (action === 'toggleSound') {
+        const next = !app.settings.soundOn;
+        app.settings = Object.assign({}, app.settings, { soundOn: next });
+        if (audio && typeof audio.setEnabled === 'function') audio.setEnabled(next);
+        try {
+          app.save = saveSettings({ soundOn: next });
+        } catch (error) {
+          if (app.save) app.save.settings = app.settings;
+        }
+        if (next) playSfx('tap');
+        track('sound_toggle', { soundOn: next });
+        return;
+      }
+      if (action === 'clearSave') {
+        if (!app.settingsClearConfirm) {
+          app.settingsClearConfirm = true;
+          return;
+        }
+        try {
+          clearSave();
+        } catch (error) {
+          // 清除失败不影响弹窗关闭。
+        }
+        let fresh = null;
+        try {
+          fresh = loadSave();
+        } catch (error) {
+          fresh = null;
+        }
+        app.save = Object.assign(
+          { practiceCompleted: false, best: {}, gamesFinished: 0, challengeHintSeen: false },
+          fresh || {},
+          { settings: app.settings },
+        );
+        try {
+          app.save = saveSettings(app.settings) || app.save;
+        } catch (error) {
+          // 设置保留在当前内存状态。
+        }
+        app.settingsClearConfirm = false;
+        showToast('本地游戏记录已清除');
+        track('save_clear', {});
+        return;
+      }
+      if (action === 'cancelClearSave') {
+        app.settingsClearConfirm = false;
+        return;
       }
       return;
     }
@@ -584,8 +1072,25 @@ function createController(options) {
       if (app.screen === 'splash') {
         app.screen = 'home';
         app.transitionAt = now();
+        syncBanner();
+        track('splash_enter_game', {});
       }
       return;
+    }
+    if (app.screen === 'home') {
+      if (action === 'openSettings') {
+        app.settingsOpen = true;
+        app.settingsClearConfirm = false;
+        app.transitionAt = now();
+        syncBanner();
+        return;
+      }
+      if (action === 'share') {
+        if (typeof share === 'function') {
+          share({ from: 'home' });
+        }
+        return;
+      }
     }
 
     // [2026/12/16] 确认弹窗打开后，底层所有 action 都不再分发。
@@ -636,38 +1141,56 @@ function createController(options) {
       return;
     }
 
-    if (action === 'hint') {
-      // 软著封测版本无广告：提示点击即生效，不经过广告流程。
-      const id = core.useHint(game);
-      if (id === null) {
-        showToast('现在没有能拿的水果');
+    // [2026/12/24] 有库存时提示玩家拖动使用（真正的使用在 touchStart/touchMove/touchEnd 的拖放里）；
+    // 库存为空时看广告，奖励只发到道具栏对应位置并显示右上角数量，不自动消耗。
+    if (action === 'completeOrder') {
+      if ((app.toolStock.completeOrder || 0) > 0) {
+        showToast('按住完成订单，拖到想完成的订单卡上');
+        return;
       }
+      if (app.adRewards.completes >= AD_CONFIG.adCompleteLimit) {
+        showToast('本局完成订单次数用完了');
+        return;
+      }
+      requestRewardedAd('completeOrder', () => {
+        app.adRewards.completes += 1;
+        app.toolStock.completeOrder = (app.toolStock.completeOrder || 0) + 1;
+        showToast('获得 1 个完成订单，拖到订单卡上使用');
+        track('tool_granted', { tool: 'completeOrder', via: 'ad', stock: app.toolStock.completeOrder });
+      });
       return;
     }
 
     if (action === 'undo') {
-      if (!core.useUndo(game)) {
-        showToast('还没有可以撤销的拿取');
-      } else {
-        animator.clear();
-        app.skewerAnimations = [];
-        if (app.tutorial) syncTutorialHint();
+      if ((app.toolStock.undo || 0) > 0) {
+        showToast('按住撤销，拖到想撤销的托盘水果上');
+        return;
       }
+      requestRewardedAd('undo', () => {
+        app.adRewards.undos += 1;
+        app.toolStock.undo = (app.toolStock.undo || 0) + 1;
+        showToast('获得 1 个撤销道具，拖到托盘水果上使用');
+        track('tool_granted', { tool: 'undo', via: 'ad', stock: app.toolStock.undo });
+      });
       return;
     }
 
     if (action === 'shake') {
-      const result = core.shakeBoard(game, now() + game.moves * 97);
-      if (!result.ok) {
-        showToast('本局颠锅次数用完了');
-      } else {
-        track('mode_shake', {
-          mode: game.modeKey,
-          used: result.used,
-          cleared: game.cleared,
-        });
-        showToast(`颠锅完成，还剩${result.remaining}次`);
+      const freeLeft = game.maxShuffles - game.shufflesUsed;
+      if (freeLeft > 0) {
+        shakeNow();
+        return;
       }
+      if (app.adRewards.shakes >= AD_CONFIG.adShakeLimit) {
+        showToast('本局颠锅次数用完了');
+        return;
+      }
+      requestRewardedAd('shake', () => {
+        app.adRewards.shakes += 1;
+        // 内核用 maxShuffles 卡次数，广告补一次就把上限加 1。
+        game.maxShuffles += 1;
+        shakeNow();
+      });
       return;
     }
 
@@ -675,32 +1198,31 @@ function createController(options) {
       if (game.phase !== 'lost') {
         return;
       }
-      // 软著封测版本无广告：复活为每局预设 1 次的游戏内能力。
-      if (game.revivesUsed >= REVIVE_LIMIT) {
+      if (game.revivesUsed < AD_CONFIG.freeRevives) {
+        reviveNow();
+        return;
+      }
+      if (app.adRewards.revives >= AD_CONFIG.adReviveLimit) {
         showToast('本局复活次数已用完');
         return;
       }
-      if (core.revive(game, REVIVE_RETURN_COUNT)) {
-        animator.clear();
-        app.skewerAnimations = [];
-        track('mode_revive', {
-          mode: game.modeKey,
-          cleared: game.cleared,
-          revives: game.revivesUsed,
-        });
-        showToast(game.picking === 'pot-physics' ? '托盘最前面的3件已放回锅里' : '托盘最前面的3件已放回牌堆');
-      }
+      requestRewardedAd('revive', () => {
+        app.adRewards.revives += 1;
+        reviveNow();
+      });
     }
   }
 
   function updateFrame(frameNow) {
+    if (app.paused) return app.game;
     const at = frameNow || now();
     const delta = Math.max(0, at - app.lastFrameAt) / 1000;
     app.lastFrameAt = at;
-    if ((app.drag || app.dragCandidate)
+    if ((app.drag || app.dragCandidate || app.toolDrag)
       && (!app.game || app.game.phase !== 'playing' || app.confirm)) {
       app.drag = null;
       app.dragCandidate = null;
+      app.toolDrag = null;
     }
     if (app.pressedButton && at >= app.pressedButton.until) {
       app.pressedButton = null;
@@ -731,6 +1253,7 @@ function createController(options) {
 
   // 从最上层的热区往下找。物品按 z 从小到大绘制，所以倒序就是从上层开始。
   function tap(x, y, touchAt) {
+    if (app.paused || app.adPlaying) return null;
     const at = touchAt || now();
     const record = { at, x, y, target: null };
     app.touchLog.push(record);
@@ -769,6 +1292,7 @@ function createController(options) {
           payload: hit.payload === undefined ? null : hit.payload,
           until: at + 160,
         };
+        playSfx('tap');
       }
       handleAction(hit.action, hit.payload);
       return hit;
@@ -799,6 +1323,10 @@ function createController(options) {
       return {
         screen: app.screen,
         privacyOpen: app.privacyOpen,
+        settingsOpen: app.settingsOpen,
+        paused: app.paused,
+        adPlaying: app.adPlaying,
+        adRewards: { ...app.adRewards },
         save: app.save,
         confirm: app.confirm,
         hits: app.ui.hits,
@@ -820,6 +1348,12 @@ function createController(options) {
 
     return {
       screen: app.screen,
+      settingsOpen: app.settingsOpen,
+      paused: app.paused,
+      adPlaying: app.adPlaying,
+      adRewards: { ...app.adRewards },
+      toolStock: { ...app.toolStock },
+      toolDrag: app.toolDrag ? { kind: app.toolDrag.kind, x: app.toolDrag.x, y: app.toolDrag.y } : null,
       mode: game.modeKey,
       phase: game.phase,
       rule: game.rule,
@@ -836,6 +1370,7 @@ function createController(options) {
       maxShuffles: game.maxShuffles,
       revivesUsed: game.revivesUsed,
       hintsUsed: game.hintsUsed,
+      completesUsed: game.completesUsed || 0,
       undosUsed: game.undosUsed,
       active: {
         [channel]: game.active[channel].map(id => ({ id, ...game.containers[id] })),
@@ -924,6 +1459,10 @@ function createController(options) {
     showToast,
     startMode,
     updateFrame,
+    pause,
+    resume,
+    cancelDrag,
+    syncBanner,
     backHome,
     handleAction,
     tap,

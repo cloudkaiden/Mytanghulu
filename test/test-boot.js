@@ -71,6 +71,30 @@ global.tt = {
       delete listeners.touchStart;
     }
   },
+  onTouchCancel(handler) {
+    listeners.touchCancel = handler;
+  },
+  offTouchCancel(handler) {
+    if (listeners.touchCancel === handler) {
+      delete listeners.touchCancel;
+    }
+  },
+  onHide(handler) {
+    listeners.hide = handler;
+  },
+  offHide(handler) {
+    if (listeners.hide === handler) {
+      delete listeners.hide;
+    }
+  },
+  onShow(handler) {
+    listeners.show = handler;
+  },
+  offShow(handler) {
+    if (listeners.show === handler) {
+      delete listeners.show;
+    }
+  },
   __gameTouchStartHandler: null,
 };
 
@@ -152,4 +176,16 @@ drawOneFrame();
 state = automation.getState();
 assert.strictEqual(state.screen, 'home');
 
-console.log('抖音入口启动冒烟通过：tt 画布、安全区、触摸注册、启动画面进入游戏、首页开局、坐标点击和返回确认均正常。');
+// [2026/12/24] 生命周期：切后台停帧并暂停，回前台恢复主循环。
+assert.strictEqual(typeof listeners.hide, 'function', '应注册 onHide');
+assert.strictEqual(typeof listeners.show, 'function', '应注册 onShow');
+assert.strictEqual(typeof listeners.touchCancel, 'function', '应注册 onTouchCancel');
+listeners.hide();
+drawOneFrame();
+assert.strictEqual(frameCallback, null, '切后台后不应继续注册下一帧');
+assert.strictEqual(automation.getState().paused, true, '切后台应暂停控制器');
+listeners.show();
+assert.strictEqual(typeof frameCallback, 'function', '回前台应恢复主循环');
+assert.strictEqual(automation.getState().paused, false, '回前台应恢复控制器');
+
+console.log('抖音入口启动冒烟通过：tt 画布、安全区、触摸注册、启动画面进入游戏、首页开局、坐标点击、返回确认和后台恢复均正常。');

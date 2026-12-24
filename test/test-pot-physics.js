@@ -3,6 +3,7 @@
 const assert = require('assert');
 const core = require('../vendor/sort-core');
 const theme = require('../vendor/sort-core/theme');
+const recipes = require('../vendor/sort-core/core/recipes');
 
 let checks = 0;
 
@@ -132,33 +133,29 @@ for (const mode of ['practice', 'challenge']) {
   checks += 1;
 }
 
-// 撤销：拿取前的位置和速度必须恢复，而不是只恢复物品 status。
+// [2026/12/24] 撤销改成只撤销托盘里最后放进的一件水果：把它放回锅里，托盘空着时不生效。
 {
   const game = makeGame('practice');
-  const id = game.solution[0];
-  const before = { ...game.items[id].potBody };
-  for (let i = 0; i < 12; i += 1) core.update(game, 1 / 60);
-  const moved = { ...game.items[id].potBody };
-  const result = core.clickItem(game, id, { x: moved.x, y: moved.y });
-  if (!result.ok) {
-    // solution 物品可能被遮挡；使用一个确定可见的物品测试同一快照机制。
-    const visible = game.items.find(item => item.status === 'pile' && core.findVisiblePoint(game, item));
-    const point = core.findVisiblePoint(game, visible);
-    const beforeVisible = { ...visible.potBody };
-    core.clickItem(game, visible.id, point);
-    assert.strictEqual(core.useUndo(game), true);
-    assert.strictEqual(visible.status, 'pile');
-    assert(Math.abs(visible.potBody.x - beforeVisible.x) < 1e-9);
-  } else {
-    assert.strictEqual(core.useUndo(game), true);
-    const restored = game.items[id].potBody;
-    assert(Math.abs(restored.x - moved.x) < 1e-9);
-    assert(Math.abs(restored.y - moved.y) < 1e-9);
-    assert(Math.abs(restored.vx - moved.vx) < 1e-9);
-    assert(Math.abs(restored.vy - moved.vy) < 1e-9);
-    assert(Math.abs(restored.z - moved.z) < 1e-9);
-    assert(Math.abs(restored.vz - moved.vz) < 1e-9);
-  }
+  assert.strictEqual(core.useUndo(game), false, '托盘为空时撤销不应生效');
+  const activeTypes = new Set();
+  game.active.skewer.forEach(id => {
+    const container = game.containers[id];
+    const next = recipes.nextRequiredSlot(container, theme.itemTypes);
+    if (next) activeTypes.add(next.type);
+  });
+  const stray = game.items.find(item => item.status === 'pile'
+    && !activeTypes.has(item.type)
+    && core.findVisiblePoint(game, item));
+  assert(stray, '应找到一颗暂时串不上、会进托盘的水果');
+  game.moves = 1;
+  stray.status = 'slot';
+  game.slots.push(stray.id);
+  assert.strictEqual(core.useUndo(game), true);
+  assert.strictEqual(game.slots.includes(stray.id), false, '撤销后应从托盘移除');
+  assert.strictEqual(stray.status, 'pile', '撤销后应回到锅里');
+  assert(stray.potBody, '回到锅里的水果仍要有物理刚体');
+  assert.strictEqual(game.moves, 0);
+  assert.strictEqual(core.useUndo(game), false, '托盘再次为空时撤销仍不生效');
   checks += 1;
 }
 
@@ -193,8 +190,10 @@ for (const mode of ['practice', 'challenge']) {
   });
   const avg = list => list.reduce((sum, value) => sum + value, 0) / Math.max(1, list.length);
   assert(front.length > 0 && back.length > 0);
+  // [2026/12/24] 正式关改成“厚锅底 + 顶层混入后段干扰果”的分布，前后仍保持上浅下深，
+  // 但不再要求每层严格按订单整段分层，因此把最小深度差从 0.1 调到 0.03。
   assert(
-    avg(front) < avg(back) - 0.1,
+    avg(front) < avg(back) - 0.03,
     `简单订单水果应在更上层：front=${avg(front).toFixed(3)} back=${avg(back).toFixed(3)}`,
   );
   checks += 1;

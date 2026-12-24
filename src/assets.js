@@ -7,6 +7,9 @@
 // 注意：所有图片均在原始高分辨率格图完成背景分离后，再降采样到统一画布。
 // [2026/12/16] 扩大接入：按钮、工具、托盘、订单纸底和场景图；
 // 未通过质量门禁的特效/错误订单图仍不加载，继续使用程序化表现。
+// [2026/12/24] 包体治理：去掉从未绘制的桌面/牌框/弹窗底图/招牌/订单纸底/老板点等预加载键，
+// 以及永远不会置灰的提示、撤销、重开禁用图；对应图片已从 assets/generated 删除，
+// 画面继续走原有程序化绘制，玩家看到的效果不变。
 
 const FRUIT_FILES = {
   hawthorn: 'fruits/fruit_hawthorn.png',
@@ -55,7 +58,6 @@ const IMAGE_FILES = {
     result[`customer.${customer}`] = CUSTOMER_FILES[customer];
     return result;
   }, {}),
-  'scene.boss_point': 'scene/boss_point.png',
   'pot.syrup_surface': 'scene/pot_syrup_surface.png',
   // [2026/12/18] 捞取点的糖浆涟漪，5 帧扩散序列。
   // 第 1 帧的键不带帧号，和素材审计脚本的加载键规则保持一致。
@@ -73,12 +75,6 @@ const IMAGE_FILES = {
   'background.home': 'backgrounds/background_home.jpg',
   'background.play': 'backgrounds/background_play.jpg',
   'tray.panel': 'tray/tray_panel.png',
-  // [2026/12/16] 原登记键 order.card.empty 与 art-assets 的
-  // order.card.current/empty 不一致，形成孤立加载项；现改为清单稳定键。
-  // 当前仍无绘制请求，因此只是修正对账名称，不改变现有游戏画面。
-  'order.card.current.empty': 'orders/order_card_current_empty.png',
-  'order.card.pending': 'orders/order_card_pending.png',
-  'ui.panel.modal': 'ui/ui_panel_modal.png',
   // [2026/12/16] 三套 AI 按钮底图中央带白勾/星星，且比例不适合直接拉伸。
   // 操作按钮改由 render.js 绘制统一的三档立体样式；旧文件保留在 assets/generated，
   // 但不再预加载，避免下载后又被覆盖。工具自身的 normal/pressed/disabled 图标仍使用。
@@ -87,15 +83,16 @@ const IMAGE_FILES = {
   'ui.icon.sound.off': 'ui/ui_icon_sound_off.png',
   'ui.icon.music.on': 'ui/ui_icon_music_on.png',
   'ui.icon.music.off': 'ui/ui_icon_music_off.png',
-  'stall.signboard': 'scene/stall_signboard.png',
   'stall.syrup_pot': 'scene/stall_syrup_pot.png',
   'result.skewer_stand': 'result/result_skewer_stand.png',
-  'board.frame': 'table/board_frame.png',
-  'board.surface': 'table/board_surface.png',
   ...['hint', 'undo', 'shake', 'restart'].reduce((result, tool) => {
-    ['normal', 'pressed', 'disabled'].forEach(variant => {
+    ['normal', 'pressed'].forEach(variant => {
       result[`tool.${tool}.${variant}`] = `tools/tool_${tool}_${variant}.png`;
     });
+    // [2026/12/24] 只有颠锅次数用完会置灰，其余三个工具没有禁用态，不再打包禁用图。
+    if (tool === 'shake') {
+      result[`tool.${tool}.disabled`] = `tools/tool_${tool}_disabled.png`;
+    }
     return result;
   }, {}),
 };

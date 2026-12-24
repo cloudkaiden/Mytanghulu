@@ -104,8 +104,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "c897fd4b3ff6e340836172a79031665ac1a42c2fd81057a50ab219ee2ca967f3",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.guide.hand",
@@ -141,8 +142,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "2b7463e56b08a0e64c7329391437f557b4f9732bbf98d596e651623f52bbcdba",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.guide.hand",
@@ -178,8 +180,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "16e70aaf81f1f5c62c1659eb2fbc7c7b339c44b4ffc8292f1bfad888aa681ddb",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.guide.hand",
@@ -215,8 +218,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "275813dbca5fde9691633e8e1338a087f2e6657b311949a444e9d853eaaf94ea",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.guide.hand",
@@ -252,8 +256,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "73d76314bedbb7e9325d1352019369449e31876caf29e7ee5e5995713f27c789",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.guide.hand",
@@ -289,8 +294,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "c31ed47333df6720fc25e338e961035669090ce5bf86c302b19386fc8a36d2fe",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.guide.hand",
@@ -326,8 +332,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "4c20501a8f3c29c0dce9eabb8aaab2f826826279c59d21242fd0aa44db07e910",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.guide.hand",
@@ -363,8 +370,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "9c76040f2384e6601ed506d1fc5e8959bee37990225dbd596e8326af792a1698",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "order.card.pending",
@@ -400,8 +408,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "a474a4f48c3a0430ac1811c5715438c51f882a5475980162067675e4265d8979",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.secondary",
@@ -437,8 +446,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "aa4453bc019cfb2cbc8df8f0588a8526ce7a29083b3ad87ede7a3eba3fa0e346",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.secondary",
@@ -474,8 +484,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "c3496ef15668c4f9b2dee69b6ec5ae567d3bf22362b0ff62f09fbbf4b971c020",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.secondary",
@@ -511,8 +522,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "ef1a805896c6a0684e30839707f583b930d909efc665109e331653d0138b9f62",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.unlock",
@@ -852,8 +864,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "a970e3dd64eb211545ed6140005b902381a77b25c9723a933591735001d360ec",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "board.frame",
@@ -889,8 +902,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "d6731c48a1bb070d6345e244acdc1983b211d4690d66a2ddbaa1336b18aef81a",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "board.surface",
@@ -926,8 +940,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "5928fe94d5df0707e0ccd72ff5b3babd156f726f27fcc2374a2e9891310bc260",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.tap_ripple",
@@ -963,8 +978,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "1a37e6fe042b658f03faf4107ddfb62b4c25794999a670e9730b49712534a674",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.tap_ripple",
@@ -1000,8 +1016,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "95a16833bc515b3791e0fb16376f030e7bdca79c22761a68b8cca849dc26daee",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.tap_ripple",
@@ -1037,8 +1054,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "9270d39ffd8bf0c31af9d65aedf99684ffb558e79af69c505296ba11ae8e5182",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.tap_ripple",
@@ -1074,8 +1092,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "0c58433ed22c68b3a5584c552ed5117a875b7b6ede2b6e0c0286e3cd5db68c65",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.tap_ripple",
@@ -1111,8 +1130,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "873b4552f866d522c8af5d04ec4ee7e3b22af9d0c7c97522b87688506f08b4fb",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.tap_ripple",
@@ -1148,8 +1168,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "6ea9421cc75bc92d8c0de5d8a87850a7d89b5ee757b4f6a225805f4b4d514ba2",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "tray.slot",
@@ -1185,8 +1206,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "80ab8bdf0f01900ccd4ed16eb48e7e733b18cc06170baf00890efb50c01d1316",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "tray.slot",
@@ -1222,8 +1244,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "4696d9494b0035fc6b7306d2b7446ee5228ced252e8bc77de5303547162a7953",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "tray.slot",
@@ -1259,8 +1282,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "1227ad2eb90b3b79dfa0593638d5218875497bb19e8aac8e390b8a413db22347",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "order.card.current",
@@ -1334,8 +1358,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "9d196a50a2d04ab11017985d264cab1e3be5de0d805edfbee0440e0391e70609",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.icon.lock",
@@ -1594,8 +1619,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "1d5f31b4ec82fb68a9eadc042675fd27b777fe1d91fe1edff8f46d2803f608fd",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fx.skewer_burst",
@@ -2286,8 +2312,8 @@
       "variant": "default",
       "frame": 0,
       "path": "assets/generated/result/result_skewer_stand.png",
-      "width": 900,
-      "height": 420,
+      "width": 450,
+      "height": 210,
       "source": {
         "file": "jimeng-2026-12-16-7011-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
         "index1Based": 38,
@@ -2314,7 +2340,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "61c995f255d3a172a5223ffe87bdc65b101ad4ccc160df6b892e44acdaceef27",
+      "sha256": "0ee8d104850703287f79d8013c8f7f8c70f3126fc6ba7d07d9c9b9c1126bcaa1",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -2323,8 +2349,8 @@
       "variant": "default",
       "frame": 0,
       "path": "assets/generated/scene/stall_syrup_pot.png",
-      "width": 512,
-      "height": 512,
+      "width": 384,
+      "height": 384,
       "source": {
         "file": "jimeng-2026-12-16-7168-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
         "index1Based": 39,
@@ -2351,7 +2377,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "08eeaab561b2143975f8f92f116b80323af1054f3be672d5698c9a98f6b33345",
+      "sha256": "9deed23f42a0956d73cde1b89260f9684527e8b2839de31e2608613053a55946",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -2617,8 +2643,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "727522e280fc1d09cabb8c9e2035a600d836b5573772ced8bf6a7e929ff0dee8",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.primary",
@@ -2654,8 +2681,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "51efe7462676c0646694ea3bbfdc03ed13be9df10099750ae199f10fb94c2ddd",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.primary",
@@ -2691,8 +2719,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "54dedd44bbbc39de80dffd6d05afc96796bef079cf0df032794b9c767cfe3b03",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.green",
@@ -2728,8 +2757,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "98187eb3195282b11814aaa33a9fe3ddf51f7b215d49195e3762165351df6429",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.green",
@@ -2765,8 +2795,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "3460caf99cd2a502ee8d99cee9377adc2cf1984a64def607ce89fe24c73916cc",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.button.green",
@@ -2802,8 +2833,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "8134b8cc040353d1c39d445ed9b0de7b87a20e31c04713b6e21b655db51a659a",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "result.compare_frame",
@@ -2839,8 +2871,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "9b52e1e5a48af41f3a71bb14c66d6b07233b6a4e36a10f3ee481e244106dd203",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.panel.home_card",
@@ -2876,8 +2909,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "9b61f127463687bb99d8d8987274d037123cc8df655406f134b8a584e13c259b",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.panel.home_card",
@@ -2913,8 +2947,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "465e8ea3eace12d1b14f711d72bd6c19204ad1aeb0de806f23aa290a9ae63f61",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "ui.panel.home_card",
@@ -2950,16 +2985,17 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "053dad587d95f13fd3d3ba810a6545ef8196ad31c48ffe83c183f6835216b8b5",
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "tool.hint",
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_hint_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -2986,7 +3022,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "eca13c418142fb7e46575d34e02fb16735246c9b3e5c4f63f1f1c2037fb5091e",
+      "sha256": "2135a7a3abd2f1e529d93c52a78711d296f5ee90ae16f44ff0517b53f30f106f",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -2995,8 +3031,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_hint_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3023,7 +3059,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "bce426e73c83cbe8cfce0f40ca78de972d0ef2ef5e5f0f49833bec6aa0832813",
+      "sha256": "4713300e1647c3d67f6630686fb127609f5c505dce1f1ea4ae9648fbe9a9516a",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3061,16 +3097,17 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "9e867ef12525c644405965e5a369a8d5c59eee9e75fd0129a291ed9a6648b8cb",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "tool.undo",
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_undo_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3097,7 +3134,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "468b8ccfb9a40169a095edf75ea6a185e73940977f8b7339b5d35a91461bc666",
+      "sha256": "b84efaa9b91a174e75db81159f163d5fe1c6ad8a7edf4e3bfe9d043ea38e7a18",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3106,8 +3143,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_undo_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3134,7 +3171,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "a4b1619476bd79151fbf25348c16e95103219faabb63ecc48ee4a7a5e07911ac",
+      "sha256": "0a9e947656d54ec2b205d44ba998e77942c55cdbaaa1bbfdffee8b0fd84f8e07",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3172,16 +3209,17 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "c53c456fbcd5ef8c96a563aa27322e3449e6b17eccd77a887468436b2e7dee24",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "tool.shake",
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_shake_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3208,7 +3246,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "da5934c952fa14be257421ea04dd5a84f9590ff061ef3358003700d8bacbdf99",
+      "sha256": "d0da70f738912bcfa7a65e144870cd14d08ce35a5fe93db8c676e092f8771b8e",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3217,8 +3255,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_shake_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3245,7 +3283,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "70458f295a0f46e474746cbc69c835b8d93b50a062b7e91e22693d86f9dc2e1c",
+      "sha256": "fdaf441b347386eebcb75738dc55df3f1522f2bf996cafdde9ea3ba5b9685412",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3254,8 +3292,8 @@
       "variant": "disabled",
       "frame": 0,
       "path": "assets/generated/tools/tool_shake_disabled.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3282,7 +3320,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "ab165f8eb3d7f0a822198fecc700527a1d57392c4b91c44988d3d14fe7cae02d",
+      "sha256": "1f7db0d9ce9c6a104ed90622351b983217161a889691ded93b8220820d5bb964",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3291,8 +3329,8 @@
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_restart_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3319,7 +3357,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "9eb6dc1e7badccc145b74684b462d79eab69e54c1e23d923afda9a61ae549610",
+      "sha256": "8a914a626434383f9f67f1a48986cfa711820c2a4e7e0e8fa6df412c21af131e",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3328,8 +3366,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_restart_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -3356,7 +3394,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "5df3c1e92b010f35b91217e577a8181f5fcf6c71844efa09da8cba146f47c4ab",
+      "sha256": "bf8f693031bcf0e88ee03826f0d110a27c1390135de98c941c47d5b413bd1743",
       "status": "approved",
       "runtimeIntegrated": true
     },
@@ -3394,8 +3432,9 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "9b7ca5d21ab95f77f7ac2c5a8d61913eea462a29041baf8deb2a5aef89087441",
-      "status": "approved",
-      "runtimeIntegrated": true
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "background.play",
@@ -3410,7 +3449,8 @@
         "mode": "opaque-cover-resize"
       },
       "status": "approved",
-      "runtimeIntegrated": true
+      "runtimeIntegrated": true,
+      "sha256": "9af9f8f5a8010c46424b3fa2ac7e0f9ae9f79d1355c4a89a737230101ef1dbda"
     },
     {
       "assetId": "background.home",
@@ -3425,7 +3465,8 @@
         "mode": "opaque-cover-resize"
       },
       "status": "approved",
-      "runtimeIntegrated": true
+      "runtimeIntegrated": true,
+      "sha256": "6e4da79c52f0b42b10758c1fd1f693a3fa05b435b9d4cf65bf26796b07e89727"
     },
     {
       "assetId": "app.icon",
@@ -3439,8 +3480,9 @@
         "index1Based": 8,
         "mode": "opaque-icon-resize"
       },
-      "status": "approved",
-      "runtimeIntegrated": false
+      "status": "rejected",
+      "runtimeIntegrated": false,
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除"
     },
     {
       "assetId": "fruit.hawthorn",
@@ -3554,7 +3596,7 @@
           629
         ]
       },
-      "sha256": "099efcf62da62516701350b377e3180d287dd2c2dd6945e77ee75966919d781b"
+      "sha256": "7025cad1c16a7d35be73035156d8b5c0e33eadcaf9898d6a34e56d1138cb3422"
     },
     {
       "assetId": "fruit.orange",
@@ -3630,7 +3672,7 @@
           610
         ]
       },
-      "sha256": "9d472074c414fe33ca591eafd75867bd351c1fa4c87f9d6bb3db0132d5207cc5"
+      "sha256": "df1d508be70961ca70ea82e52c6b020b20e6c406bba98fd8066e3bf415699d39"
     },
     {
       "assetId": "fruit.kiwi",
@@ -3774,7 +3816,10 @@
         ],
         "resample": "full-resolution background removal before LANCZOS"
       },
-      "sha256": "765f9971ca9c6a3832b0f79c130ea6a34db7913df222c4830bd92bc2013165b7"
+      "sha256": "765f9971ca9c6a3832b0f79c130ea6a34db7913df222c4830bd92bc2013165b7",
+      "status": "rejected",
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除",
+      "runtimeIntegrated": false
     },
     {
       "assetId": "ui.badge.gold",
@@ -3804,16 +3849,19 @@
         ],
         "resample": "full-resolution background removal before LANCZOS"
       },
-      "sha256": "45f65adb5f75801291682c89c290bd351566388e6b7e38b85bebec824613d3eb"
+      "sha256": "45f65adb5f75801291682c89c290bd351566388e6b7e38b85bebec824613d3eb",
+      "status": "rejected",
+      "rejectionReason": "2026-12-24 包体治理：未接入运行的图片已从 assets/generated 移除",
+      "runtimeIntegrated": false
     }
   ],
   "sourceDirectory": "D:\\MyGame\\MYIAAgame\\MyTanghulu\\resources\\jimeng-2026-12-16-9436",
   "summary": {
-    "approvedEntries": 68,
-    "rejectedEntries": 34,
-    "approvedPng": 66,
+    "approvedEntries": 28,
+    "rejectedEntries": 76,
+    "approvedPng": 26,
     "approvedJpg": 2,
-    "approvedBytes": 6757172
+    "approvedBytes": 1315169
   },
   "unmappedSources": [
     {

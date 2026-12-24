@@ -106,8 +106,27 @@ sizes.forEach(size => {
   render(app);
   assert(app.ui.hits.some(hit => hit.action === 'startMode' && hit.payload === 'practice'));
   assert(app.ui.hits.some(hit => hit.action === 'startMode' && hit.payload === 'challenge'));
+  assert(app.ui.hits.some(hit => hit.action === 'openSettings'), '首页应有设置入口');
+  assert(app.ui.hits.some(hit => hit.action === 'share'), '首页应有分享入口');
   app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}首页`));
   renderCount += 1;
+
+  // [2026/12/24] 配置 Banner 广告位后首页底部要留出广告条，卡片按钮不能越界。
+  app.adBannerActive = true;
+  render(app);
+  app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}首页-Banner`));
+  renderCount += 1;
+  app.adBannerActive = false;
+
+  controller.handleAction('openSettings');
+  render(app);
+  assert(app.ui.hits.some(hit => hit.action === 'toggleSound'));
+  assert(app.ui.hits.some(hit => hit.action === 'openPrivacy'));
+  assert(app.ui.hits.some(hit => hit.action === 'clearSave'));
+  assert(app.ui.hits.some(hit => hit.action === 'closeSettings'));
+  app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}设置弹窗`));
+  renderCount += 1;
+  controller.handleAction('closeSettings');
 
   ['practice', 'challenge'].forEach(modeKey => {
     assert(controller.startMode(modeKey));
@@ -120,9 +139,10 @@ sizes.forEach(size => {
 
     app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}/${modeKey}`));
     assert(app.ui.hits.filter(hit => hit.action === 'item').length > 0);
-    ['hint', 'undo', 'restart'].forEach(action => {
+    ['completeOrder', 'undo', 'restart'].forEach(action => {
       assert(app.ui.hits.some(hit => hit.action === action), `${modeKey}应有${action}按钮`);
     });
+    assert(!app.ui.hits.some(hit => hit.action === 'hint'), '提示道具应已移除');
     if (modeKey === 'challenge') {
       assert(app.ui.hits.some(hit => hit.action === 'shake'));
     }
@@ -165,11 +185,18 @@ sizes.forEach(size => {
 
     game.revivesUsed = 1;
     render(app);
-    app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}/${modeKey}失败弹窗-复活已用完`));
-    assert(!app.ui.hits.some(hit => hit.action === 'revive'), '复活次数用完后不应再出现复活按钮');
+    app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}/${modeKey}失败弹窗-看广告复活`));
+    assert(app.ui.hits.some(hit => hit.action === 'revive'), '免费复活用完后仍应有看广告复活按钮');
     assert(app.ui.hits.some(hit => hit.action === 'restart'));
     assert(app.ui.hits.some(hit => hit.action === 'backHome'));
     renderCount += 1;
+
+    app.adRewards.revives = 2;
+    render(app);
+    app.ui.hits.forEach(hit => assertRectInside(hit, layout, `${size.width}/${modeKey}失败弹窗-复活已用完`));
+    assert(!app.ui.hits.some(hit => hit.action === 'revive'), '广告复活次数也用完后不应再出现复活按钮');
+    renderCount += 1;
+    app.adRewards.revives = 0;
     game.revivesUsed = 0;
 
     game.phase = 'won';

@@ -1,22 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-12-19-syrup-glaze-final",
+  "revision": "2026-12-24-package-trim",
   "coordinatePolicy": "All backgrounds removed at original cropped resolution before LANCZOS downsample; fruit canvases unified 256x256.",
   "assets": [
-    {
-      "assetId": "app.icon",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/brand/app_icon.png",
-      "width": 1024,
-      "height": 1024,
-      "source": {
-        "file": "jimeng-2026-12-16-2767-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
-        "index1Based": 8,
-        "mode": "opaque-icon-resize"
-      },
-      "status": "approved"
-    },
     {
       "assetId": "background.home",
       "variant": "default",
@@ -29,7 +15,8 @@
         "index1Based": 51,
         "mode": "opaque-cover-resize"
       },
-      "status": "approved"
+      "status": "approved",
+      "sha256": "6e4da79c52f0b42b10758c1fd1f693a3fa05b435b9d4cf65bf26796b07e89727"
     },
     {
       "assetId": "background.play",
@@ -43,79 +30,8 @@
         "index1Based": 10,
         "mode": "opaque-cover-resize"
       },
-      "status": "approved"
-    },
-    {
-      "assetId": "board.frame",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/table/board_frame.png",
-      "width": 1000,
-      "height": 800,
-      "source": {
-        "file": "jimeng-2026-12-16-4817-生成一张1列×2行的游戏素材矩阵图集，共2个等大单元格，实际使用2格，剩余格留完..._0.png",
-        "index1Based": 20,
-        "grid": {
-          "rows": 2,
-          "columns": 1,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          1664,
-          1248
-        ],
-        "sourceCellSize": [
-          1664,
-          1248
-        ],
-        "cutAtResolution": [
-          1664,
-          1248
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "d6731c48a1bb070d6345e244acdc1983b211d4690d66a2ddbaa1336b18aef81a",
-      "status": "approved"
-    },
-    {
-      "assetId": "board.surface",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/table/board_surface.png",
-      "width": 1000,
-      "height": 800,
-      "source": {
-        "file": "jimeng-2026-12-16-4817-生成一张1列×2行的游戏素材矩阵图集，共2个等大单元格，实际使用2格，剩余格留完..._0.png",
-        "index1Based": 20,
-        "grid": {
-          "rows": 2,
-          "columns": 1,
-          "row": 2,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          1248,
-          1664,
-          2496
-        ],
-        "sourceCellSize": [
-          1664,
-          1248
-        ],
-        "cutAtResolution": [
-          1664,
-          1248
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "5928fe94d5df0707e0ccd72ff5b3babd156f726f27fcc2374a2e9891310bc260",
-      "status": "approved"
+      "status": "approved",
+      "sha256": "9af9f8f5a8010c46424b3fa2ac7e0f9ae9f79d1355c4a89a737230101ef1dbda"
     },
     {
       "assetId": "fruit.apple",
@@ -140,7 +56,7 @@
           222
         ]
       },
-      "sha256": "12b601b2a80e3a1afb3f631126d3a03556af2c356f78a91b7b35c2aaddbe209c",
+      "sha256": "df1d508be70961ca70ea82e52c6b020b20e6c406bba98fd8066e3bf415699d39",
       "status": "approved",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=10",
       "purpose": "即梦正式水果本体（光秃无果梗无叶）"
@@ -181,7 +97,7 @@
           641
         ]
       },
-      "sha256": "be8061158e994a4bc204f9a7e33f8cacbf3f7478b86365aa3742243c4aafa3e9",
+      "sha256": "57d28376f89a237b8a1478724dfe470ca51bcfd2ba5ebf7960644bf84707a496",
       "status": "approved"
     },
     {
@@ -220,7 +136,7 @@
           613
         ]
       },
-      "sha256": "1d322af6308277e3d3016e54408f5ef8eef5ae41dd747017f7879285aeb66a10",
+      "sha256": "d9b15b9177f273e01d54175072508b00ef2271d148965d3e00630f8fa7c5062e",
       "status": "approved"
     },
     {
@@ -246,7 +162,7 @@
           1585
         ]
       },
-      "sha256": "1619a5ebff113b391eb37fce5b667c548ae74aef1ed509d18f577c5720930682",
+      "sha256": "7025cad1c16a7d35be73035156d8b5c0e33eadcaf9898d6a34e56d1138cb3422",
       "status": "temporary-placeholder",
       "replacementPrompt": "docs/art-prompts.md | taskId=fruit-refresh-20261217"
     },
@@ -286,7 +202,7 @@
           628
         ]
       },
-      "sha256": "21fc0af67e5edf22fff8f76916105a5166c9128a2b97f5a5af5a47adc3eb4bc3",
+      "sha256": "4e3bd77842f6219a12e992939c85fb612528a68eb78c68bf289dae4a440a1efe",
       "status": "approved"
     },
     {
@@ -325,7 +241,7 @@
           631
         ]
       },
-      "sha256": "dc83bf01850245a94d32b26e3d79e2d4466748e69620e062656d8cccff5420dd",
+      "sha256": "7c0a811699b9d93639014127d3eac484709e8f03a078bae5aeccadfa9d74c4a1",
       "status": "approved"
     },
     {
@@ -364,7 +280,7 @@
           614
         ]
       },
-      "sha256": "a27629b8f150dae9b7cb77e49d8347374997491c4b6d04310083c60fe740f153",
+      "sha256": "c4c71a564709b2d8a21a7668cda855bcd418ec9b29425a37dcaaedbdff5a7db9",
       "status": "approved"
     },
     {
@@ -403,331 +319,7 @@
           629
         ]
       },
-      "sha256": "9303ce82856532aaf244ffcdb7fea9973dd7d3b1b0f6c9c579d0165de05cbc8f",
-      "status": "approved"
-    },
-    {
-      "assetId": "fx.tap_ripple",
-      "variant": "one-shot",
-      "frame": 0,
-      "path": "assets/generated/feedback/fx_tap_ripple_one-shot.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-5125-生成一张6列×1行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 22,
-        "grid": {
-          "rows": 1,
-          "columns": 6,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          592,
-          1184
-        ],
-        "sourceCellSize": [
-          592,
-          1184
-        ],
-        "cutAtResolution": [
-          592,
-          1184
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "1a37e6fe042b658f03faf4107ddfb62b4c25794999a670e9730b49712534a674",
-      "status": "approved"
-    },
-    {
-      "assetId": "fx.tap_ripple",
-      "variant": "one-shot",
-      "frame": 1,
-      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_01.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-5125-生成一张6列×1行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 22,
-        "grid": {
-          "rows": 1,
-          "columns": 6,
-          "row": 1,
-          "column": 2
-        },
-        "pixelBox": [
-          592,
-          0,
-          1184,
-          1184
-        ],
-        "sourceCellSize": [
-          592,
-          1184
-        ],
-        "cutAtResolution": [
-          592,
-          1184
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "95a16833bc515b3791e0fb16376f030e7bdca79c22761a68b8cca849dc26daee",
-      "status": "approved"
-    },
-    {
-      "assetId": "fx.tap_ripple",
-      "variant": "one-shot",
-      "frame": 2,
-      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_02.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-5125-生成一张6列×1行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 22,
-        "grid": {
-          "rows": 1,
-          "columns": 6,
-          "row": 1,
-          "column": 3
-        },
-        "pixelBox": [
-          1184,
-          0,
-          1776,
-          1184
-        ],
-        "sourceCellSize": [
-          592,
-          1184
-        ],
-        "cutAtResolution": [
-          592,
-          1184
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "9270d39ffd8bf0c31af9d65aedf99684ffb558e79af69c505296ba11ae8e5182",
-      "status": "approved"
-    },
-    {
-      "assetId": "fx.tap_ripple",
-      "variant": "one-shot",
-      "frame": 3,
-      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_03.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-5125-生成一张6列×1行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 22,
-        "grid": {
-          "rows": 1,
-          "columns": 6,
-          "row": 1,
-          "column": 4
-        },
-        "pixelBox": [
-          1776,
-          0,
-          2368,
-          1184
-        ],
-        "sourceCellSize": [
-          592,
-          1184
-        ],
-        "cutAtResolution": [
-          592,
-          1184
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "0c58433ed22c68b3a5584c552ed5117a875b7b6ede2b6e0c0286e3cd5db68c65",
-      "status": "approved"
-    },
-    {
-      "assetId": "fx.tap_ripple",
-      "variant": "one-shot",
-      "frame": 4,
-      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_04.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-5125-生成一张6列×1行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 22,
-        "grid": {
-          "rows": 1,
-          "columns": 6,
-          "row": 1,
-          "column": 5
-        },
-        "pixelBox": [
-          2368,
-          0,
-          2960,
-          1184
-        ],
-        "sourceCellSize": [
-          592,
-          1184
-        ],
-        "cutAtResolution": [
-          592,
-          1184
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "873b4552f866d522c8af5d04ec4ee7e3b22af9d0c7c97522b87688506f08b4fb",
-      "status": "approved"
-    },
-    {
-      "assetId": "fx.tap_ripple",
-      "variant": "one-shot",
-      "frame": 5,
-      "path": "assets/generated/feedback/fx_tap_ripple_one-shot_05.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-5125-生成一张6列×1行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 22,
-        "grid": {
-          "rows": 1,
-          "columns": 6,
-          "row": 1,
-          "column": 6
-        },
-        "pixelBox": [
-          2960,
-          0,
-          3552,
-          1184
-        ],
-        "sourceCellSize": [
-          592,
-          1184
-        ],
-        "cutAtResolution": [
-          592,
-          1184
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "6ea9421cc75bc92d8c0de5d8a87850a7d89b5ee757b4f6a225805f4b4d514ba2",
-      "status": "approved"
-    },
-    {
-      "assetId": "order.card.current",
-      "variant": "empty",
-      "frame": 0,
-      "path": "assets/generated/orders/order_card_current_empty.png",
-      "width": 360,
-      "height": 240,
-      "source": {
-        "file": "jimeng-2026-12-16-5447-生成一张2列×1行的游戏素材矩阵图集，共2个等大单元格，实际使用2格，剩余格留完..._0.png",
-        "index1Based": 25,
-        "grid": {
-          "rows": 1,
-          "columns": 2,
-          "row": 1,
-          "column": 2
-        },
-        "pixelBox": [
-          1776,
-          0,
-          3552,
-          1184
-        ],
-        "sourceCellSize": [
-          1776,
-          1184
-        ],
-        "cutAtResolution": [
-          1776,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "9d196a50a2d04ab11017985d264cab1e3be5de0d805edfbee0440e0391e70609",
-      "status": "approved"
-    },
-    {
-      "assetId": "order.card.pending",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/orders/order_card_pending.png",
-      "width": 180,
-      "height": 240,
-      "source": {
-        "file": "jimeng-2026-12-16-3809-生成一张2列×1行的游戏素材矩阵图集，共2个等大单元格，实际使用1格，剩余格留完..._0.png",
-        "index1Based": 14,
-        "grid": {
-          "rows": 1,
-          "columns": 2,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          768,
-          1024
-        ],
-        "sourceCellSize": [
-          768,
-          1024
-        ],
-        "cutAtResolution": [
-          768,
-          1024
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "a474a4f48c3a0430ac1811c5715438c51f882a5475980162067675e4265d8979",
-      "status": "approved"
-    },
-    {
-      "assetId": "result.compare_frame",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/result/result_compare_frame.png",
-      "width": 1080,
-      "height": 1440,
-      "source": {
-        "file": "jimeng-2026-12-16-8769-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
-        "index1Based": 46,
-        "grid": {
-          "rows": 1,
-          "columns": 1,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          1024,
-          1024
-        ],
-        "sourceCellSize": [
-          1024,
-          1024
-        ],
-        "cutAtResolution": [
-          1024,
-          1024
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "9b52e1e5a48af41f3a71bb14c66d6b07233b6a4e36a10f3ee481e244106dd203",
+      "sha256": "a049c7cbe7ede8b3722ae75f913dc1de25f586d4cd7bc356b7d7c474fdb1356a",
       "status": "approved"
     },
     {
@@ -735,8 +327,8 @@
       "variant": "default",
       "frame": 0,
       "path": "assets/generated/result/result_skewer_stand.png",
-      "width": 900,
-      "height": 420,
+      "width": 450,
+      "height": 210,
       "source": {
         "file": "jimeng-2026-12-16-7011-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
         "index1Based": 38,
@@ -763,7 +355,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "61c995f255d3a172a5223ffe87bdc65b101ad4ccc160df6b892e44acdaceef27",
+      "sha256": "0ee8d104850703287f79d8013c8f7f8c70f3126fc6ba7d07d9c9b9c1126bcaa1",
       "status": "approved"
     },
     {
@@ -798,48 +390,12 @@
       "status": "approved"
     },
     {
-      "assetId": "stall.signboard",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/scene/stall_signboard.png",
-      "width": 720,
-      "height": 240,
-      "source": {
-        "file": "jimeng-2026-12-16-5687-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
-        "index1Based": 30,
-        "grid": {
-          "rows": 1,
-          "columns": 1,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          3552,
-          1184
-        ],
-        "sourceCellSize": [
-          3552,
-          1184
-        ],
-        "cutAtResolution": [
-          3552,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "1d5f31b4ec82fb68a9eadc042675fd27b777fe1d91fe1edff8f46d2803f608fd",
-      "status": "approved"
-    },
-    {
       "assetId": "stall.syrup_pot",
       "variant": "default",
       "frame": 0,
       "path": "assets/generated/scene/stall_syrup_pot.png",
-      "width": 512,
-      "height": 512,
+      "width": 384,
+      "height": 384,
       "source": {
         "file": "jimeng-2026-12-16-7168-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
         "index1Based": 39,
@@ -866,43 +422,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "08eeaab561b2143975f8f92f116b80323af1054f3be672d5698c9a98f6b33345",
-      "status": "approved"
-    },
-    {
-      "assetId": "tool.hint",
-      "variant": "disabled",
-      "frame": 0,
-      "path": "assets/generated/tools/tool_hint_disabled.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
-        "index1Based": 50,
-        "grid": {
-          "rows": 3,
-          "columns": 4,
-          "row": 1,
-          "column": 3
-        },
-        "pixelBox": [
-          768,
-          0,
-          1152,
-          384
-        ],
-        "sourceCellSize": [
-          384,
-          384
-        ],
-        "cutAtResolution": [
-          384,
-          384
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "9e867ef12525c644405965e5a369a8d5c59eee9e75fd0129a291ed9a6648b8cb",
+      "sha256": "9deed23f42a0956d73cde1b89260f9684527e8b2839de31e2608613053a55946",
       "status": "approved"
     },
     {
@@ -910,8 +430,8 @@
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_hint_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -938,7 +458,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "eca13c418142fb7e46575d34e02fb16735246c9b3e5c4f63f1f1c2037fb5091e",
+      "sha256": "2135a7a3abd2f1e529d93c52a78711d296f5ee90ae16f44ff0517b53f30f106f",
       "status": "approved"
     },
     {
@@ -946,8 +466,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_hint_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -974,43 +494,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "bce426e73c83cbe8cfce0f40ca78de972d0ef2ef5e5f0f49833bec6aa0832813",
-      "status": "approved"
-    },
-    {
-      "assetId": "tool.restart",
-      "variant": "disabled",
-      "frame": 0,
-      "path": "assets/generated/tools/tool_restart_disabled.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
-        "index1Based": 50,
-        "grid": {
-          "rows": 3,
-          "columns": 4,
-          "row": 3,
-          "column": 4
-        },
-        "pixelBox": [
-          1152,
-          768,
-          1536,
-          1152
-        ],
-        "sourceCellSize": [
-          384,
-          384
-        ],
-        "cutAtResolution": [
-          384,
-          384
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "9b7ca5d21ab95f77f7ac2c5a8d61913eea462a29041baf8deb2a5aef89087441",
+      "sha256": "4713300e1647c3d67f6630686fb127609f5c505dce1f1ea4ae9648fbe9a9516a",
       "status": "approved"
     },
     {
@@ -1018,8 +502,8 @@
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_restart_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -1046,7 +530,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "9eb6dc1e7badccc145b74684b462d79eab69e54c1e23d923afda9a61ae549610",
+      "sha256": "8a914a626434383f9f67f1a48986cfa711820c2a4e7e0e8fa6df412c21af131e",
       "status": "approved"
     },
     {
@@ -1054,8 +538,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_restart_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -1082,7 +566,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "5df3c1e92b010f35b91217e577a8181f5fcf6c71844efa09da8cba146f47c4ab",
+      "sha256": "bf8f693031bcf0e88ee03826f0d110a27c1390135de98c941c47d5b413bd1743",
       "status": "approved"
     },
     {
@@ -1090,8 +574,8 @@
       "variant": "disabled",
       "frame": 0,
       "path": "assets/generated/tools/tool_shake_disabled.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -1118,7 +602,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "ab165f8eb3d7f0a822198fecc700527a1d57392c4b91c44988d3d14fe7cae02d",
+      "sha256": "1f7db0d9ce9c6a104ed90622351b983217161a889691ded93b8220820d5bb964",
       "status": "approved"
     },
     {
@@ -1126,8 +610,8 @@
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_shake_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -1154,7 +638,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "da5934c952fa14be257421ea04dd5a84f9590ff061ef3358003700d8bacbdf99",
+      "sha256": "d0da70f738912bcfa7a65e144870cd14d08ce35a5fe93db8c676e092f8771b8e",
       "status": "approved"
     },
     {
@@ -1162,8 +646,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_shake_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -1190,43 +674,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "70458f295a0f46e474746cbc69c835b8d93b50a062b7e91e22693d86f9dc2e1c",
-      "status": "approved"
-    },
-    {
-      "assetId": "tool.undo",
-      "variant": "disabled",
-      "frame": 0,
-      "path": "assets/generated/tools/tool_undo_disabled.png",
-      "width": 128,
-      "height": 128,
-      "source": {
-        "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
-        "index1Based": 50,
-        "grid": {
-          "rows": 3,
-          "columns": 4,
-          "row": 2,
-          "column": 2
-        },
-        "pixelBox": [
-          384,
-          384,
-          768,
-          768
-        ],
-        "sourceCellSize": [
-          384,
-          384
-        ],
-        "cutAtResolution": [
-          384,
-          384
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "c53c456fbcd5ef8c96a563aa27322e3449e6b17eccd77a887468436b2e7dee24",
+      "sha256": "fdaf441b347386eebcb75738dc55df3f1522f2bf996cafdde9ea3ba5b9685412",
       "status": "approved"
     },
     {
@@ -1234,8 +682,8 @@
       "variant": "normal",
       "frame": 0,
       "path": "assets/generated/tools/tool_undo_normal.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -1262,7 +710,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "468b8ccfb9a40169a095edf75ea6a185e73940977f8b7339b5d35a91461bc666",
+      "sha256": "b84efaa9b91a174e75db81159f163d5fe1c6ad8a7edf4e3bfe9d043ea38e7a18",
       "status": "approved"
     },
     {
@@ -1270,8 +718,8 @@
       "variant": "pressed",
       "frame": 0,
       "path": "assets/generated/tools/tool_undo_pressed.png",
-      "width": 128,
-      "height": 128,
+      "width": 72,
+      "height": 72,
       "source": {
         "file": "jimeng-2026-12-16-9334-生成一张4列×3行的游戏素材矩阵图集，共12个等大单元格，实际使用12格，剩余格..._0.png",
         "index1Based": 50,
@@ -1298,7 +746,7 @@
         "mode": "ui",
         "resample": "LANCZOS after full-resolution background removal"
       },
-      "sha256": "a4b1619476bd79151fbf25348c16e95103219faabb63ecc48ee4a7a5e07911ac",
+      "sha256": "0a9e947656d54ec2b205d44ba998e77942c55cdbaaa1bbfdffee8b0fd84f8e07",
       "status": "approved"
     },
     {
@@ -1335,726 +783,6 @@
         "resample": "LANCZOS after full-resolution background removal"
       },
       "sha256": "6f8ac79c37df1cf1e956672d5a65daf9547cd049dfdec9b69199e0b951e407cf",
-      "status": "approved"
-    },
-    {
-      "assetId": "tray.slot",
-      "variant": "danger",
-      "frame": 0,
-      "path": "assets/generated/tray/tray_slot_danger.png",
-      "width": 144,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-5377-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 23,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 3
-        },
-        "pixelBox": [
-          1876,
-          0,
-          2814,
-          1584
-        ],
-        "sourceCellSize": [
-          938,
-          1584
-        ],
-        "cutAtResolution": [
-          938,
-          1584
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "1227ad2eb90b3b79dfa0593638d5218875497bb19e8aac8e390b8a413db22347",
-      "status": "approved"
-    },
-    {
-      "assetId": "tray.slot",
-      "variant": "empty",
-      "frame": 0,
-      "path": "assets/generated/tray/tray_slot_empty.png",
-      "width": 144,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-5377-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 23,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          938,
-          1584
-        ],
-        "sourceCellSize": [
-          938,
-          1584
-        ],
-        "cutAtResolution": [
-          938,
-          1584
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "80ab8bdf0f01900ccd4ed16eb48e7e733b18cc06170baf00890efb50c01d1316",
-      "status": "approved"
-    },
-    {
-      "assetId": "tray.slot",
-      "variant": "filled",
-      "frame": 0,
-      "path": "assets/generated/tray/tray_slot_filled.png",
-      "width": 144,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-5377-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 23,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 2
-        },
-        "pixelBox": [
-          938,
-          0,
-          1876,
-          1584
-        ],
-        "sourceCellSize": [
-          938,
-          1584
-        ],
-        "cutAtResolution": [
-          938,
-          1584
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "4696d9494b0035fc6b7306d2b7446ee5228ced252e8bc77de5303547162a7953",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.green",
-      "variant": "disabled",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_green_disabled.png",
-      "width": 360,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-8061-生成一张3列×2行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 43,
-        "grid": {
-          "rows": 2,
-          "columns": 3,
-          "row": 2,
-          "column": 3
-        },
-        "pixelBox": [
-          2368,
-          592,
-          3552,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          592
-        ],
-        "cutAtResolution": [
-          1184,
-          592
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "8134b8cc040353d1c39d445ed9b0de7b87a20e31c04713b6e21b655db51a659a",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.green",
-      "variant": "normal",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_green_normal.png",
-      "width": 360,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-8061-生成一张3列×2行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 43,
-        "grid": {
-          "rows": 2,
-          "columns": 3,
-          "row": 2,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          592,
-          1184,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          592
-        ],
-        "cutAtResolution": [
-          1184,
-          592
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "98187eb3195282b11814aaa33a9fe3ddf51f7b215d49195e3762165351df6429",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.green",
-      "variant": "pressed",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_green_pressed.png",
-      "width": 360,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-8061-生成一张3列×2行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 43,
-        "grid": {
-          "rows": 2,
-          "columns": 3,
-          "row": 2,
-          "column": 2
-        },
-        "pixelBox": [
-          1184,
-          592,
-          2368,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          592
-        ],
-        "cutAtResolution": [
-          1184,
-          592
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "3460caf99cd2a502ee8d99cee9377adc2cf1984a64def607ce89fe24c73916cc",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.primary",
-      "variant": "disabled",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_primary_disabled.png",
-      "width": 360,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-8061-生成一张3列×2行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 43,
-        "grid": {
-          "rows": 2,
-          "columns": 3,
-          "row": 1,
-          "column": 3
-        },
-        "pixelBox": [
-          2368,
-          0,
-          3552,
-          592
-        ],
-        "sourceCellSize": [
-          1184,
-          592
-        ],
-        "cutAtResolution": [
-          1184,
-          592
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "54dedd44bbbc39de80dffd6d05afc96796bef079cf0df032794b9c767cfe3b03",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.primary",
-      "variant": "normal",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_primary_normal.png",
-      "width": 360,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-8061-生成一张3列×2行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 43,
-        "grid": {
-          "rows": 2,
-          "columns": 3,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          1184,
-          592
-        ],
-        "sourceCellSize": [
-          1184,
-          592
-        ],
-        "cutAtResolution": [
-          1184,
-          592
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "727522e280fc1d09cabb8c9e2035a600d836b5573772ced8bf6a7e929ff0dee8",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.primary",
-      "variant": "pressed",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_primary_pressed.png",
-      "width": 360,
-      "height": 144,
-      "source": {
-        "file": "jimeng-2026-12-16-8061-生成一张3列×2行的游戏素材矩阵图集，共6个等大单元格，实际使用6格，剩余格留完..._0.png",
-        "index1Based": 43,
-        "grid": {
-          "rows": 2,
-          "columns": 3,
-          "row": 1,
-          "column": 2
-        },
-        "pixelBox": [
-          1184,
-          0,
-          2368,
-          592
-        ],
-        "sourceCellSize": [
-          1184,
-          592
-        ],
-        "cutAtResolution": [
-          1184,
-          592
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "51efe7462676c0646694ea3bbfdc03ed13be9df10099750ae199f10fb94c2ddd",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.secondary",
-      "variant": "disabled",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_secondary_disabled.png",
-      "width": 320,
-      "height": 132,
-      "source": {
-        "file": "jimeng-2026-12-16-3973-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 15,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 3
-        },
-        "pixelBox": [
-          2368,
-          0,
-          3552,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          1184
-        ],
-        "cutAtResolution": [
-          1184,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "ef1a805896c6a0684e30839707f583b930d909efc665109e331653d0138b9f62",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.secondary",
-      "variant": "normal",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_secondary_normal.png",
-      "width": 320,
-      "height": 132,
-      "source": {
-        "file": "jimeng-2026-12-16-3973-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 15,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          1184,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          1184
-        ],
-        "cutAtResolution": [
-          1184,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "aa4453bc019cfb2cbc8df8f0588a8526ce7a29083b3ad87ede7a3eba3fa0e346",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.button.secondary",
-      "variant": "pressed",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_button_secondary_pressed.png",
-      "width": 320,
-      "height": 132,
-      "source": {
-        "file": "jimeng-2026-12-16-3973-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 15,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 2
-        },
-        "pixelBox": [
-          1184,
-          0,
-          2368,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          1184
-        ],
-        "cutAtResolution": [
-          1184,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "c3496ef15668c4f9b2dee69b6ec5ae567d3bf22362b0ff62f09fbbf4b971c020",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          728,
-          728
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "c897fd4b3ff6e340836172a79031665ac1a42c2fd81057a50ab219ee2ca967f3",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 1,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop_01.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 1,
-          "column": 2
-        },
-        "pixelBox": [
-          728,
-          0,
-          1456,
-          728
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "2b7463e56b08a0e64c7329391437f557b4f9732bbf98d596e651623f52bbcdba",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 2,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop_02.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 1,
-          "column": 3
-        },
-        "pixelBox": [
-          1456,
-          0,
-          2184,
-          728
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "16e70aaf81f1f5c62c1659eb2fbc7c7b339c44b4ffc8292f1bfad888aa681ddb",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 3,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop_03.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 1,
-          "column": 4
-        },
-        "pixelBox": [
-          2184,
-          0,
-          2912,
-          728
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "275813dbca5fde9691633e8e1338a087f2e6657b311949a444e9d853eaaf94ea",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 4,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop_04.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 2,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          728,
-          728,
-          1456
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "73d76314bedbb7e9325d1352019369449e31876caf29e7ee5e5995713f27c789",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 5,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop_05.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 2,
-          "column": 2
-        },
-        "pixelBox": [
-          728,
-          728,
-          1456,
-          1456
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "c31ed47333df6720fc25e338e961035669090ce5bf86c302b19386fc8a36d2fe",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 6,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop_06.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 2,
-          "column": 3
-        },
-        "pixelBox": [
-          1456,
-          728,
-          2184,
-          1456
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "4c20501a8f3c29c0dce9eabb8aaab2f826826279c59d21242fd0aa44db07e910",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.guide.hand",
-      "variant": "tap-loop",
-      "frame": 7,
-      "path": "assets/generated/ui/ui_guide_hand_tap-loop_07.png",
-      "width": 192,
-      "height": 192,
-      "source": {
-        "file": "jimeng-2026-12-16-3743-生成一张4列×2行的游戏素材矩阵图集，共8个等大单元格，实际使用8格，剩余格留完..._0.png",
-        "index1Based": 13,
-        "grid": {
-          "rows": 2,
-          "columns": 4,
-          "row": 2,
-          "column": 4
-        },
-        "pixelBox": [
-          2184,
-          728,
-          2912,
-          1456
-        ],
-        "sourceCellSize": [
-          728,
-          728
-        ],
-        "cutAtResolution": [
-          728,
-          728
-        ],
-        "mode": "frame",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "9c76040f2384e6601ed506d1fc5e8959bee37990225dbd596e8326af792a1698",
       "status": "approved"
     },
     {
@@ -2238,150 +966,6 @@
       "status": "approved"
     },
     {
-      "assetId": "ui.panel.home_card",
-      "variant": "challenge",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_panel_home_card_challenge.png",
-      "width": 720,
-      "height": 480,
-      "source": {
-        "file": "jimeng-2026-12-16-9064-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 48,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 2
-        },
-        "pixelBox": [
-          1184,
-          0,
-          2368,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          1184
-        ],
-        "cutAtResolution": [
-          1184,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "465e8ea3eace12d1b14f711d72bd6c19204ad1aeb0de806f23aa290a9ae63f61",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.panel.home_card",
-      "variant": "locked",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_panel_home_card_locked.png",
-      "width": 720,
-      "height": 480,
-      "source": {
-        "file": "jimeng-2026-12-16-9064-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 48,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 3
-        },
-        "pixelBox": [
-          2368,
-          0,
-          3552,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          1184
-        ],
-        "cutAtResolution": [
-          1184,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "053dad587d95f13fd3d3ba810a6545ef8196ad31c48ffe83c183f6835216b8b5",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.panel.home_card",
-      "variant": "practice",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_panel_home_card_practice.png",
-      "width": 720,
-      "height": 480,
-      "source": {
-        "file": "jimeng-2026-12-16-9064-生成一张3列×1行的游戏素材矩阵图集，共3个等大单元格，实际使用3格，剩余格留完..._0.png",
-        "index1Based": 48,
-        "grid": {
-          "rows": 1,
-          "columns": 3,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          1184,
-          1184
-        ],
-        "sourceCellSize": [
-          1184,
-          1184
-        ],
-        "cutAtResolution": [
-          1184,
-          1184
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "9b61f127463687bb99d8d8987274d037123cc8df655406f134b8a584e13c259b",
-      "status": "approved"
-    },
-    {
-      "assetId": "ui.panel.modal",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/ui/ui_panel_modal.png",
-      "width": 720,
-      "height": 640,
-      "source": {
-        "file": "jimeng-2026-12-16-4654-生成一张1列×1行的游戏素材矩阵图集，共1个等大单元格，实际使用1格，剩余格留完..._0.png",
-        "index1Based": 19,
-        "grid": {
-          "rows": 1,
-          "columns": 1,
-          "row": 1,
-          "column": 1
-        },
-        "pixelBox": [
-          0,
-          0,
-          2816,
-          1584
-        ],
-        "sourceCellSize": [
-          2816,
-          1584
-        ],
-        "cutAtResolution": [
-          2816,
-          1584
-        ],
-        "mode": "ui",
-        "resample": "LANCZOS after full-resolution background removal"
-      },
-      "sha256": "a970e3dd64eb211545ed6140005b902381a77b25c9723a933591735001d360ec",
-      "status": "approved"
-    },
-    {
       "assetId": "fruit.pineapple",
       "variant": "default",
       "frame": 0,
@@ -2406,7 +990,7 @@
           209
         ]
       },
-      "sha256": "14250289a77fd98f4e6f9066a674b77b5fa3c96071e910c6f278100797a47de8",
+      "sha256": "a42157817d442fb4f44ba7ba70d8dbeccbb1e68a454ee43ce402bcca939699e0",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13.2",
       "purpose": "即梦正式水果本体（去皮90度扇形四分之一菠萝块，花纹加深版）"
     },
@@ -2416,8 +1000,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_boy.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 1,
@@ -2435,7 +1019,7 @@
           634
         ]
       },
-      "sha256": "8214e7f2409582d77a5f5f69ebf6eefe6aafd38903cb18ee08113ace4292526d",
+      "sha256": "e06070ed239a1bfdf0565cf13c09a416328bc02d27b8fce00895666db10c2152",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
     },
     {
@@ -2444,8 +1028,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_girl.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 2,
@@ -2463,7 +1047,7 @@
           651
         ]
       },
-      "sha256": "59c5343a304fbf94e64a486a8af06a4ee3f61d350596b94c1a182f6b5998bcba",
+      "sha256": "8719a88cd60437751376917eca2aa2ea1959edde2908e050548821f2c8ae23e5",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
     },
     {
@@ -2472,8 +1056,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_man.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 3,
@@ -2491,7 +1075,7 @@
           635
         ]
       },
-      "sha256": "8eb89c40b1e611880515a9400a54d2fbecd8f8e9e764307d5a0ab4c1b037c182",
+      "sha256": "cd7d3724e75fc05824640c5ad5636ce83cb6bc644ebcf49d22349fdae39ec036",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
     },
     {
@@ -2500,8 +1084,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_woman.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 4,
@@ -2519,7 +1103,7 @@
           634
         ]
       },
-      "sha256": "6528bad3175ed6aa16cd688147960360314aeaaa53de0c201edab901348c34eb",
+      "sha256": "5726ebb269d82e2f7a6ffd7e5576a31aa5a1e87ab463c377363144975ced288e",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
     },
     {
@@ -2528,8 +1112,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_grandpa.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 5,
@@ -2547,7 +1131,7 @@
           566
         ]
       },
-      "sha256": "cbe187339bb0195cdc83ffbd593dd498fce1a8c0da1ca038d525a66f63ca0df3",
+      "sha256": "6d1ca3747733f529de251b2d8ae6cad8b1b31946a0e7295f8a30c4e029de2b17",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
     },
     {
@@ -2556,8 +1140,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_grandma.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 6,
@@ -2575,7 +1159,7 @@
           577
         ]
       },
-      "sha256": "5d971b11921aa858f1144125b365db49a4a76e1462ff54d56fe7d392160eff29",
+      "sha256": "fd090551b7572b8b8c1c0fe8003ee0ad7f6d2cd11e94bebebc0eadc88646081a",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
     },
     {
@@ -2584,8 +1168,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_golden.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 7,
@@ -2603,7 +1187,7 @@
           569
         ]
       },
-      "sha256": "6771df8460c074a2532423108b596c47682b5c7044c9c2aa05bfabbb2da6d256",
+      "sha256": "a36c71148ae95a759e3498f5fd83b34620882445547b66c7d06a912927e31976",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
     },
     {
@@ -2612,8 +1196,8 @@
       "frame": 0,
       "path": "assets/generated/customers/customer_malamute.png",
       "status": "temporary-placeholder",
-      "width": 160,
-      "height": 160,
+      "width": 96,
+      "height": 96,
       "source": {
         "file": "generated-2026-12-17/customers_atlas_raw.jpg",
         "index1Based": 8,
@@ -2631,37 +1215,8 @@
           571
         ]
       },
-      "sha256": "ade184db1b57b70d7ce4a01a1b346c63f7e9c923e4eb7d7f7a483a1dfd899141",
+      "sha256": "c9de3f53547d9915572ca6cbea3cc042a389323883bc310406e7de370a70abb6",
       "replacementPrompt": "docs/art-prompts.md | taskId=customer-refresh-20261217"
-    },
-    {
-      "assetId": "scene.boss_point",
-      "variant": "default",
-      "frame": 0,
-      "path": "assets/generated/scene/boss_point.png",
-      "status": "temporary-placeholder",
-      "width": 360,
-      "height": 360,
-      "source": {
-        "file": "generated-2026-12-17/boss_point_raw.jpg",
-        "index1Based": 1,
-        "cropBox": [
-          220,
-          45,
-          1645,
-          1665
-        ],
-        "mode": "upper-body-crop-excluding-watermark",
-        "resample": "LANCZOS after full-resolution edge background removal",
-        "alphaBBox": [
-          47,
-          5,
-          1408,
-          1620
-        ]
-      },
-      "sha256": "d992913bfa6ed46a15f57433ef26edfa43a6d03b727c2c4ddf58626824b80ad2",
-      "replacementPrompt": "docs/art-prompts.md | taskId=boss-refresh-20261217"
     },
     {
       "assetId": "syrup.hawthorn",
@@ -2673,7 +1228,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "f74bc912f7b07de0963364bab9072ef76b49c55d229ec07909beff5a697aec29",
+      "sha256": "4a5cf77d04de59ad62f9e8ec5b79b70658f0570db95bc292237c75f0373440d8",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
@@ -2692,7 +1247,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "893e453b55fc7998cb54621d8554b3ca76cfcdf639bddf0cec5627c909715137",
+      "sha256": "6e7bd5a2d5a4f78caff0b79dc494b51bf1580e6abe31be752bb003e1287b1a10",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
@@ -2711,7 +1266,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "201c47aa488e644c1c804525b50edeb3e9ccfb623e9fe8462fecdfff79d0c6ae",
+      "sha256": "9175024ee30ce34c9e792af4b701e9032f6fa316e040f3f44a29d5f05fcc185c",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
@@ -2730,7 +1285,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "99335f9b0cc1ff80e47658f645ccc1496c2e03b66b5b3f574f23574413e3d8e8",
+      "sha256": "5d200343be417d2fca03956b1ac1e034dfa5a2c617dedb0fff5b8ddeefa9bcb3",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
@@ -2749,7 +1304,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=10",
-      "sha256": "d396fad5640080a08b9ad83bde1d20ab04666f008d48fdd6d1cfc771e0ecfedd",
+      "sha256": "90286d83440eeb46ed514fd6aeae8ee2b9fd31d4751090eb5d60fc30f162eca7",
       "source": {
         "batch": "jimeng-2026-12-18-5596",
         "file": "jimeng-2026-12-18-9152-生成一个空心的冰糖薄壳素材，画面里只有这个壳，没有任何水果。这个壳是一整只光秃红..._0.png",
@@ -2767,7 +1322,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "531e41e6b42f6f4cfca49efab21c91833e9c0a707e5837a031df08e74548475d",
+      "sha256": "ecfb44cbc20471c150ff5a5419f800ceaba9de18c8bc40aa8b20ad86b04244d8",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
@@ -2786,7 +1341,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "c13cec027d924a91d36c6edf226c6625484112df65d28d8c31c119d13cb6f200",
+      "sha256": "891a48c866159ed2e9ea045ed5414364be4540741f823aaa0da26b11482026e9",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
@@ -2805,7 +1360,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "7740855810b51639b5477e54e4527ad9335506a400190be3268bb5d42a7404e3",
+      "sha256": "ed88dd4eca53b2e48c275cc84a28d9ebb5ff4ccc4744bbe92804dddbbb99ebb8",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-4277-生成一张3列×3行的游戏素材矩阵图集，共9个等大正方形单元格，实际使用9格，不留..._0.png",
@@ -2824,7 +1379,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=10",
-      "sha256": "def1b720a3afc8da8b0fc7450289c7e3b9352bd08b8669c96f8e8a4a08f64946",
+      "sha256": "3abbc046ff4e6cf73d6a029e3dd536414ce90eca52131b778f17dffada087ec9",
       "source": {
         "batch": "jimeng-2026-12-18-5596",
         "file": "jimeng-2026-12-18-8116-生成一个空心的冰糖薄壳素材，画面里只有这个壳，没有任何水果。这个壳是一块90度扇..._0.png",
@@ -2843,7 +1398,7 @@
       "status": "approved",
       "purpose": "即梦正式锅内薄糖浆液面，正圆居中，位于水果下层",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md",
-      "sha256": "9f1e6ba5d2f565e78f32e993010ea95767b0ca0345c3db799de18aaf61c70ecd",
+      "sha256": "ea029deff237bf98e70a363fae76c5fe1e2b521c6b606f4c52071fbb1fa088a2",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-6094-生成一张俯视角度的正圆形热糖浆液面素材。画面中央是一个正圆形的深琥珀色糖浆池，像..._0.png",
@@ -2861,7 +1416,7 @@
       "height": 128,
       "status": "approved",
       "purpose": "玩家在糖浆锅点击捞取位置的粘稠糖浆扩散涟漪序列帧（5帧）；素材已入库，播放逻辑尚未接入",
-      "sha256": "c0e1778aa6c96ea80c17ecb905de33bb30ab61f3771846c3d05d1f08a4a15998",
+      "sha256": "6fc0da09f05a3391f7ff0f5c32e153d76e288c07176827276ddaa05cc49f96a4",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-7177-生成一张3列×2行的游戏特效序列帧图集，共6个等大正方形单元格，实际使用5格，第..._0.png",
@@ -2879,7 +1434,7 @@
       "height": 128,
       "status": "approved",
       "purpose": "玩家在糖浆锅点击捞取位置的粘稠糖浆扩散涟漪序列帧（5帧）；素材已入库，播放逻辑尚未接入",
-      "sha256": "1b1f6ba97a33bcb4546c6ddfbc4e160c51425c9ee3e1fde686d92ee4fabb882a",
+      "sha256": "c2d3015b3ba79cbc9f0994565de9a3a03853b6ee3d470cd6eb3e9c3987f02d2e",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-7177-生成一张3列×2行的游戏特效序列帧图集，共6个等大正方形单元格，实际使用5格，第..._0.png",
@@ -2897,7 +1452,7 @@
       "height": 128,
       "status": "approved",
       "purpose": "玩家在糖浆锅点击捞取位置的粘稠糖浆扩散涟漪序列帧（5帧）；素材已入库，播放逻辑尚未接入",
-      "sha256": "f38cb2f7bcc79c38adf681b08a89f77790392db88adf6dc1b47ea1f65a7a41e1",
+      "sha256": "58813bd5811c3f62c4b7a74f5b1b3d4731311703194307a56558876f6b5469a1",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-7177-生成一张3列×2行的游戏特效序列帧图集，共6个等大正方形单元格，实际使用5格，第..._0.png",
@@ -2915,7 +1470,7 @@
       "height": 128,
       "status": "approved",
       "purpose": "玩家在糖浆锅点击捞取位置的粘稠糖浆扩散涟漪序列帧（5帧）；素材已入库，播放逻辑尚未接入",
-      "sha256": "c03b3f4a1bf955bcbaea7bd9b63219cd18c9d775c75d7c5453798c9437a3bfd7",
+      "sha256": "1c55a6ff857644e93ffb7b6ca9af3c6c066eb3b068ddc53120db9a9a66bf9a58",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-7177-生成一张3列×2行的游戏特效序列帧图集，共6个等大正方形单元格，实际使用5格，第..._0.png",
@@ -2933,7 +1488,7 @@
       "height": 128,
       "status": "approved",
       "purpose": "玩家在糖浆锅点击捞取位置的粘稠糖浆扩散涟漪序列帧（5帧）；素材已入库，播放逻辑尚未接入",
-      "sha256": "f076952743a92bd8b51450e450d53597ba1eabf7501899b1476609e6b22b5eca",
+      "sha256": "7fb157065791a7c20f8ab17d712dcd74e377ea08bb8b97aeb0594f29dc4ec57f",
       "source": {
         "batch": "jimeng-2026-12-18-8610",
         "file": "jimeng-2026-12-18-7177-生成一张3列×2行的游戏特效序列帧图集，共6个等大正方形单元格，实际使用5格，第..._0.png",
@@ -2967,7 +1522,7 @@
           224
         ]
       },
-      "sha256": "117a1c19ca94d2ae9a25d98d6184294fadc350460fc8f5d7cb47f281e6499521",
+      "sha256": "2c43a7e5ee9163b20cf5bfb68570ccbdc5486c8b693e0f4d410da8d3fa48a11e",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
       "purpose": "即梦正式水果本体（火龙果，去皮果肉块无外皮）"
     },
@@ -2981,7 +1536,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
-      "sha256": "760a380be8b47d02498fb27380f4a737b21804280f74911acbe1ce2acc403889",
+      "sha256": "08d3118cdfc847bcbc2c6732fe2df1fa7c02c67ef115f8dbdd6ad723f06321ac",
       "source": {
         "batch": "jimeng-2026-12-18-3682",
         "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
@@ -3015,7 +1570,7 @@
           228
         ]
       },
-      "sha256": "596ea8e7681f9bcc9e5950d87a7525fe1635bd9464153c61ddadca0e23d8af8b",
+      "sha256": "9df44f5778d7823caa613c27dc46e6cfd04fe422503c30ccf23f3088619d0403",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
       "purpose": "即梦正式水果本体（单颗紫葡萄）"
     },
@@ -3029,7 +1584,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
-      "sha256": "ce09428dee26b133b672e4de3026339b4434657255effb7fc54126fcd31178a7",
+      "sha256": "d6a754ffd233273995df3d5f8d8772552ffc8a188c26e57477ade5090c8c13ed",
       "source": {
         "batch": "jimeng-2026-12-18-3682",
         "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
@@ -3063,7 +1618,7 @@
           228
         ]
       },
-      "sha256": "59e2b54ae253285a27d5c64b88063089e46e1787df8c42fa588694704a500656",
+      "sha256": "558b22a66752d095ca29f7f887087f1f05ca027a7dd19726305930c8cafd89f3",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
       "purpose": "即梦正式水果本体（去皮梨子，大果占2格）"
     },
@@ -3077,7 +1632,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
-      "sha256": "94e7dbe100171b408b5b2229103dc57a9fc3a18f331375f83f0a197f9cf3394d",
+      "sha256": "dbc190b6f44c7c29a8b3a1ebfc1f90ec2bf15cb8c12749a3f7877e6413ac29ed",
       "source": {
         "batch": "jimeng-2026-12-18-3682",
         "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
@@ -3111,7 +1666,7 @@
           212
         ]
       },
-      "sha256": "dc7c042b5b252f58d11fa3ac8e35215aebaa6c824646e36ebda256fdbf05060e",
+      "sha256": "e15c960ab672645cf39a9a7104114ba91f312906d99932195ffad069669b5d7e",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
       "purpose": "即梦正式水果本体（去皮绿白哈密瓜1/4扇形块）"
     },
@@ -3125,7 +1680,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=13",
-      "sha256": "ccd95b887dd4164ee4912ab1c30a03e5fdc1b91dc4ebac26b4bf7b0cf65acb9b",
+      "sha256": "2f13c0f22a6c59c5a2188e6ec4453d6be52a93d70fdd3e83d9c5511dd39fa9c5",
       "source": {
         "batch": "jimeng-2026-12-18-3682",
         "file": "jimeng-2026-12-18-9733-生成一张2列×3行的游戏糖衣素材矩阵图集，共6个等大正方形单元格，使用5格，R3..._0.png",
@@ -3159,7 +1714,7 @@
           228
         ]
       },
-      "sha256": "e9d5cb2869396b8581965cb52a96a17751fc9694a6bb13c516584562165bf9ca",
+      "sha256": "99c22c4342e4d590c4ab3a41bfa4a0ec54b6803eecd6e32ead6d5af10b95d29e",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
       "purpose": "即梦正式水果本体（小番茄（圣女果））"
     },
@@ -3173,7 +1728,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
-      "sha256": "881f68a8d87aa35a0557e95a449c5173385142b8ad6b1b4a7ca23947d0a193b3",
+      "sha256": "d8b193dfbe47f9afe7e23b483965b3232cfb83790aa9d0e4ab0364c15cb949c4",
       "source": {
         "batch": "jimeng-2026-12-19-5520",
         "file": "jimeng-2026-12-18-6775-生成一张3列×3行的游戏糖衣素材矩阵图集，共9个等大正方形单元格，实际使用7格，..._0.png",
@@ -3207,7 +1762,7 @@
           225
         ]
       },
-      "sha256": "322435ebd5d3aebcec9f8fb03b5538450b889b7d6653aafedb723b99582f8c0f",
+      "sha256": "194e00ad06ff5166dde17c6d957d772db8c4716e78d99dc1c8c1fe2a3b27b707",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
       "purpose": "即梦正式水果本体（芒果块）"
     },
@@ -3221,7 +1776,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
-      "sha256": "08bade21568219f40cda0a89e27e014e2786d75cf3e6307287f2fae7b98fd199",
+      "sha256": "b7f6d0b0f0d465e0466e3e755ceee8c28ed7f481285b1cc633d7fa7b5690284f",
       "source": {
         "batch": "jimeng-2026-12-19-5520",
         "file": "jimeng-2026-12-18-6775-生成一张3列×3行的游戏糖衣素材矩阵图集，共9个等大正方形单元格，实际使用7格，..._0.png",
@@ -3255,7 +1810,7 @@
           222
         ]
       },
-      "sha256": "0b7f0c4c5b50d910a0410bc2d5b1b22bd524f1eb7c04194ad83acc1b9ee17182",
+      "sha256": "01a3fc21deaf30f98cce5cfed585da110446e838ff7d4b82d94408144fed8b29",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
       "purpose": "即梦正式水果本体（杨桃（五星切片，占2格大果））"
     },
@@ -3269,7 +1824,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
-      "sha256": "2e5d70b757433f689520b291a7f6d51df16c7d5709db4058af441af052867d1f",
+      "sha256": "b85b45c2086a17f7c3266840159ab2f78a88e4647169c9648e94e9df02fb4479",
       "source": {
         "batch": "jimeng-2026-12-19-5520",
         "file": "jimeng-2026-12-18-6775-生成一张3列×3行的游戏糖衣素材矩阵图集，共9个等大正方形单元格，实际使用7格，..._0.png",
@@ -3303,7 +1858,7 @@
           228
         ]
       },
-      "sha256": "6739f07d3431f71e6396413eb27936f44b9fb44ea4bf2749ad4b0bcc7f985415",
+      "sha256": "f3a41dfd3ba6ba82e7175a048cc0123e7561add2143e468ca210193eca1b7751",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
       "purpose": "即梦正式水果本体（桑葚）"
     },
@@ -3317,7 +1872,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=15",
-      "sha256": "9f4c00c212cab78ad30f1095c92d146bf9d5512cdb650ba89a258bd9930c6607",
+      "sha256": "0bbeb48e7bb13feb9202a02dfd36f88cfedfa45711d64fb9a7a3b683b7082435",
       "source": {
         "batch": "jimeng-2026-12-19-5520",
         "file": "jimeng-2026-12-18-6775-生成一张3列×3行的游戏糖衣素材矩阵图集，共9个等大正方形单元格，实际使用7格，..._0.png",
@@ -3351,7 +1906,7 @@
           226
         ]
       },
-      "sha256": "f951916529388f2b1aed7f3096b4cc50da34c8e4c1f65bbef959998174a8c91a",
+      "sha256": "2669e65fc86d3e804fc39906fabd368be8de7a364ea62cb74eeeb375815cd696",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=16",
       "purpose": "即梦正式水果本体（西瓜，去皮三角形1/4片，占2格大果）"
     },
@@ -3365,7 +1920,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=16",
-      "sha256": "7b2ba7372e1911f209ac355442190232c540f9cbb41394f7033724776d960c5b",
+      "sha256": "ba4290a63bbb8395e8154cb87003ab16c55a91bbfd736e2cac4f189ddebdd346",
       "source": {
         "batch": "jimeng-2026-12-19-8025",
         "file": "jimeng-2026-12-19-6736-生成一张2列×2行的游戏糖衣素材矩阵图集，共4个等大正方形单元格，使用3格，R2..._0.png",
@@ -3399,7 +1954,7 @@
           228
         ]
       },
-      "sha256": "9a8784ed9a86deefd9d6ba9ab2a77c65f72987aeff304a41d937b908125a1719",
+      "sha256": "7d638699de7d0226bf8a98450da91a6022300eb888a36f74939daaea76b75bcd",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=16",
       "purpose": "即梦正式水果本体（红枣，表面褶皱纹理）"
     },
@@ -3413,7 +1968,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=16",
-      "sha256": "6dfdaa7fe5d11f64d5280791b6dff38c530ecbb39f0f810c18ef885e3b886973",
+      "sha256": "c09134ff088f25d5655c7539fe577a962a2ac0752bd390c93c705ed92e521b4f",
       "source": {
         "batch": "jimeng-2026-12-19-8025",
         "file": "jimeng-2026-12-19-6736-生成一张2列×2行的游戏糖衣素材矩阵图集，共4个等大正方形单元格，使用3格，R2..._0.png",
@@ -3447,7 +2002,7 @@
           228
         ]
       },
-      "sha256": "ad3fc8ffe937ac1f0d03ece681688b8d31a20e1caed5fda3eb4787ba222f1ec2",
+      "sha256": "884bbab5299039f6c2b68c47a784317b6fe29cefe8e5298925c2e2c374d89ea6",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=16",
       "purpose": "即梦正式水果本体（黄桃，去皮1/4球去核中空；本批同名覆盖旧整只黄桃）"
     },
@@ -3461,7 +2016,7 @@
       "status": "approved",
       "purpose": "即梦正式糖壳层（空心冰糖壳提取），按对应水果alpha轮廓对齐并外扩约4%，水果轮廓外烘焙5px金棕糖边；screen混合叠加；2026-12-19 温和糖衣：恢复即梦原壳，壳内过空的 7 种补薄奶油糖膜；渲染 over0.30 + screen0.48 双通道叠加",
       "replacementPrompt": "docs/jimeng-prompts-2026-12-17-syrup.md | section=16",
-      "sha256": "9ad0e3a761c0221e4ac5b61bc96a385167768fe5c294db8b92c1c8eb4a76b558",
+      "sha256": "2860a41b10264ed8be4c455ed998013c571066bb7fcbf27cc3b1e3f95c3c550b",
       "source": {
         "batch": "jimeng-2026-12-19-8025",
         "file": "jimeng-2026-12-19-6736-生成一张2列×2行的游戏糖衣素材矩阵图集，共4个等大正方形单元格，使用3格，R2..._0.png",
@@ -3484,41 +2039,23 @@
     "background.home",
     "background.play",
     "tray.panel",
-    "order.card.empty",
-    "order.card.pending",
-    "ui.panel.modal",
-    "ui.button.primary.normal",
-    "ui.button.primary.pressed",
-    "ui.button.primary.disabled",
-    "ui.button.green.normal",
-    "ui.button.green.pressed",
-    "ui.button.green.disabled",
-    "ui.button.secondary.normal",
-    "ui.button.secondary.pressed",
-    "ui.button.secondary.disabled",
     "ui.icon.lock",
     "ui.icon.sound.on",
     "ui.icon.sound.off",
     "ui.icon.music.on",
     "ui.icon.music.off",
-    "stall.signboard",
     "stall.syrup_pot",
     "result.skewer_stand",
-    "board.frame",
-    "board.surface",
     "tool.hint.normal",
     "tool.hint.pressed",
-    "tool.hint.disabled",
     "tool.undo.normal",
     "tool.undo.pressed",
-    "tool.undo.disabled",
     "tool.shake.normal",
     "tool.shake.pressed",
     "tool.shake.disabled",
     "tool.restart.normal",
-    "tool.restart.pressed",
-    "tool.restart.disabled"
+    "tool.restart.pressed"
   ],
-  "runtimeAssetCount": 46,
-  "libraryAssetCount": 68
+  "runtimeAssetCount": 28,
+  "libraryAssetCount": 46
 }

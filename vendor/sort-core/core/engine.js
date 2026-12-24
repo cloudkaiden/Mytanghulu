@@ -56,6 +56,7 @@ function createGame(theme, modeKey, seedOverride) {
     invalidClicks: 0,
     hintsUsed: 0,
     undosUsed: 0,
+    completesUsed: 0,
     revivesUsed: 0,
     shufflesUsed: 0,
     maxShuffles: layout.layoutOptions.maxShuffles || 0,
@@ -507,9 +508,19 @@ function clickItem(game, itemId, clickPoint, options) {
     return { ok: false, reason: 'unavailable' };
   }
 
-  // [2026/12/16] visible-region 只校验本次真实点击点是否可见；
-  // 测试和撤销等无坐标调用仍要求 isExposed，保留按 solution 通关的确定性。
-  if (game.picking === 'visible-region' && clickPoint) {
+  // [2026/12/24] 俯视锅带真实点击坐标时，也必须通过同一个 hitTest 校验：
+  // 传入的点必须真的能点到这颗水果（比如被别的水果盖住就不能硬拿），
+  // 但玩家屏幕上能看见的水果都可以正常点，不再额外限制果心是否露出。
+  if (game.picking === 'pot-physics' && clickPoint) {
+    const hit = picking.hitTest(game, clickPoint.x, clickPoint.y, { visibleOnly: true });
+    if (!hit || hit.id !== item.id) {
+      game.invalidClicks += 1;
+      game.lastAction = { type: 'blocked', itemId };
+      return { ok: false, reason: 'blocked', topItemId: hit ? hit.id : null };
+    }
+  } else if (game.picking === 'visible-region' && clickPoint) {
+    // [2026/12/16] visible-region 只校验本次真实点击点是否可见；
+    // 测试和撤销等无坐标调用仍要求 isExposed，保留按 solution 通关的确定性。
     if (item.revealed === false || !picking.itemContainsPoint(item, clickPoint.x, clickPoint.y)) {
       game.invalidClicks += 1;
       return { ok: false, reason: 'blocked' };
@@ -587,14 +598,38 @@ function useHint(game) {
     waitingCounts[type] = (waitingCounts[type] || 0) + 1;
   });
 
-  available.sort((a, b) => {
-    const aReady = game.rule === 'match3'
-      ? (waitingCounts[a.type] || 0)
-      : (findActiveContainerForType(game, a.type) ? 100 : 0) + (waitingCounts[a.type] || 0);
-    const bReady = game.rule === 'match3'
-      ? (waitingCounts[b.type] || 0)
-      : (findActiveContainerForType(game, b.type) ? 100 : 0) + (waitingCounts[b.type] || 0);
+  // [2026/12/24] 当下一颗暂时没露出来时，提示也尽量指一颗“当前订单还用得上、离下一颗最近”的水果，
+  // 而不是随便指一颗离题水果，避免提示在正式关里变成无效道具。
+  function hintScore(item) {
+    if (game.rule === 'match3') {
+      return waitingCounts[item.type] || 0;
+    }
+    let score = (findActiveContainerForType(game, item.type) ? 100 : 0) + (waitingCounts[item.type] || 0);
+    let nearestGap = 99;
+    Object.keys(game.active).forEach(channel => {
+      (game.active[channel] || []).forEach(id => {
+        const container = game.containers[id];
+        if (!container || container.filled >= container.capacity) return;
+        const slots = recipes.buildSkewerSlots(container, game.itemTypes)
+          .filter(slot => !slot.filled)
+          .sort((a, b) => b.unitIndex - a.unitIndex);
+        for (let i = 0; i < slots.length; i += 1) {
+          if (slots[i].type === item.type) {
+            nearestGap = Math.min(nearestGap, i);
+            break;
+          }
+        }
+      });
+    });
+    if (nearestGap < 99) {
+      score += 50 - nearestGap * 5;
+    }
+    return score;
+  }
 
+  available.sort((a, b) => {
+    const aReady = hintScore(a);
+    const bReady = hintScore(b);
     if (aReady !== bReady) {
       return bReady - aReady;
     }
@@ -630,15 +665,168 @@ function shakeBoard(game, seed) {
   return { ok: true, used: game.shufflesUsed, remaining: game.maxShuffles - game.shufflesUsed };
 }
 
-function useUndo(game) {
-  if (game.phase !== 'playing' && game.phase !== 'won') {
+// [2026/12/24] 撤销改成只撤销托盘里最后放进去的一颗水果，把它放回锅里/牌堆，
+// 不再回滚整步拿取和订单进度；托盘空着时撤销不生效。
+function useUndo(game, preferredItemId) {
+  if (game.phase !== 'playing') {
     return false;
   }
-  const restored = restoreHistory(game);
-  if (restored) {
-    game.undosUsed += 1;
+  if (!game.slots || game.slots.length === 0) {
+    return false;
   }
-  return restored;
+  // [2026/12/24] 撤销道具拖到哪颗托盘水果上，就撤销哪一颗；不传 id 时默认撤销最后一件。
+  let slotIndex = game.slots.length - 1;
+  if (preferredItemId !== undefined && preferredItemId !== null) {
+    slotIndex = game.slots.indexOf(preferredItemId);
+    if (slotIndex < 0) {
+      return false;
+    }
+  }
+  const itemId = game.slots.splice(slotIndex, 1)[0];
+  const item = game.items[itemId];
+  if (!item) {
+    return false;
+  }
+  item.status = 'pile';
+  item.revealed = true;
+  if (game.picking === 'pot-physics') {
+    pot.returnItems(game, [itemId], 9001 + game.undosUsed * 37);
+  } else {
+    if (Array.isArray(game.piles)) {
+      const pile = game.piles[item.pile] || game.piles[0];
+      if (pile && !pile.includes(itemId)) {
+        pile.push(itemId);
+      }
+    }
+    let maxZ = 0;
+    game.items.forEach(other => {
+      if (other && other.status === 'pile' && Number.isFinite(other.z) && other.z > maxZ) {
+        maxZ = other.z;
+      }
+    });
+    item.z = maxZ + 1;
+  }
+  game.moves = Math.max(0, game.moves - 1);
+  game.undosUsed += 1;
+  game.hintId = null;
+  game.hintPoint = null;
+  game.lastAction = { type: 'undo', itemId };
+  revealExposedItems(game);
+  return true;
+}
+
+// [2026/12/24] 新增“完成订单”道具：强行完成一个当前进行中的订单。
+// 优先选剩余水果最多的那一单（一样多就选左边）；先用托盘里的水果，再从锅里补足，
+// 这样锅里的总水果数、订单进度和最后通关判定仍然对得上，不会凭空多出或少掉水果。
+function completeOrder(game, preferredContainerId) {
+  if (!game || game.rule !== 'container' || game.phase !== 'playing') {
+    return { ok: false, reason: 'not_available' };
+  }
+  let targetId = null;
+  let targetChannel = null;
+  let bestRemaining = -1;
+  // [2026/12/24] 玩家把完成订单道具拖到哪张订单卡上，就完成哪一单；
+  // 不指定订单时（旧调用/测试）仍自动选剩余最多的那一单。
+  if (preferredContainerId !== undefined && preferredContainerId !== null) {
+    const preferredChannel = Object.keys(game.active).find(channel => (
+      (game.active[channel] || []).includes(preferredContainerId)
+    ));
+    const preferred = preferredChannel ? game.containers[preferredContainerId] : null;
+    if (!preferred || preferred.filled >= preferred.capacity) {
+      return { ok: false, reason: 'invalid_order' };
+    }
+    targetId = preferredContainerId;
+    targetChannel = preferredChannel;
+  } else {
+    Object.keys(game.active).forEach(channel => {
+      (game.active[channel] || []).forEach(id => {
+        const container = game.containers[id];
+        if (!container || container.filled >= container.capacity) return;
+        const remaining = container.capacity - container.filled;
+        if (remaining > bestRemaining) {
+          bestRemaining = remaining;
+          targetId = id;
+          targetChannel = channel;
+        }
+      });
+    });
+    if (!targetId) {
+      return { ok: false, reason: 'no_active_order' };
+    }
+  }
+
+  const queue = game.active[targetChannel];
+  const container = game.containers[targetId];
+  ensureContainerProgress(game, container);
+  const consumed = [];
+  let guard = 0;
+  while (container.filled < container.capacity && guard < 20) {
+    guard += 1;
+    const slot = recipes.nextRequiredSlot(container, game.itemTypes);
+    if (!slot) break;
+    let itemId;
+    const trayIndex = game.slots.findIndex(id => game.items[id] && game.items[id].type === slot.type);
+    if (trayIndex >= 0) {
+      itemId = game.slots.splice(trayIndex, 1)[0];
+    } else {
+      const pileItem = game.items.find(item => item.status === 'pile' && item.type === slot.type);
+      if (!pileItem) break;
+      itemId = pileItem.id;
+    }
+    const item = game.items[itemId];
+    item.status = 'done';
+    container.filled += 1;
+    container.delivered[slot.type] = (container.delivered[slot.type] || 0) + 1;
+    container.placements.push({
+      itemId,
+      type: slot.type,
+      units: slot.units,
+      unitIndex: slot.unitIndex,
+      sequenceIndex: slot.sequenceIndex,
+    });
+    game.cleared += 1;
+    consumed.push({
+      itemId,
+      type: slot.type,
+      containerId: container.id,
+      slotIndex: slot.unitIndex,
+      units: slot.units,
+    });
+  }
+
+  if (container.filled >= container.capacity) {
+    const at = queue.indexOf(container.id);
+    if (at >= 0) {
+      queue.splice(at, 1);
+      if (game.pending[targetChannel] && game.pending[targetChannel].length > 0) {
+        queue.push(game.pending[targetChannel].shift());
+      }
+    }
+    completeGroup(game);
+  }
+
+  game.moves += 1;
+  game.completesUsed += 1;
+  game.hintId = null;
+  game.hintPoint = null;
+  game.lastDrain = consumed;
+  // 新补上来的订单如果托盘里正好有需要的水果，和正常串签一样自动补上。
+  drainSlots(game);
+  game.lastDrain = consumed.concat(game.lastDrain || []);
+  revealExposedItems(game);
+  const won = checkWin(game);
+  game.lastAction = {
+    type: 'complete-order',
+    containerId: targetId,
+    itemIds: consumed.map(entry => entry.itemId),
+  };
+  return {
+    ok: true,
+    containerId: targetId,
+    itemIds: consumed.map(entry => entry.itemId),
+    completed: true,
+    won,
+  };
 }
 
 // 复活只退回床面最早的几件，不替玩家消除物品。
@@ -709,6 +897,7 @@ module.exports = {
   useHint,
   shakeBoard,
   useUndo,
+  completeOrder,
   revive,
   recoverSystemSoftLock,
   getWaitingTypeCounts,

@@ -101,12 +101,12 @@ const LAYER_WAVES = 6;
 const LAYER_SETTLE_STEPS = 110;
 const LAYER_SETTLE_ITERATIONS = 3;
 const LAYER_FINAL_STEPS = 80;
-// 每层分到的水果比例，与 challenge.orderQueue 的 6 段件数 41/33/41/60/72/75（共322件）对齐：
-// 累计边界 40.99 / 74.0 / 114.99 / 174.97 / 246.97，正好落在各段订单之间，不会把某一单拆到两层；
-// 份额从顶层 12.7% 递增到底层 23.3%，划出“前易后难”的非线性难度曲线。
-const LAYER_SHARES = [0.1273, 0.1025, 0.1273, 0.1863, 0.2236, 0.233];
+// [2026/12/24] 每层分到的水果比例，与 challenge.orderQueue 的 6 段件数 27/27/48/73/72/75（共322件）对齐：
+// 累计边界 27 / 54 / 102 / 175 / 247，正好落在各段订单之间，不会把某一单拆到两层；
+// 前两层热身占比缩小，中后层明显变厚，形成“上手快、后段持续吃紧”的难度曲线。
+const LAYER_SHARES = [0.083851, 0.083851, 0.149068, 0.226708, 0.223602, 0.232920];
 
-function assignOrderTiers(pileItems, orderCount) {
+function assignOrderTiers(pileItems, orderCount, layerShares) {
   // 按订单顺序累计水果数，把整锅切成从上到下 6 层：
   // tier 0 = 最上面（队首简单订单），tier 5 = 锅底（队尾复杂订单）。
   const orderTier = new Array(Math.max(1, orderCount)).fill(0);
@@ -124,7 +124,10 @@ function assignOrderTiers(pileItems, orderCount) {
   });
   const bounds = [];
   let acc = 0;
-  LAYER_SHARES.forEach(share => {
+  const shares = Array.isArray(layerShares) && layerShares.length === LAYER_WAVES
+    ? layerShares
+    : LAYER_SHARES;
+  shares.forEach(share => {
     acc += share * total;
     bounds.push(acc);
   });
@@ -141,6 +144,47 @@ function assignOrderTiers(pileItems, orderCount) {
   return orderTier;
 }
 
+// [2026/12/24] 控件混层：把上层的一部分水果和下一层等量水果交换，让当前层混入后面订单的“干扰果”，
+// 同时当前订单的一部分水果沉到下一层，逼玩家翻找和用托盘周转。
+// 只交换相邻层、比例可控，整体仍是“上简下难”，不会把简单单整单埋到底。
+function swapLayerItems(prepared, random, spec) {
+  const ratio = Math.max(0, Math.min(1, Number(spec.ratio) || 0));
+  const fromTier = Number(spec.fromTier);
+  const toTier = Number(spec.toTier);
+  if (!ratio || !Number.isInteger(fromTier) || !Number.isInteger(toTier) || fromTier === toTier) {
+    return;
+  }
+  const upper = prepared.filter(entry => entry.tier === fromTier);
+  const lower = prepared.filter(entry => entry.tier === toTier);
+  const pairCount = Math.floor(Math.min(upper.length, lower.length) * ratio);
+  if (pairCount <= 0) {
+    return;
+  }
+  const pick = list => {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      const temp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = temp;
+    }
+    return copy;
+  };
+  const upperPick = pick(upper);
+  const lowerPick = pick(lower);
+  for (let i = 0; i < pairCount; i += 1) {
+    upperPick[i].tier = toTier;
+    lowerPick[i].tier = fromTier;
+  }
+}
+
+function applyLayerMix(prepared, mix, random) {
+  if (!Array.isArray(mix)) return;
+  mix.forEach(spec => {
+    if (spec) swapLayerItems(prepared, random, spec);
+  });
+}
+
 function initPot(game, seed) {
   const random = makeRandom(seed || 20261216);
   const pileItems = game.items.filter(item => item.status === 'pile');
@@ -153,7 +197,8 @@ function initPot(game, seed) {
   };
 
   const orderCount = game.mode && Array.isArray(game.mode.orderQueue) ? game.mode.orderQueue.length : 0;
-  const orderTier = assignOrderTiers(pileItems, orderCount);
+  const potOptions = (game.mode && game.mode.layoutOptions) || {};
+  const orderTier = assignOrderTiers(pileItems, orderCount, potOptions.layerShares);
 
   // 第一步：先按总件数给每颗水果定好半径、朝向，并算出它属于哪一层。
   // tier 0 = 队首的简单订单（最后抛、留在最上面）；tier 越大订单越复杂、压得越深。
@@ -180,6 +225,9 @@ function initPot(game, seed) {
       angularVelocity: (random() - 0.5) * 0.35,
     };
   });
+
+  // [2026/12/24] 按模式配置做相邻层混层，增加当前层的干扰果和翻找成本。
+  applyLayerMix(prepared, potOptions.layerMix, random);
 
   // 第二步：从最难的一层（tier 最大）往最简单的一层抛，每层落地稳定后再抛下一层。
   for (let tier = LAYER_WAVES - 1; tier >= 0; tier -= 1) {
@@ -388,34 +436,43 @@ function shake(game, seed) {
   if (!game || !game.pot) return;
   const random = makeRandom(seed || Date.now());
   const bodies = activeBodies(game);
+  if (!bodies.length) {
+    game.pot.shakeImpulse = 1;
+    return;
+  }
+  // 先给整锅水果一个明显的抛锅冲量，让每颗水果都晃起来。
   bodies.forEach(({ body }) => {
     const angle = random() * Math.PI * 2;
-    const force = 0.22 + random() * 0.26;
-    // 颠锅主要把水果沿 -Z 抛向镜头，同时给少量 X/Y 横向扰动。
+    const force = 0.45 + random() * 0.55;
     body.vx += Math.cos(angle) * force;
     body.vy += Math.sin(angle) * force;
-    body.vz -= 0.62 + random() * 0.42;
-    body.angularVelocity += (random() - 0.5) * 3.2;
+    body.vz -= 0.9 + random() * 0.8;
+    body.angularVelocity += (random() - 0.5) * 4.2;
   });
 
-  // [2026/12/21] 颠锅除了给冲量，还随机微调最上层几颗水果的 z（最多 6 颗、幅度 ±0.015），
-  // 让重排后深度与遮挡也有变化；微调后仍保证这组水果都在其余水果之上，不影响可解性。
-  const topBodies = bodies
-    .map(entry => entry.body)
-    .sort((a, b) => a.z - b.z)
-    .slice(0, 6);
-  if (topBodies.length > 1) {
-    const selected = new Set(topBodies);
-    let belowZ = null;
-    bodies.forEach(({ body }) => {
-      if (selected.has(body)) return;
-      if (belowZ === null || body.z < belowZ) belowZ = body.z;
-    });
-    topBodies.forEach(body => {
-      const jitter = (random() - 0.5) * 0.03;
-      let nextZ = body.z + jitter;
-      if (belowZ !== null) nextZ = Math.min(nextZ, belowZ - 0.002);
-      body.z = nextZ;
+  // [2026/12/24] 颠锅效果增强：原来只微调最上面 6 颗的 z，玩家看起来像没动。
+  // 现在把最靠上的 140 颗水果的位置/层次整体洗牌，像真的颠了一下锅：
+  // 锅面水果的次序会明显变化，也可能把下面几层的果翻到上面来。
+  // 只交换已经存在的水果位置，水果类型和订单数量不变，所有能看见的水果都能点，逻辑上仍然可解。
+  const topCount = Math.min(bodies.length, 140);
+  const tops = bodies.slice().sort((a, b) => a.body.z - b.body.z).slice(0, topCount);
+  if (tops.length > 1) {
+    const spots = tops.map(({ body }) => ({ x: body.x, y: body.y, z: body.z }));
+    for (let i = spots.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      const temp = spots[i];
+      spots[i] = spots[j];
+      spots[j] = temp;
+    }
+    // 再整体轮转一格，保证每颗参与颠锅的水果都真的换了位置，不会因随机巧合看起来没动。
+    spots.push(spots.shift());
+    tops.forEach(({ item, body }, index) => {
+      const spot = spots[index];
+      body.x = spot.x;
+      body.y = spot.y;
+      body.z = spot.z;
+      body.angle += (random() - 0.5) * 0.8;
+      syncItem(item);
     });
   }
   game.pot.shakeImpulse = 1;

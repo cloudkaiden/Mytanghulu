@@ -65,6 +65,15 @@ function createSkewerAnimator(options) {
     sequences = [];
   }
 
+  // [2026/12/24] 切后台回来时把动画起点整体往后挪，补回被暂停的时间。
+  function shift(ms) {
+    const delta = Math.max(0, Number(ms) || 0);
+    if (!delta) return;
+    sequences.forEach(sequence => {
+      sequence.startedAt += delta;
+    });
+  }
+
   function cancelItem(itemId) {
     sequences = sequences.filter(sequence => sequence.itemId !== itemId);
   }
@@ -224,6 +233,7 @@ function createSkewerAnimator(options) {
     start,
     frame,
     clear,
+    shift,
     cancelItem,
     isItemAnimating,
     getState,

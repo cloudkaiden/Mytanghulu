@@ -50,6 +50,20 @@ function validateMode(theme, modeKey, mode) {
     fail(`${modeKey}.picking 只能是 ${SUPPORTED_PICKING.join(' / ')}`);
   }
 
+  if (mode.sequenceStages !== undefined) {
+    if (!Array.isArray(mode.sequenceStages)) {
+      fail(`${modeKey}.sequenceStages 必须是数组`);
+    }
+    mode.sequenceStages.forEach((stage, index) => {
+      if (!stage || !['cycle', 'blocks'].includes(stage.pattern)) {
+        fail(`${modeKey}.sequenceStages[${index}].pattern 只能是 cycle / blocks`);
+      }
+      if (stage.fromOrder !== undefined && (!Number.isInteger(stage.fromOrder) || stage.fromOrder < 0)) {
+        fail(`${modeKey}.sequenceStages[${index}].fromOrder 必须是非负整数`);
+      }
+    });
+  }
+
   if (mode.layoutOptions && typeof mode.layoutOptions !== 'object') {
     fail(`${modeKey}.layoutOptions 必须是对象`);
   }

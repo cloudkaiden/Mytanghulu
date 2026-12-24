@@ -184,28 +184,96 @@ function createTestController(options) {
   checks += 1;
 }
 
-// 6. 无广告版本：提示和撤销点击即生效；提示不自动点击，撤销恢复拿取前状态。
+// 6. [2026/12/24] 提示已去掉，改成“完成订单/撤销道具库存 + 拖动到订单卡/指定托盘水果上使用”。
 {
   const t = createTestController();
+  t.app.layout = { width: 393, height: 852, dpr: 1, safeTop: 53, safeBottom: 8 };
+  const fakeCtx = new Proxy({}, {
+    get(target, key) {
+      if (key === 'createLinearGradient' || key === 'createRadialGradient') {
+        return () => ({ addColorStop() {} });
+      }
+      if (key === 'measureText') {
+        return () => ({ width: 24 });
+      }
+      if (!(key in target)) target[key] = function noop() {};
+      return target[key];
+    },
+    set(target, key, value) {
+      target[key] = value;
+      return true;
+    },
+  });
+  const render = createRenderer(fakeCtx);
   t.controller.startMode('practice');
   const game = t.app.game;
-  const firstId = game.solution[0];
-  assert.strictEqual(t.app.adPlaying, undefined, '无广告版本不应存在广告状态');
+  assert.strictEqual(t.app.adPlaying, false, '初始不应处于广告播放状态');
+  assert.strictEqual(t.app.toolStock.completeOrder, 1, '开局道具栏应有 1 个免费完成订单');
+  assert.strictEqual(t.app.toolStock.undo, 2, '开局道具栏应有 2 个免费撤销');
   t.controller.handleAction('hint');
-  assert.notStrictEqual(game.hintId, null);
-  assert(game.hintPoint, '物理锅提示应返回真实可见点');
-  assert.strictEqual(game.moves, 0);
-  checks += 1;
+  assert.strictEqual(game.hintsUsed, 0, '提示道具应已移除');
 
-  t.controller.handleAction('item', firstId);
-  assert.strictEqual(game.moves, 1);
-  t.controller.handleAction('undo');
+  // 按在完成订单道具上：进入拖动状态；拖到指定订单卡松手才消耗并完成那一张。
+  render(t.app);
+  const completeHit = t.app.ui.hits.find(entry => entry.action === 'completeOrder');
+  assert(completeHit, '游戏界面应有完成订单按钮');
+  const beforeCompleted = game.completedContainers;
+  const beforeCleared = game.cleared;
+  t.controller.touchStart(completeHit.x + completeHit.w / 2, completeHit.y + completeHit.h / 2, 101000);
+  assert(t.app.toolDrag && t.app.toolDrag.kind === 'completeOrder', '按住库存道具应进入拖动状态');
+  assert.strictEqual(game.completesUsed, 0, '仅按住还不能消耗道具');
+  const targetId = game.active[CHANNEL][1] || game.active[CHANNEL][0];
+  const card = t.app.orderCards[targetId];
+  assert(card, '应有目标订单卡位置');
+  const cardCx = card.x + card.w / 2;
+  const cardCy = card.y + card.h / 2;
+  t.controller.touchMove(cardCx, cardCy);
+  assert(t.app.toolDrag.target && t.app.toolDrag.target.id === targetId, '拖到订单卡应高亮这张订单');
+  render(t.app); // 拖动过程中要能正常画出顶部提示、目标高亮和手指浮标
+  t.controller.touchEnd(cardCx, cardCy, 101100);
+  assert.strictEqual(t.app.toolDrag, null);
+  assert.strictEqual(game.completesUsed, 1, '拖放成功后应记 1 次完成订单');
+  assert.strictEqual(game.completedContainers, beforeCompleted + 1, '应完成指定的那一张订单');
+  assert(game.cleared > beforeCleared, '完成订单应消耗对应数量的水果');
+  assert.strictEqual(t.app.toolStock.completeOrder, 0, '使用后道具栏数量应减 1');
+  assert.strictEqual(game.active[CHANNEL].length, game.mode.activeContainersPerChannel, '完成一张应马上补一张');
+
+  // 撤销道具：拖到托盘里指定的那颗水果上，才撤销那一颗并放回锅里。
+  const stray = game.items.find(item => item.status === 'pile');
+  stray.status = 'slot';
+  game.slots.push(stray.id);
+  game.moves = 1;
+  render(t.app);
+  const undoHit = t.app.ui.hits.find(entry => entry.action === 'undo');
+  assert(undoHit, '游戏界面应有撤销按钮');
+  const slotRect = t.app.slotRects[0];
+  assert(slotRect && slotRect.left !== undefined, '托盘格子应提供可拖放区域');
+  t.controller.touchStart(undoHit.x + undoHit.w / 2, undoHit.y + undoHit.h / 2, 101200);
+  assert(t.app.toolDrag && t.app.toolDrag.kind === 'undo', '按住撤销应进入拖动状态');
+  const slotCx = slotRect.x;
+  const slotCy = slotRect.y;
+  t.controller.touchMove(slotCx, slotCy);
+  assert(t.app.toolDrag.target && t.app.toolDrag.target.itemId === stray.id, '拖到托盘水果上应高亮那一颗');
+  render(t.app); // 撤销道具拖动时同样要能正常画提示和高亮
+  t.controller.touchEnd(slotCx, slotCy, 101300);
+  assert.strictEqual(game.slots.includes(stray.id), false);
+  assert.strictEqual(stray.status, 'pile');
   assert.strictEqual(game.moves, 0);
-  assert.strictEqual(game.cleared, 0);
-  assert.strictEqual(game.slots.length, 0);
-  assert(game.items.every(item => item.status === 'pile'));
-  assert.strictEqual(game.active[CHANNEL].length, game.mode.activeContainersPerChannel);
-  assert.strictEqual(game.pending[CHANNEL].length, theme.modes.practice.orderQueue.length - theme.modes.practice.activeContainersPerChannel);
+  assert.strictEqual(game.undosUsed, 1);
+  assert.strictEqual(t.app.toolStock.undo, 1, '使用后撤销道具栏数量应减 1');
+  assert.strictEqual(core.useUndo(game), false, '托盘为空时撤销不生效');
+
+  // 连续强行完成所有订单：最终应正常通关，且 322 件水果全部被订单消耗，不能凭空多/少水果。
+  const fresh = core.createGame(theme, 'practice');
+  let guard = 0;
+  while (fresh.phase === 'playing' && guard < 100) {
+    const forced = core.completeOrder(fresh);
+    assert.strictEqual(forced.ok, true, '还有订单时应能继续强行完成');
+    guard += 1;
+  }
+  assert.strictEqual(fresh.phase, 'won', '强行完成所有订单后应通关');
+  assert.strictEqual(fresh.cleared, fresh.items.length, '强行完成不应多出或漏掉水果');
+  assert(fresh.items.every(item => item.status === 'done'), '所有水果都应被订单消耗');
   checks += 1;
 }
 
@@ -227,8 +295,8 @@ function createTestController(options) {
   for (let i = 1; i < game.maxShuffles; i += 1) t.controller.handleAction('shake');
   assert.strictEqual(game.shufflesUsed, game.maxShuffles);
   t.controller.handleAction('shake');
-  assert.strictEqual(game.shufflesUsed, game.maxShuffles);
-  assert(/用完/.test(t.app.toast.message));
+  assert.strictEqual(game.shufflesUsed, game.maxShuffles, '免费次数用完后没有广告服务应保持原次数');
+  assert(/广告暂时不可用/.test(t.app.toast.message), '缺少广告服务时应提示广告不可用');
 
   for (const id of game.solution) {
     if (game.items[id].status === 'pile') t.controller.handleAction('item', id);
@@ -237,7 +305,7 @@ function createTestController(options) {
   checks += 1;
 }
 
-// 8. 七格失败 -> 预设复活（每局 1 次，直接可用）-> 最前3件回到物理锅中；次数用完不能再复活。
+// 8. 七格失败 -> 预设 1 次免费复活 -> 最前3件回到物理锅中；免费次数用完后需要广告。
 ['practice', 'challenge'].forEach(modeKey => {
   const t = createTestController();
   t.app.save.practiceCompleted = true;
@@ -262,7 +330,7 @@ function createTestController(options) {
     assert(game.items[id].potBody, '复活物品必须有物理刚体');
   });
 
-  // 预设复活次已用完：再次放满托盘后不能再复活。
+  // 免费复活已用完且没有广告服务：保持失败，并给出广告不可用提示。
   while (game.slots.length < 7) {
     const id = game.items.find(item => item.status === 'pile').id;
     game.items[id].status = 'slot';
@@ -272,7 +340,7 @@ function createTestController(options) {
   t.controller.handleAction('revive');
   assert.strictEqual(game.phase, 'lost');
   assert.strictEqual(game.revivesUsed, 1);
-  assert(/用完/.test(t.app.toast.message));
+  assert(/广告暂时不可用/.test(t.app.toast.message));
   checks += 1;
 });
 
@@ -349,4 +417,4 @@ function createTestController(options) {
   checks += 1;
 }
 
-console.log(`糖葫芦流程测试通过：${checks} 组检查（启动画面与隐私协议、解锁、队列、无暗牌、提示、撤销、颠锅、预设复活、存档、确认与防穿透）。`);
+console.log(`糖葫芦流程测试通过：${checks} 组检查（启动画面与隐私协议、解锁、队列、无暗牌、完成订单、托盘撤销、颠锅、预设复活、存档、确认与防穿透）。`);
